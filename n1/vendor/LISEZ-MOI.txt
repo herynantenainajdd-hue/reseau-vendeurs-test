@@ -1,0 +1,3 @@
+Bibliothèque Supabase locale — Marketing Automatique V3.2.1
+
+Pour la mémoriser sur cet appareil, lancez une fois Telecharger-sdk-supabase.ps1 avec Internet. La bibliothèque locale réduit la dépendance au CDN après le téléchargement, mais ne remplace pas Internet pour la synchronisation cloud.

@@ -1,0 +1,50 @@
+{
+  "id": "./",
+  "name": "Marketing Automatique — V3.2.3",
+  "short_name": "MktAuto 3.2.3",
+  "description": "Noyau unique local d’abord : pilotage automatique, boutique et caisse, gestion claire, académie, champ connecté, mon quotidien. Sauvegardes chiffrées, synchronisation par lots dans le forfait Supabase Free, cinq espaces, français/malagasy/anglais.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#EDF0E9",
+  "theme_color": "#0D6B4F",
+  "categories": [
+    "business",
+    "productivity",
+    "finance",
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "version": "3.2.4",
+  "revision": 8,
+  "date": "2026-12-08",
+  "notes": "DEV-08 — Marketing Automatique V3.2.4. Console réseau : prix P1–P4, paliers et modules par vendeur, appareils et codes d’appairage. Migration 016 écrite mais NON exécutée (à valider avec le test Supabase). Les deux logiciels affichent Marketing Automatique — V3.2.4. Voir Documentation/V3.2.4-DEV-08.md."
+}

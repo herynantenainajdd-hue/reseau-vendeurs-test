@@ -1,0 +1,45 @@
+{
+ "version": "1",
+ "modeles": [
+  {
+   "label": "Sauvegarde complète du logiciel (JSON)",
+   "freq": "m"
+  },
+  {
+   "label": "Mise à jour hebdomadaire du logiciel (dimanche)",
+   "freq": "m",
+   "note": "Bouton « Vérifier les mises à jour »"
+  },
+  {
+   "label": "Déclaration fiscale périodique — date à confirmer",
+   "freq": "m",
+   "note": "Confirmer auprès de l’administration"
+  },
+  {
+   "label": "Cotisations sociales du personnel — date à confirmer",
+   "freq": "q",
+   "note": "Confirmer auprès de l’organisme"
+  },
+  {
+   "label": "Renouvellement licence / patente — date à confirmer",
+   "freq": "y"
+  },
+  {
+   "label": "Assurance de la boutique et du matériel",
+   "freq": "y"
+  },
+  {
+   "label": "Inventaire physique du stock",
+   "freq": "q"
+  },
+  {
+   "label": "Relance des factures impayées",
+   "freq": "m"
+  }
+ ],
+ "cyclone": [
+  "Citernes et seaux remplis avant l’alerte",
+  "Lieu de repli sûr connu de toute la famille",
+  "Numéros d’urgence notés sur papier"
+ ]
+}

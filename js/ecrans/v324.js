@@ -1,0 +1,367 @@
+/* ÉCRANS V3.2.4 (DEV-08) — Rapports, Devis, Segments & fusion de clients, Autorisations & appareils, Synchronisation,
+   coffre chiffré, partage de facture, palier de prix, réservation de stock, cache hors ligne du catalogue.
+   Aucune règle métier ici : tout est décidé par le serveur (serveur.js / serveur-v324.js, puis les fonctions SQL 016). */
+(function () {
+  'use strict';
+  var R = window.RESEAU, U = R.ui, etat = U.etat, $ = U.$, h = U.h, mga = U.mga, O = R.outils, CFG = R.config, api = R.api;
+  var VUES = U.VUES, ACTIONS = U.ACTIONS, INPUTS = U.INPUTS, CHANGES = U.CHANGES;
+  function toast(a, b) { return U.toast(a, b); } function msg(e) { return U.msg(e); } function appel(n, c) { return U.appel(n, c); }
+  function badge(a, b, c) { return U.badge(a, b, c); } function vide(t) { return U.vide(t); } function nb(n) { return U.nb(n); } function puces(a, b, c, d) { return U.puces(a, b, c, d); }
+  function confirmer(o) { return U.confirmer(o); }
+  function dateFr(i) { return i ? O.dateLocale(new Date(i)) : ''; }
+  function pct(v) { return v == null ? '—' : (v > 0 ? '+' : '') + String(v).replace('.', ',') + ' %'; }
+  function classePct(v) { return v == null ? 'muted' : v >= 0 ? 'ok' : 'ko'; }
+
+  /* ---------- menus : nouvelles entrées + verrou visible des modules coupés ---------- */
+  U.GROUPES[0].items.push(['rapports', 'Rapports', '📈']);
+  U.GROUPES[2].items.push(['devis', 'Devis', '📝'], ['clientsplus', 'Segments & fusion', '🏷️']);
+  U.GROUPES[4].items.push(['securite', 'Autorisations & appareils', '🔐']);
+  Object.assign(U.TITRES, { rapports: 'Rapports', devis: 'Devis', clientsplus: 'Segments & fusion', securite: 'Autorisations & appareils' });
+  var MODULE_VUE = { terrain: 'terrain', rapports: 'rapports', devis: 'devis', clientsplus: 'clients_plus' };
+  var construire = U.construireMenus;
+  U.construireMenus = function () {
+    construire(); U.demarrerSynchro();
+    appel('get_my_permissions').then(function (p) {
+      etat.modules = p.modules.filter(function (m) { return m.actif; }).map(function (m) { return m.id; });
+      Object.keys(MODULE_VUE).forEach(function (v) {
+        if (etat.modules.indexOf(MODULE_VUE[v]) !== -1) return;
+        Array.prototype.forEach.call(document.querySelectorAll('[data-vue="' + v + '"]'), function (b) { if (b.textContent.indexOf('🔒') === -1) b.insertAdjacentHTML('beforeend', ' <span title="Module désactivé par le propriétaire">🔒</span>'); });
+      });
+    }, function () { /* hors ligne : le serveur refusera de toute façon */ });
+  };
+  U.ouvrirPlus = function () {
+    var items = [['profil', 'Mon profil', '👤'], ['reglages', 'Préférences', '⚙️'], ['donnees', 'Mes données (exports, sauvegarde)', '💾'], ['rapports', 'Rapports', '📈'], ['devis', 'Devis', '📝'],
+      ['clientsplus', 'Segments & fusion de clients', '🏷️'], ['securite', 'Autorisations, appareils & synchronisation', '🔐'], ['application', 'Application & aide', 'ℹ️']];
+    $('#feuille-contenu').innerHTML = '<h3>Mon espace</h3>' + items.map(function (m) { return '<button class="menu" data-act="aller" data-vue="' + m[0] + '"><span>' + m[2] + '</span>' + m[1] + '</button>'; }).join('') +
+      '<button class="menu" data-act="verrouiller"><span>🔒</span>Verrouiller</button><button class="menu" data-act="deconnecter"><span>↩️</span>Se déconnecter</button><button class="fant" style="width:100%;margin-top:10px" data-act="fermer-feuille">Fermer</button>';
+    $('#feuille').classList.remove('cache');
+  };
+
+  /* ---------- palier de prix : choix parmi les paliers AUTORISÉS (le serveur revérifie) ---------- */
+  function selecteurPalier() {
+    var ok = etat.paliersAutorises || [1];
+    if (ok.length < 2) return '';
+    return '<div class="carte hors-impression" style="padding:10px 14px"><label for="pal" class="petit muted">Palier de prix appliqué à la vente</label><select id="pal" data-ch="pal">' +
+      ok.map(function (p) { return '<option value="' + p + '"' + (p === etat.palier ? ' selected' : '') + '>P' + p + '</option>'; }).join('') + '</select></div>';
+  }
+  ['catalogue', 'ventes'].forEach(function (k) {
+    var f = VUES[k]; VUES[k] = function () { return Promise.resolve(f.apply(this, arguments)).then(function (html) { return selecteurPalier() + (etat.horsLigne && k === 'catalogue' ? '<div class="alerte orange">Hors ligne : catalogue de la dernière synchronisation.</div>' : '') + html; }); };
+  });
+  Object.assign(CHANGES, { pal: function (el) { etat.palier = Number(el.value); U.rendre(); } });
+
+  /* ---------- catalogue hors ligne : cache de la dernière lecture réussie (effacé après trop de PIN faux) ---------- */
+  var chargerCat = U.chargerCatalogue;
+  U.chargerCatalogue = function () {
+    return chargerCat().then(function (p) { etat.horsLigne = false; try { R.file.sauverCache(etat.compte.id, { produits: p, palier: etat.palier }); } catch (e) { /* ignoré */ } return p; }, function (e) {
+      var c = e && e.code === 'reseau_indisponible' ? R.file.lireCache(etat.compte.id) : null;
+      if (!c) throw e;
+      etat.cat = c.catalogue.produits; etat.index = {}; etat.horsLigne = true;
+      etat.cat.forEach(function (p) { p.variantes.forEach(function (v) { etat.index[v.id] = { p: p, v: v }; }); });
+      return etat.cat;
+    });
+  };
+  /* Fiche produit complète (photo, favori, fiche service) insérée par catalogue.js */
+  U.ficheExtra = function (p) {
+    var s = '<div class="rang" style="margin:6px 0"><button class="sec petit-b" data-act="favori" data-pid="' + p.id + '">' + (p.favori ? '⭐ Retirer des favoris' : '☆ Ajouter aux favoris') + '</button></div>';
+    if (p.type === 'service') s += '<div class="petit"><b>Fiche du service</b><br>' + (p.duree_min ? 'Durée : ' + p.duree_min + ' min<br>' : '') + (p.conditions ? 'Conditions : ' + h(p.conditions) : '') + '</div>';
+    var pal = p.variantes[0] && p.variantes[0].prix_paliers; if (pal && Object.keys(pal).length > 1) s += '<div class="petit muted">Vos paliers : ' + Object.keys(pal).map(function (k) { return k + ' ' + mga(pal[k]); }).join(' · ') + '</div>';
+    return s;
+  };
+  Object.assign(ACTIONS, { favori: function (el) { appel('toggle_favorite', { produit_id: el.dataset.pid }).then(function () { etat.f.ouverts[el.dataset.pid] = true; U.rendre(); }, function (e) { toast(msg(e), true); }); } });
+
+  /* ---------- réservation de stock pendant la saisie ---------- */
+  var ajouter = U.ajouterAuPanier;
+  U.ajouterAuPanier = function (vid, q) {
+    var ok = ajouter(vid, q);
+    if (ok === false || !etat.panier) return ok;
+    var l = etat.panier.lignes.filter(function (y) { return y.variante_id === vid; })[0];
+    if (!l) return ok;
+    /* Réservation de 10 minutes : toute erreur est affichée, jamais ignorée. */
+    appel('reserve_stock', { variante_id: vid, quantite: l.quantite }).then(function () { /* réservé */ }, function (e) { toast(msg(e), true); });
+    return ok;
+  };
+  ['retirer', 'vider-panier'].forEach(function (k) {
+    var f = ACTIONS[k]; if (!f) return;
+    ACTIONS[k] = function (el, ev) { var r = f(el, ev); appel('release_reservations', k === 'retirer' ? { variante_ids: [el.dataset.vid] } : {}).catch(function () { /* au mieux */ }); return r; };
+  });
+
+  /* ---------- aides communes ---------- */
+  function telecharger(nom, contenu, mime) {
+    var b = new Blob([contenu], { type: mime }), u = URL.createObjectURL(b), a = document.createElement('a');
+    a.href = u; a.download = nom; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+  }
+  U.telecharger = telecharger;
+  /* Réduit une photo (retour, produit) à ≤ 150 Ko : côté 1 024 px maximum, qualité adaptée. */
+  U.lireImage = function (fichier) {
+    return new Promise(function (res, rej) {
+      if (!fichier) return res('');
+      var fr = new FileReader();
+      fr.onerror = function () { rej(new Error('Lecture de la photo impossible.')); };
+      fr.onload = function () {
+        var img = new Image();
+        img.onerror = function () { rej(new Error("Ce fichier n'est pas une image lisible.")); };
+        img.onload = function () {
+          var k = Math.min(1, 1024 / Math.max(img.width, img.height)), c = document.createElement('canvas'), q = 0.8, d;
+          c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          do { d = c.toDataURL('image/jpeg', q); q -= 0.1; } while (d.length > 200000 && q > 0.2);
+          d.length > 210000 ? rej(new Error('Photo trop lourde, même réduite.')) : res(d);
+        };
+        img.src = fr.result;
+      };
+      fr.readAsDataURL(fichier);
+    });
+  };
+
+  /* =================== RAPPORTS =================== */
+  VUES.rapports = function () {
+    var f = etat.f, per = f.rapPer || 'mois';
+    var ch = { periode: per }; if (per === 'perso') { ch.du = f.rapDu || O.dateLocale(O.ajouterJours(R.horloge.maintenant(), -29)); ch.au = f.rapAu || O.dateLocale(R.horloge.maintenant()); }
+    return appel('get_my_report', ch).then(function (r) {
+      etat.rapport = r; var c = r.courant, p = r.precedent, v = r.variation || {};
+      var kpi = function (lib, val, evo) { return '<div class="kpi"><span class="petit muted">' + lib + '</span><b class="nb">' + val + '</b>' + (evo !== undefined ? (evo == null ? '<span class="petit muted">Rien à comparer sur la période précédente</span>' : '<span class="petit ' + classePct(evo) + '">' + pct(evo) + ' vs période précédente</span>') : '') + '</div>'; };
+      var tab = function (titre, lignes, col) { return '<h4 style="margin:14px 0 4px">' + titre + '</h4>' + (lignes.length ? '<div class="scroll-x"><table><tbody>' + lignes.map(col).join('') + '</tbody></table></div>' : vide('Aucune donnée sur cette période.')); };
+      return '<section class="carte"><h2>📈 Mon rapport de ventes</h2><p class="muted petit">Du ' + h(r.du) + ' au ' + h(r.au) + (r.precedent_du ? ' · comparé au ' + h(r.precedent_du) + ' – ' + h(r.precedent_au) : '') + '</p>' +
+        puces('rapPer', ['jour', 'semaine', 'mois', 'tout', 'perso'], per, function (k) { return { jour: 'Aujourd\'hui', semaine: '7 jours', mois: 'Ce mois', tout: 'Tout', perso: 'Dates libres' }[k]; }) +
+        (per === 'perso' ? '<div class="rang"><label>Du <input type="date" data-ch="f" data-k="rapDu" value="' + h(ch.du) + '"></label><label>Au <input type="date" data-ch="f" data-k="rapAu" value="' + h(ch.au) + '"></label></div>' : '') +
+        '<div class="kpis">' + kpi('Chiffre d\'affaires', mga(c.ca), p ? v.ca_pct : undefined) + kpi('Ventes', c.nb_ventes, p ? v.nb_ventes_pct : undefined) + kpi('Panier moyen', mga(c.panier_moyen), p ? v.panier_moyen_pct : undefined) +
+        kpi('Encaissé', mga(c.encaisse), p ? v.encaisse_pct : undefined) + kpi('Reste à encaisser', mga(c.reste_a_encaisser)) + kpi('Retours', mga(c.retours_mga)) + '</div>' +
+        tab('Produits les plus vendus', c.par_produit, function (x) { return '<tr><td>' + h(x.produit) + '</td><td class="num">' + O.nombreFr(x.quantite) + ' ' + h(x.unite) + '</td><td class="num">' + nb(x.ca) + '</td></tr>'; }) +
+        tab('Meilleurs clients', c.par_client, function (x) { return '<tr><td>' + h(x.client) + '</td><td class="num">' + x.nb + ' achat(s)</td><td class="num">' + nb(x.ca) + '</td></tr>'; }) +
+        tab('Modes de paiement', c.par_mode, function (x) { return '<tr><td>' + h(x.mode) + '</td><td class="num">' + nb(x.total) + '</td></tr>'; }) +
+        '<div class="rang hors-impression" style="margin-top:14px"><button data-act="rapport-pdf">📄 PDF</button><button class="sec" data-act="rapport-xls">📊 Excel (5 feuilles)</button><button class="sec" data-act="imprimer">🖨️ Imprimer</button></div></section>';
+    });
+  };
+  Object.assign(ACTIONS, {
+    'rapport-pdf': function () { if (!etat.rapport) return; telecharger(R.exports.nomFichier('rapport', etat.compte.seller_no, null, 'pdf'), R.pdf.rapport(etat.rapport), 'application/pdf'); toast('Rapport PDF créé.'); },
+    'rapport-xls': function () { if (!etat.rapport) return; telecharger(R.exports.nomFichier('rapport', etat.compte.seller_no, null, 'xls'), '\ufeff' + R.xls.rapport(etat.rapport), 'application/vnd.ms-excel;charset=utf-8'); toast('Classeur Excel créé.'); }
+  });
+
+  /* =================== DEVIS =================== */
+  VUES.devis = function () {
+    return appel('list_my_quotes').then(function (l) {
+      var p = etat.panier, nbl = p ? p.lignes.length : 0;
+      var st = { ouvert: ['b-attente', 'Ouvert'], converti: ['b-payee', 'Converti'], annule: ['b-annulee', 'Annulé'], expire: ['b-annulee', 'Expiré'] };
+      return '<section class="carte"><h2>📝 Mes devis</h2><p class="muted petit">Un devis ne touche ni au stock ni à la numérotation des factures. Il est valable 15 jours ; à la conversion, les prix officiels du jour sont revérifiés.</p>' +
+        '<button ' + (nbl ? '' : 'disabled ') + 'data-act="devis-depuis-panier">Créer un devis depuis mon panier' + (nbl ? ' (' + nbl + ' ligne(s))' : '') + '</button>' + (nbl ? '' : '<p class="petit muted">Ajoutez d\'abord des articles au panier depuis le catalogue.</p>') + '</section>' +
+        '<section class="carte">' + (l.length ? l.map(function (d) {
+          var s = st[d.statut] || ['b-attente', d.statut];
+          return '<div class="ligne-devis"><div><b>' + h(d.numero) + '</b> · ' + h(d.client_nom) + ' · P' + d.palier + '<br><span class="petit muted">' + d.lignes.length + ' article(s) · valable jusqu\'au ' + dateFr(d.valide_jusqua) + (d.facture_numero ? ' · ' + h(d.facture_numero) : '') + '</span></div><div class="droite">' + nb(d.total) + '<br>' + badge(s[0].replace('b-', ''), s[1]) +
+            (d.statut === 'ouvert' ? '<div class="rang"><button class="petit-b" data-act="devis-convertir" data-id="' + d.id + '">Convertir en facture</button><button class="sec petit-b" data-act="devis-annuler" data-id="' + d.id + '">Annuler</button></div>' : '') + '</div></div>';
+        }).join('') : vide('Aucun devis pour le moment.')) + '</section>';
+    });
+  };
+  Object.assign(ACTIONS, {
+    'devis-depuis-panier': function () {
+      var p = etat.panier; if (!p || !p.lignes.length) return;
+      appel('create_quote', { palier: etat.palier, client_id: p.creer ? null : (p.client_id || null), lignes: p.lignes.map(function (l) { return { variante_id: l.variante_id, quantite: l.quantite, remise: l.remise || 0 }; }) })
+        .then(function (d) { toast('Devis ' + d.numero + ' enregistré.'); U.rendre(); }, function (e) { toast(msg(e), true); });
+    },
+    'devis-convertir': function (el) {
+      confirmer({ titre: 'Convertir ce devis en facture ?', texte: 'Le stock sera diminué et un numéro de facture attribué. Les prix officiels du jour sont revérifiés.', oui: 'Convertir' }).then(function (ok) {
+        if (!ok) return; appel('convert_quote', { devis_id: el.dataset.id }).then(function (r) { toast('Facture ' + r.numero + ' créée' + (r.ecart ? ' (écart de prix : ' + mga(r.ecart) + ')' : '') + '.'); U.aller('facture', r.facture_id); }, function (e) { toast(msg(e), true); });
+      });
+    },
+    'devis-annuler': function (el) { appel('cancel_quote', { devis_id: el.dataset.id }).then(function () { toast('Devis annulé.'); U.rendre(); }, function (e) { toast(msg(e), true); }); }
+  });
+
+  /* =================== FACTURE : PDF, WhatsApp/SMS, duplication =================== */
+  var factureVue = VUES.facture;
+  VUES.facture = function () {
+    return Promise.resolve(factureVue.apply(this, arguments)).then(function (html) {
+      var f = etat.fact; if (!f) return html;
+      return html + '<section class="carte hors-impression"><h4>Partager ou refaire</h4><div class="rang"><button data-act="facture-pdf">📄 PDF</button><button class="sec" data-act="facture-wa">💬 WhatsApp</button><button class="sec" data-act="facture-sms">✉️ SMS</button><button class="sec" data-act="facture-dupliquer">🔁 Dupliquer la vente</button></div>' +
+        '<p class="petit muted">Le lien envoyé est valable 7 jours et peut être révoqué. En démonstration, il ne s\'ouvre que sur cet appareil.</p></section>';
+    });
+  };
+  function numeroMg(t) { var d = String(t || '').replace(/[^\d+]/g, ''); if (/^0\d{9}$/.test(d)) return '261' + d.slice(1); return d.replace(/^\+/, ''); }
+  function envoyerLien(canal) {
+    var f = etat.fact; if (!f) return;
+    appel('create_share_link', { facture_id: f.id }).then(function (l) {
+      var url = location.origin + location.pathname + l.chemin, tel = numeroMg(f.client && f.client.telephone), txt = 'Facture ' + f.numero + ' — ' + mga(f.total_net != null ? f.total_net : f.total) + (f.solde ? ' (reste à payer : ' + mga(f.solde) + ')' : ' (payée)') + '\n' + url;
+      var cible = canal === 'wa' ? 'https://wa.me/' + tel + '?text=' + encodeURIComponent(txt) : 'sms:' + (tel ? '+' + tel : '') + '?body=' + encodeURIComponent(txt);
+      window.open(cible, '_blank', 'noopener');
+    }, function (e) { toast(msg(e), true); });
+  }
+  Object.assign(ACTIONS, {
+    'facture-pdf': function () {
+      var f = etat.fact; if (!f) return;
+      appel('get_parametres_vente').then(function (par) { telecharger(R.exports.nomFichier('facture-' + f.numero, etat.compte.seller_no, f.date, 'pdf'), R.pdf.facture(f, par, etat.compte.nom_affichage, { format: formatFacture() }), 'application/pdf'); toast('Facture PDF créée (' + R.pdf.FORMATS[formatFacture()] + ').'); }, function (e) { toast(msg(e), true); });
+    },
+    'facture-wa': function () { envoyerLien('wa'); }, 'facture-sms': function () { envoyerLien('sms'); },
+    'facture-dupliquer': function () {
+      var f = etat.fact; if (!f) return;
+      appel('duplicate_sale', { sale_id: f.sale_id }).then(function (d) {
+        if (!d.lignes.length) return toast('Aucun article de cette vente n\'est encore disponible.', true);
+        etat.panier = U.nouveauPanier(); etat.panier.lignes = d.lignes; if (d.client_id && d.client_id !== 'cli-comptoir') etat.panier.client_id = d.client_id; U.sauverPanier();
+        if (d.palier && (etat.paliersAutorises || [1]).indexOf(d.palier) !== -1) etat.palier = d.palier;
+        toast('Panier recréé' + (d.indisponibles.length ? ' (sans : ' + d.indisponibles.join(', ') + ')' : '') + '. Vérifiez les prix avant de valider.'); U.aller('ventes');
+      }, function (e) { toast(msg(e), true); });
+    }
+  });
+
+  /* Retour : photo jointe (facultative) */
+  var retourOrig = ACTIONS['envoyer-retour'];
+  ACTIONS['envoyer-retour'] = function () {
+    var inp = $('#fr-photo'), fichier = inp && inp.files && inp.files[0];
+    if (!fichier) return retourOrig();
+    U.lireImage(fichier).then(function (d) { etat.photoRetour = d; retourOrig(); }, function (e) { toast(msg(e), true); });
+  };
+  var envoyerAppel = U.appel;
+  U.appel = function (nom, ch) {
+    if (nom === 'request_return' && etat.photoRetour) { ch = Object.assign({}, ch, { photo: etat.photoRetour }); etat.photoRetour = null; }
+    if (nom === 'validate_sale' && etat.palier && ch && ch.palier == null) ch = Object.assign({}, ch, { palier: etat.palier });
+    return envoyerAppel(nom, ch);
+  };
+
+  /* =================== CLIENTS : segments, historique, fusion =================== */
+  VUES.clientsplus = function () {
+    return Promise.all([appel('list_my_clients'), appel('list_my_segments')]).then(function (r) {
+      var clients = r[0].filter(function (c) { return c.propre && c.id !== 'cli-comptoir'; }), seg = r[1], sel = etat.f.cpSel || (clients[0] && clients[0].id), q = etat.f.cpQ || '';
+      var liste = clients.filter(function (c) { return (!q || (c.nom + ' ' + (seg.par_client[c.id] || []).join(' ')).toLowerCase().indexOf(q.toLowerCase()) !== -1); });
+      var html = '<section class="carte"><h2>🏷️ Segments & fusion de clients</h2><p class="muted petit">Vos étiquettes libres sont personnelles. La fusion rattache les ventes, devis et visites d\'un doublon au client conservé.</p>' +
+        '<input type="search" placeholder="Rechercher un client ou un segment…" value="' + h(q) + '" data-in="f" data-k="cpQ">' +
+        (seg.segments.length ? '<div class="puces">' + seg.segments.map(function (s) { return '<button class="' + (q === s.segment ? 'actif' : '') + '" data-act="filtre" data-k="cpQ" data-v="' + h(s.segment) + '">' + h(s.segment) + ' (' + s.nb_clients + ')</button>'; }).join('') + '</div>' : '') +
+        (liste.length ? liste.map(function (c) { return '<div class="ligne"><span><b>' + h(c.nom) + '</b> <span class="petit muted">' + h(c.telephone || '') + '</span><br>' + ((seg.par_client[c.id] || []).map(function (s) { return '<span class="badge b-attente">' + h(s) + '</span> '; }).join('') || '<span class="petit muted">aucun segment</span>') + '</span><button class="sec petit-b" data-act="cp-choisir" data-id="' + c.id + '">Ouvrir</button></div>'; }).join('') : vide('Aucun client.')) + '</section>';
+      if (!sel) return html;
+      return appel('get_client_timeline', { client_id: sel }).then(function (t) {
+        var autres = clients.filter(function (c) { return c.id !== sel; });
+        return html + '<section class="carte"><h3>' + h(t.client.nom) + '</h3>' +
+          '<label for="cp-seg">Segments (séparés par des virgules, 10 au plus)</label><input id="cp-seg" value="' + h(t.segments.join(', ')) + '" maxlength="300"><button style="margin-top:8px" data-act="cp-segments" data-id="' + sel + '">Enregistrer les segments</button>' +
+          '<h4 style="margin:14px 0 4px">Historique consolidé</h4>' + (t.evenements.length ? t.evenements.slice(0, 40).map(function (e) {
+            return '<div class="ligne"><span><b>' + h(e.libelle) + '</b><br><span class="petit muted">' + dateFr(e.date) + (e.note ? ' · ' + h(e.note) : '') + '</span></span>' + (e.montant != null ? nb(e.montant) : '') + '</div>'; }).join('') : vide('Aucun événement.')) +
+          (autres.length ? '<h4 style="margin:14px 0 4px">Fusionner un doublon dans ce client</h4><div class="rang"><select id="cp-doublon">' + autres.map(function (c) { return '<option value="' + c.id + '">' + h(c.nom) + '</option>'; }).join('') + '</select><button class="danger" data-act="cp-fusion" data-id="' + sel + '">Fusionner</button></div>' : '') + '</section>';
+      });
+    });
+  };
+  Object.assign(ACTIONS, {
+    'cp-choisir': function (el) { etat.f.cpSel = el.dataset.id; U.rendre(); window.scrollTo(0, document.body.scrollHeight); },
+    'cp-segments': function (el) { var l = $('#cp-seg').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean); appel('set_client_segments', { client_id: el.dataset.id, segments: l }).then(function () { toast('Segments enregistrés.'); U.rendre(); }, function (e) { toast(msg(e), true); }); },
+    'cp-fusion': function (el) {
+      var perdu = $('#cp-doublon').value, nom = $('#cp-doublon').options[$('#cp-doublon').selectedIndex].text;
+      confirmer({ titre: 'Fusionner « ' + nom + ' » ?', texte: 'Ses ventes, devis et visites seront rattachés au client ouvert. Cette opération ne peut pas être défaite.', oui: 'Fusionner', danger: true }).then(function (ok) {
+        if (!ok) return; appel('merge_clients', { garder_id: el.dataset.id, fusionner_id: perdu }).then(function (r) { toast('Fusion faite : ' + r.ventes_rattachees + ' vente(s) rattachée(s).'); U.rendre(); }, function (e) { toast(msg(e), true); });
+      });
+    }
+  });
+
+  /* =================== AUTORISATIONS, APPAREILS, SYNCHRONISATION, COFFRE =================== */
+  function formatFacture() { try { return localStorage.getItem('rv-format-facture') || 'a4'; } catch (e) { return 'a4'; } }
+  function pauseEnvoi() { try { return localStorage.getItem('rv-envoi-suspendu') === '1'; } catch (e) { return false; } }
+  function modeDonnees() { try { return localStorage.getItem('rv-mode-donnees') || 'equilibre'; } catch (e) { return 'equilibre'; } }
+  VUES.securite = function () {
+    var dev = R.auth.infoAppareil().appareil_id;
+    return Promise.all([appel('get_my_permissions'), appel('list_my_devices', { appareil_id: dev }), appel('get_parametres_vente').catch(function () { return {}; }), appel('list_my_changes').catch(function () { return []; })]).then(function (r) {
+      var p = r[0], devs = r[1], ent = r[2] || {}, chg = r[3] || [], fe = R.file.etat(), jr = R.file.journal().slice(0, 12), md = modeDonnees(), cache = R.file.lireCache(etat.compte.id), pause = pauseEnvoi();
+      var etatLib = { a_jour: ['ok', 'À jour'], en_retard: ['ko', 'En retard — des opérations attendent'], a_verifier: ['ko', 'À vérifier'] }[fe.etat];
+      return '<section class="carte"><h2>🔐 Mes autorisations</h2><p class="petit muted">Palier(s) de prix autorisé(s) : <b>' + p.paliers_autorises.join(', ') + '</b>. Les droits sont vérifiés par le serveur à chaque opération, pas seulement par cet écran.</p>' +
+        '<h4>Modules</h4>' + p.modules.map(function (m) { return '<div class="ligne"><span><b>' + h(m.nom) + '</b><br><span class="petit muted">' + h(m.description) + '</span></span>' + (m.actif ? '<span class="ok">Activé</span>' : '<span class="ko">🔒 Désactivé — demandez au propriétaire</span>') + '</div>'; }).join('') +
+        '<h4 style="margin-top:12px">Ce que je peux faire</h4>' + p.permissions.map(function (x) { return '<div class="petit" style="padding:3px 0">' + (x.autorise ? '✅' : '🔒') + ' ' + h(x.libelle) + (x.autorise ? '' : ' <span class="muted">— ' + h(x.raison) + '</span>') + '</div>'; }).join('') +
+        '<h4 style="margin-top:12px">Réservé au propriétaire</h4>' + p.reservees_au_proprietaire.map(function (x) { return '<div class="petit" style="padding:3px 0">⛔ ' + h(x.libelle) + ' <span class="muted">— ' + h(x.raison) + '</span></div>'; }).join('') + '</section>' +
+
+        '<section class="carte"><h2>📱 Mes appareils</h2>' + devs.map(function (d) {
+          return '<div class="ligne"><span><b>' + h(d.nom) + '</b>' + (d.courant ? ' <span class="badge b-payee">Cet appareil</span>' : '') + (d.appaire ? ' <span class="badge b-attente">Appairé</span>' : '') + (d.statut === 'bloque' ? ' <span class="badge b-annulee">Bloqué</span>' : '') +
+            '<br><span class="petit muted">' + h(d.plateforme) + ' · dernière activité ' + dateFr(d.dernier_vu) + ' · ' + d.nb_connexions + ' connexion(s)</span></span>' + (d.courant ? '' : '<button class="sec petit-b" data-act="app-deconnecter" data-id="' + h(d.id) + '" data-dev="' + h(dev) + '">Déconnecter</button>') + '</div>';
+        }).join('') + '<p class="petit muted">Téléphone perdu ? Appuyez sur « Déconnecter » : sa session est coupée immédiatement. Le propriétaire peut aussi le bloquer.</p>' +
+        '<h4 style="margin-top:12px">Appairer cet appareil</h4><p class="petit muted">Saisissez le code à 8 caractères donné par le propriétaire' + (p.appairage_obligatoire ? ' (obligatoire pour ce réseau)' : '') + '.</p><div class="rang"><input id="code-app" placeholder="ABCD-2345" maxlength="9" autocapitalize="characters" style="text-transform:uppercase"><button data-act="app-appairer">Appairer</button></div></section>' +
+
+        '<section class="carte"><h2>🏢 Entreprise rattachée</h2><div class="ligne"><span>Raison sociale</span><b>' + h(ent.entreprise_nom || '—') + '</b></div><div class="ligne"><span>Contact du siège</span><b>' + h(ent.entreprise_contact || '—') + '</b></div><div class="ligne"><span>Dernière lecture du catalogue</span><b>' + (cache ? dateFr(cache.date) + ' ' + new Date(cache.date).toLocaleTimeString('fr-FR') : '—') + '</b></div><div class="petit muted">🔒 Géré par le siège — Logiciel N°1. Ces informations ne se modifient pas ici ; pour une correction, contactez le propriétaire.</div></section>' +
+        '<section class="carte"><h2>✉️ Demander une correction au siège</h2><p class="petit muted">Vous ne modifiez jamais ces informations vous-même : vous demandez, le propriétaire décide et vous répond ici.</p>' +
+        '<label for="chg-sujet">Sujet</label><select id="chg-sujet"><option value="profil">Mon profil</option><option value="entreprise">Informations de l\'entreprise</option><option value="catalogue">Un produit du catalogue</option><option value="prix">Un prix</option><option value="autre">Autre</option></select>' +
+        '<label for="chg-msg" style="margin-top:8px">Message (5 à 500 caractères)</label><textarea id="chg-msg" rows="3" maxlength="500"></textarea><button style="margin-top:8px" data-act="chg-envoyer">Envoyer la demande</button>' +
+        (chg.length ? '<h4 style="margin-top:12px">Mes demandes</h4>' + chg.slice(0, 8).map(function (c) { return '<div class="ligne"><span><b>' + h(c.sujet) + '</b> · ' + dateFr(c.date) + '<br><span class="petit muted">' + h(c.message) + (c.reponse ? '<br>Réponse du siège : ' + h(c.reponse) : '') + '</span></span>' + badge(c.statut === 'en_attente' ? 'attente' : c.statut === 'traitee' ? 'payee' : 'annulee', c.statut === 'en_attente' ? 'En attente' : c.statut === 'traitee' ? 'Traitée' : 'Refusée') + '</div>'; }).join('') : '') + '</section>' +
+        '<section class="carte"><h2>🔄 Synchronisation</h2><div class="ligne"><span>État</span><b class="' + etatLib[0] + '">' + etatLib[1] + '</b></div><div class="ligne"><span>En attente d\'envoi</span><b>' + fe.en_attente + '</b></div><div class="ligne"><span>En échec</span><b>' + fe.en_echec + '</b></div>' +
+        (R.file.horlogeDecalee() ? '<div class="alerte orange">⏰ L\'heure de cet appareil est décalée de ' + Math.round(Math.abs(R.file.ecartHorloge()) / 60000) + ' min par rapport au serveur. Corrigez-la dans les réglages du téléphone, sinon les périodes des rapports seront fausses.</div>' : '') +
+        (fe.alerte ? '<div class="alerte orange">La file dépasse 2 000 opérations : connectez-vous et synchronisez dès que possible.</div>' : '') +
+        '<label for="mode-d" style="margin-top:8px">Mode données</label><select id="mode-d" data-ch="modedonnees"><option value="economie"' + (md === 'economie' ? ' selected' : '') + '>Économie — envoi manuel uniquement</option><option value="equilibre"' + (md === 'equilibre' ? ' selected' : '') + '>Équilibré — Wi-Fi souvent, données mobiles toutes les 30 min</option><option value="permanent"' + (md === 'permanent' ? ' selected' : '') + '>Permanent — chaque minute</option></select>' +
+        '<div class="rang" style="margin-top:8px"><button data-act="sync-envoyer"' + (fe.en_attente ? '' : ' disabled') + '>Tout envoyer maintenant</button><button class="sec" data-act="sync-pause">' + (pause ? '▶️ Reprendre l\'envoi automatique' : '⏸️ Suspendre l\'envoi automatique') + '</button><button class="sec" data-act="recevoir">Tout recevoir</button><button class="sec" data-act="cache-reset">Réinitialiser le cache du catalogue</button><button class="sec" data-act="sync-diagnostic">Exporter le paquet de support</button><button class="sec" data-act="audit-csv">Exporter mon historique (CSV)</button></div>' +
+        '<h4 style="margin-top:12px">Journal des 12 dernières opérations</h4>' + (jr.length ? '<div class="scroll-x"><table><thead><tr><th>Heure</th><th>Sens</th><th>Opération</th><th>Durée</th><th>Résultat</th></tr></thead><tbody>' + jr.map(function (x) { return '<tr><td>' + dateFr(x.date) + ' ' + new Date(x.date).toLocaleTimeString('fr-FR') + '</td><td>' + h(x.sens) + '</td><td>' + h(x.operation) + '</td><td class="num">' + x.duree_ms + ' ms</td><td>' + h(x.resultat) + (x.motif ? ' · ' + h(x.motif) : '') + '</td></tr>'; }).join('') + '</tbody></table></div>' : vide('Aucune opération enregistrée.')) + '</section>' +
+
+        '<section class="carte"><h2>🔒 Coffre chiffré (.vnd2)</h2><p class="petit muted">Sauvegarde chiffrée par votre PIN et <b>liée à cet appareil</b> : illisible sans le PIN, et refusée sur un autre appareil.</p><div class="rang"><button data-act="coffre-sauver">Créer un coffre</button><label class="bouton sec" style="cursor:pointer">Restaurer un coffre<input type="file" id="coffre-fichier" accept=".vnd2,application/json" style="display:none" data-ch="coffre-restaurer"></label></div></section>' +
+        '<section class="carte"><h2>⚙️ Affichage et documents</h2><label for="fmt-f">Format de la facture PDF</label><select id="fmt-f" data-ch="formatfacture">' + Object.keys(R.pdf.FORMATS).map(function (k) { return '<option value="' + k + '"' + (k === formatFacture() ? ' selected' : '') + '>' + R.pdf.FORMATS[k] + '</option>'; }).join('') + '</select>' +
+        '<label for="nom-app" style="margin-top:8px">Nom de cet appareil</label><div class="rang"><input id="nom-app" maxlength="40" value="' + h(R.auth.infoAppareil().nom) + '"><button class="sec" data-act="app-renommer">Enregistrer</button></div>' + '<label style="margin-top:10px;display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" style="width:auto;min-height:0" data-ch="grosboutons"' + (document.documentElement.classList.contains('gros-boutons') ? ' checked' : '') + '> Gros boutons (usage debout)</label></section>';
+    });
+  };
+  function pinDemande(titre, texte) {
+    return confirmer({ titre: titre, texte: texte, champs: '<input id="pin-saisie" type="password" inputmode="numeric" maxlength="6" placeholder="PIN à 6 chiffres" autocomplete="off">', oui: 'Valider' }).then(function (ok) { var v = $('#pin-saisie') ? $('#pin-saisie').value : ''; return ok ? v : null; });
+  }
+  function contenuCoffre() {
+    if (CFG.mode !== 'supabase') return R.exports.sauvegarde(R.stockage.metier.lire(function (db) { return db; }));
+    return JSON.stringify({ type: 'connecte', file: R.file.liste(), journal: R.file.journal(), cache: R.file.lireCache(etat.compte.id) });
+  }
+  Object.assign(ACTIONS, {
+    'app-deconnecter': function (el) { appel('revoke_my_device', { id: el.dataset.id, appareil_courant: el.dataset.dev }).then(function () { toast('Appareil déconnecté.'); U.rendre(); }, function (e) { toast(msg(e), true); }); },
+    'app-appairer': function () { api.appairer($('#code-app').value, R.auth.infoAppareil()).then(function () { toast('Appareil appairé.'); U.rendre(); }, function (e) { toast(msg(e), true); }); },
+    'sync-envoyer': function () { U.traiterFile(true).then(function (r) { toast(r.envoyees + ' envoyée(s)' + (r.reportees ? ', ' + r.reportees + ' reportée(s)' : '') + (r.echecs ? ', ' + r.echecs + ' en échec' : '') + '.'); U.rendre(); }); },
+    'chg-envoyer': function () { appel('request_change', { sujet: $('#chg-sujet').value, message: $('#chg-msg').value }).then(function () { toast('Demande envoyée au siège.'); U.rendre(); }, function (e) { toast(msg(e), true); }); },
+    recevoir: function () { U.chargerCatalogue().then(function (p) { toast('Catalogue actualisé : ' + p.length + ' produit(s).'); U.rendre(); }, function (e) { toast(msg(e), true); }); },
+    'app-renommer': function () { var v = $('#nom-app').value.trim().slice(0, 40); if (v.length < 2) return toast('Nom trop court.', true); try { localStorage.setItem('rv-appareil-nom', v); } catch (e) { /* ignoré */ } toast('Nom enregistré : il sera visible du propriétaire à la prochaine connexion.'); },
+    'sync-pause': function () { try { localStorage.setItem('rv-envoi-suspendu', pauseEnvoi() ? '0' : '1'); } catch (e) { /* ignoré */ } toast(pauseEnvoi() ? 'Envoi automatique suspendu : la file est gardée, rien n\'est perdu.' : 'Envoi automatique repris.'); U.demarrerSynchro(); U.rendre(); },
+    'cache-reset': function () { var n = R.file.effacerCacheCommercial(); toast(n + ' cache(s) effacé(s). La file d\'envoi n\'est pas touchée.'); U.rendre(); },
+    'sync-diagnostic': function () { telecharger(R.exports.nomFichier('diagnostic', etat.compte.seller_no, null, 'json'), JSON.stringify(R.file.diagnostic(), null, 1), 'application/json'); toast('Paquet de support créé : aucun client, aucun montant.'); },
+    'audit-csv': function () {
+      appel('get_my_audit', { limite: 2000 }).then(function (l) {
+        var cols = [{ titre: 'Date', valeur: function (r) { return r.date; } }, { titre: 'Action', cle: 'action' }, { titre: 'Résultat', cle: 'resultat' }, { titre: 'Objet', cle: 'objet_type' }, { titre: 'Référence', cle: 'objet_id' }, { titre: 'Motif', cle: 'motif' }];
+        telecharger(R.exports.nomFichier('historique', etat.compte.seller_no, null, 'csv'), R.exports.csv(cols, l), 'text/csv;charset=utf-8'); toast(l.length + ' ligne(s) exportée(s).');
+      }, function (e) { toast(msg(e), true); });
+    },
+    'coffre-sauver': function () {
+      pinDemande('Créer un coffre chiffré', 'Saisissez votre PIN : il protège le fichier.').then(function (pin) {
+        if (!pin) return; return api.reverifierPin(etat.token, pin).then(function () { return R.coffre.chiffrer(contenuCoffre(), pin, R.auth.infoAppareil().appareil_id); }).then(function (c) {
+          telecharger(R.exports.nomFichier('coffre', etat.compte.seller_no, null, 'vnd2'), c, 'application/json'); toast('Coffre créé.');
+        }, function (e) { toast(msg(e), true); });
+      });
+    }
+  });
+  Object.assign(CHANGES, {
+    formatfacture: function (el) { try { localStorage.setItem('rv-format-facture', el.value); } catch (e) { /* ignoré */ } toast('Format : ' + R.pdf.FORMATS[el.value] + '.'); },
+    modedonnees: function (el) { try { localStorage.setItem('rv-mode-donnees', el.value); } catch (e) { /* ignoré */ } toast('Mode données : ' + el.options[el.selectedIndex].text.split(' — ')[0] + '.'); U.demarrerSynchro(); },
+    grosboutons: function (el) { document.documentElement.classList.toggle('gros-boutons', el.checked); try { localStorage.setItem('rv-gros-boutons', el.checked ? '1' : '0'); } catch (e) { /* ignoré */ } },
+    'coffre-restaurer': function (el) {
+      var f = el.files && el.files[0]; if (!f) return;
+      var fr = new FileReader(); fr.onload = function () {
+        pinDemande('Restaurer le coffre', 'Saisissez le PIN utilisé à la création du coffre.').then(function (pin) {
+          if (!pin) return; return R.coffre.dechiffrer(String(fr.result), pin, R.auth.infoAppareil().appareil_id).then(function (clair) {
+            if (CFG.mode !== 'supabase') {
+              var r = R.exports.lireSauvegarde(clair); if (!r.ok) throw new Error(r.erreur);
+              return confirmer({ titre: 'Remplacer les données de cet appareil ?', texte: r.ventes + ' vente(s) dans le coffre. Les données actuelles seront remplacées.', oui: 'Restaurer', danger: true }).then(function (ok) { if (ok) { R.stockage.metier.remplacer(r.db); toast('Coffre restauré.'); U.rendre(); } });
+            }
+            var o = JSON.parse(clair); if (o.type !== 'connecte') throw new Error('Ce coffre vient du mode autonome.');
+            localStorage.setItem('rv-file-envoi-v1', JSON.stringify(o.file || [])); toast('File d\'envoi restaurée : ' + (o.file || []).length + ' opération(s).'); U.rendre();
+          });
+        }).catch(function (e) { toast(msg(e), true); });
+      }; fr.readAsText(f);
+    }
+  });
+
+  /* =================== SYNCHRONISATION AUTOMATIQUE (mode connecté) =================== */
+  var minuteur = null;
+  U.traiterFile = function (force) {
+    var envoi = api.envoyerDirect || function (j, n, c) { return api.appeler(j, n, c); };
+    return R.file.traiter(envoi, etat.token, !!force);
+  };
+  U.demarrerSynchro = function () {
+    if (minuteur) { clearInterval(minuteur); minuteur = null; }
+    if (CFG.mode !== 'supabase' || pauseEnvoi()) return;
+    var cnx = navigator.connection, ms = R.file.intervalleMs(modeDonnees(), !!(cnx && cnx.type === 'cellular'));
+    if (!ms) return;
+    minuteur = setInterval(function () { if (etat.token && navigator.onLine !== false && R.file.etat().en_attente) U.traiterFile(false); }, Math.min(ms, 60000));
+  };
+  window.addEventListener('online', function () { if (etat.token && modeDonnees() !== 'economie' && CFG.mode === 'supabase') U.traiterFile(true).then(function (r) { if (r.envoyees) toast(r.envoyees + ' opération(s) en attente envoyée(s).', 'info'); }); });
+  try { if (localStorage.getItem('rv-gros-boutons') === '1') document.documentElement.classList.add('gros-boutons'); } catch (e) { /* ignoré */ }
+
+  /* =================== LIEN PUBLIC D'UNE FACTURE PARTAGÉE =================== */
+  U.afficherPartage = function (token) {
+    var z = document.getElementById('connexion'); if (!z) return;
+    (api.facturePartagee ? api.facturePartagee(token) : Promise.reject(new Error('indisponible'))).then(function (f) {
+      z.innerHTML = '<div class="carte" style="max-width:560px;margin:24px auto"><h2>Facture ' + h(f.numero) + '</h2><p class="muted petit">' + h(f.entreprise) + ' · ' + dateFr(f.date) + ' · ' + h(f.client) + '</p>' +
+        '<div class="scroll-x"><table><tbody>' + f.lignes.map(function (l) { return '<tr><td>' + h(l.produit) + ' ' + h(l.variante || '') + '</td><td class="num">' + O.nombreFr(l.quantite) + ' ' + h(l.unite) + '</td><td class="num">' + mga(l.total_ligne) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+        '<div class="ligne grand"><span>Total</span><b>' + mga(f.total) + '</b></div><div class="ligne"><span>Reste à payer</span><b>' + mga(f.solde) + '</b></div>' + (f.annulee ? '<div class="alerte rouge">Facture annulée.</div>' : '') + '<p class="petit muted">Lien valable jusqu\'au ' + dateFr(f.expire) + '.</p></div>';
+    }, function (e) { z.innerHTML = '<div class="carte centre" style="max-width:480px;margin:40px auto"><h3>Lien indisponible</h3><p class="muted">' + h(msg(e)) + '</p></div>'; });
+  };
+  /* Lien public : #/partage/<jeton> affiche la facture partagée à la place de l'écran de connexion. */
+  var m = /^#\/partage\/([0-9a-f]{48})$/.exec(location.hash || '');
+  if (m) {
+    var comptes = U.ecranComptes, jeton = m[1];
+    U.ecranComptes = function (message) { if (!etat.token) return U.afficherPartage(jeton); return comptes(message); };
+  }
+})();

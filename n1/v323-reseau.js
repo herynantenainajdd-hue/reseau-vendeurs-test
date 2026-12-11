@@ -1,0 +1,627 @@
+/* Marketing Automatique — V3.2.4 / extension « Réseau vendeurs » (DEV-07)
+   Console du propriétaire pour le logiciel N°2 (Cerveau & Réseau Vendeurs).
+   - Connexion Supabase Auth (e-mail + mot de passe), clé publique seulement.
+   - Appels RPC owner_* : catalogue, prix, stock, ventes, demandes, comptes, réglages.
+   - Aucune donnée de vendeur n'est dupliquée ici : tout est lu/écrit dans la base commune.
+   - Hors ligne : la console refuse proprement et n'invente aucun résultat.
+   Chargé après v323-noyau.js et v323-modules.js. */
+(function () {
+  'use strict';
+  var M = window.MA323;
+  if (!M) { console.warn('[Réseau] noyau absent'); return; }
+  if (window.__MA323RESEAU) return;
+  window.__MA323RESEAU = true;
+
+
+  var st = document.createElement('style');
+  st.id = 'p323-reseau-css';
+  st.textContent = [
+    '.p323-form{display:grid;gap:12px;max-width:560px}',
+    '.p323-form label{display:grid;gap:5px;font-weight:600;font-size:13px;color:var(--ink)}',
+    '.p323-form input,.p323-form select{width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--sf);color:var(--ink);font:inherit}',
+    '.p323-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 16px}',
+    '.p323-tabs .mini.on{background:var(--ac);border-color:var(--ac);color:#fff}',
+    '.p323-table{overflow-x:auto;margin:6px 0}',
+    '.p323-table table{width:100%;border-collapse:collapse;font-size:13px}',
+    '.p323-table th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--mut);padding:8px;border-bottom:1px solid var(--line)}',
+    '.p323-table td{padding:9px 8px;border-bottom:1px solid var(--line2);vertical-align:middle}',
+    '.p323-table input[type=number],.p323-table input[type=text],.p323-table input:not([type]){padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--sf);color:var(--ink);font:inherit}',
+    '.p323-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid var(--line2);flex-wrap:wrap}',
+    '.p323-row .sub{display:block;margin-top:3px}'
+  ].join('');
+  document.head.appendChild(st);
+
+  var E = M.E, C = M.C, N = M.N, card = M.card, kpi = M.kpi, empty = M.empty, toast = M.toast, confirmApp = M.confirm, go = M.go;
+
+  var CFG_KEY = 'ma323_reseau_cfg_v1';
+  var SES_KEY = 'ma323_reseau_sess_v1';
+  var R = { tab: 'etat', data: {}, err: '', busy: false, loaded: false, last: 0 };
+
+  function cfg() { try { return JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); } catch (e) { return {}; } }
+  function setCfg(o) { localStorage.setItem(CFG_KEY, JSON.stringify(o)); }
+  function sess() { try { return JSON.parse(localStorage.getItem(SES_KEY) || 'null'); } catch (e) { return null; } }
+  function setSess(o) { if (o) localStorage.setItem(SES_KEY, JSON.stringify(o)); else localStorage.removeItem(SES_KEY); }
+  function connected() { var s = sess(); return !!(s && s.access && cfg().workspace); }
+
+  function base() { var c = cfg(); return (c.url || '').replace(/\/+$/, ''); }
+
+  function tr(code) {
+    var m = {
+      authentication_required: 'Session expirée : reconnectez-vous.',
+      permission_refusee: 'Action réservée au propriétaire.',
+      compte_desactive: 'Ce compte vendeur est désactivé.',
+      introuvable: 'Élément introuvable ou déjà traité.',
+      donnee_invalide: 'Valeur invalide.',
+      prix_absent: 'Aucun prix en vigueur pour cette variante.',
+      stock_insuffisant: 'Stock insuffisant.',
+      remise_non_autorisee: 'Remise au-delà du plafond autorisé.',
+      prix_modifie: 'Le prix a changé : rechargez le catalogue.',
+      demande_deja_traitee: 'Demande déjà traitée.',
+      demande_deja_en_cours: 'Une demande est déjà en attente.',
+      parametres_absents: 'Paramètres réseau absents.',
+      cle_idempotence_conflit: 'Conflit de clé d’idempotence.'
+    };
+    return m[code] || code;
+  }
+
+  function api(path, opt) {
+    opt = opt || {};
+    var c = cfg(), s = sess();
+    var headers = { apikey: c.anon || '', 'Content-Type': 'application/json' };
+    if (s && s.access) headers.Authorization = 'Bearer ' + s.access;
+    return fetch(base() + path, { method: opt.method || 'GET', headers: headers, body: opt.body ? JSON.stringify(opt.body) : undefined })
+      .then(function (r) {
+        return r.text().then(function (t) {
+          var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) { j = t; }
+          if (!r.ok) {
+            var msg = (j && (j.message || j.error_description || j.msg || j.hint)) || ('HTTP ' + r.status);
+            var err = new Error(msg); err.status = r.status; err.body = j; throw err;
+          }
+          return j;
+        });
+      });
+  }
+
+  function refresh() {
+    var c = cfg(), s = sess();
+    if (!s || !s.refresh) return Promise.reject(new Error('no_session'));
+    return fetch(base() + '/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST', headers: { apikey: c.anon, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: s.refresh })
+    }).then(function (r) { if (!r.ok) throw new Error('session_expiree'); return r.json(); })
+      .then(function (j) { setSess({ access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, email: s.email, uid: (j.user && j.user.id) || s.uid }); });
+  }
+
+  function rpc(name, payload) {
+    var c = cfg();
+    return api('/rest/v1/rpc/' + name, { method: 'POST', body: { p_workspace: c.workspace, p_payload: payload || {} } })
+      .catch(function (e) {
+        if (e.status === 401) return refresh().then(function () { return rpc(name, payload); });
+        throw e;
+      });
+  }
+
+  function rpcNamed(name, body) {
+    var c = cfg();
+    body = body || {}; body.p_workspace = c.workspace;
+    return api('/rest/v1/rpc/' + name, { method: 'POST', body: body })
+      .catch(function (e) {
+        if (e.status === 401) return refresh().then(function () { return rpcNamed(name, body); });
+        throw e;
+      });
+  }
+
+  function table(name, qs) {
+    return api('/rest/v1/' + name + (qs ? '?' + qs : '')).catch(function (e) {
+      if (e.status === 401) return refresh().then(function () { return table(name, qs); });
+      throw e;
+    });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Connexion                                                         */
+  /* ---------------------------------------------------------------- */
+  function login(ev) {
+    ev.preventDefault();
+    var url = val('rs-url').trim(), anon = val('rs-anon').trim(), email = val('rs-email').trim(), pass = val('rs-pass');
+    if (!/^(https:\/\/[a-z0-9-]+\.supabase\.co|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/i.test(url)) { R.err = 'Adresse du projet invalide : elle doit ressembler à https://xxxx.supabase.co'; render(); return; }
+    if (!anon) { R.err = 'Clé publique (anon) requise.'; render(); return; }
+    if (!email || !pass) { R.err = 'E-mail et mot de passe requis.'; render(); return; }
+    R.busy = true; R.err = ''; render();
+    fetch(url.replace(/\/+$/, '') + '/auth/v1/token?grant_type=password', {
+      method: 'POST', headers: { apikey: anon, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, password: pass })
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null; try { j = JSON.parse(t); } catch (e) { }
+        if (!r.ok) throw new Error((j && (j.error_description || j.msg || j.message)) || 'Connexion refusée');
+        return j;
+      });
+    }).then(function (j) {
+      setCfg({ url: url.replace(/\/+$/, ''), anon: anon });
+      setSess({ access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, email: email, uid: j.user && j.user.id });
+      return table('workspaces', 'select=id,name&order=created_at.asc');
+    }).then(function (ws) {
+      if (!ws || !ws.length) throw new Error('Ce compte n’est membre d’aucun espace de travail.');
+      var c = cfg(); c.workspace = ws[0].id; c.workspace_name = ws[0].name; setCfg(c);
+      R.busy = false; R.loaded = false; return load(true);
+    }).catch(function (e) {
+      R.busy = false; R.err = e.message || String(e); render();
+    });
+  }
+
+  function logout() { setSess(null); R.loaded = false; R.data = {}; render(); }
+
+  /* ---------------------------------------------------------------- */
+  /* Chargement                                                        */
+  /* ---------------------------------------------------------------- */
+  function load(force) {
+    if (!connected()) return Promise.resolve();
+    if (R.busy) return Promise.resolve();
+    if (!force && R.loaded && Date.now() - R.last < 20000) return Promise.resolve();
+    R.busy = true; R.err = '';
+    var c = cfg();
+    var since = new Date(); since.setHours(0, 0, 0, 0);
+    var p = Promise.all([
+      table('products', 'select=*&order=name.asc'),
+      table('product_variants', 'select=id,product_id,label,sku,cost_price,max_discount_pct,active&order=label.asc'),
+      table('variant_prices', 'select=*&order=effective_at.desc'),
+      table('variant_stock_on_hand', 'select=variant_id,quantity_on_hand'),
+      table('sales', 'select=id,sale_number,sold_at,seller_no,status,total,returned_amount,customer_label,due_at,created_by&order=sold_at.desc&limit=100'),
+      table('seller_network_accounts', 'select=*&order=seller_no.asc'),
+      table('sale_change_requests', 'select=*&status=eq.pending&order=requested_at.desc&limit=50'),
+      table('network_settings', 'select=*&limit=1'),
+      table('seller_objectives', 'select=id,seller_no,period_start,period_end,target_amount,commission_pct,note&order=period_start.desc'),
+      table('expenses', 'select=id,seller_no,category,description,amount,spent_at,status,review_note&order=spent_at.desc&limit=100'),
+      /* V3.2.4 : absent tant que la migration 016 n'est pas appliquée → null, jamais une erreur bloquante */
+      rpc('owner_list_devices', {}).catch(function () { return null; }),
+      rpc('owner_list_changes', {}).catch(function () { return null; })
+    ]).then(function (a) {
+      var prices = {};
+      var tiers = {};
+      (a[2] || []).forEach(function (p) {
+        var k = p.tier || 1; tiers[p.variant_id] = tiers[p.variant_id] || {};
+        if (!tiers[p.variant_id][k]) tiers[p.variant_id][k] = p;
+        if (k === 1 && !prices[p.variant_id]) prices[p.variant_id] = p;
+      });
+      var stocks = {};
+      (a[3] || []).forEach(function (s) { stocks[s.variant_id] = N(s.quantity_on_hand); });
+      var byVar = {};
+      (a[1] || []).forEach(function (v) { byVar[v.id] = v; });
+      R.data = {
+        produits: a[0] || [], variantes: a[1] || [], prix: prices, prixT: tiers, stocks: stocks, variantesParId: byVar,
+        appareils: a[10] || [], v324: a[10] !== null, corrections: a[11] || [],
+        ventes: a[4] || [], comptes: a[5] || [], demandes: (a[6] || []).filter(function (d) { return d.status === 'pending'; }),
+        reglages: (a[7] || [])[0] || null, objectifs: a[8] || [], frais: a[9] || [], since: since.toISOString()
+      };
+      R.loaded = true; R.last = Date.now(); R.busy = false;
+      render();
+    }).catch(function (e) {
+      R.busy = false; R.err = e.status === 401 ? 'Session expirée : reconnectez-vous.' : (e.message || String(e));
+      render();
+    });
+    return p;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Rendu                                                             */
+  /* ---------------------------------------------------------------- */
+  function viewReseau() {
+    if (!connected()) return viewLogin();
+    var tabs = [['etat', 'État'], ['ventes', 'Ventes'], ['stock', 'Stock'], ['catalogue', 'Prix P1–P4'], ['demandes', 'Demandes'], ['vendeurs', 'Vendeurs'], ['appareils', 'Appareils'], ['equipe', 'Équipe'], ['reglages', 'Réglages']];
+    var head = '<div class="p323-hero"><div><p class="p323-eyebrow">Logiciel N°2 · console propriétaire</p><h1>Réseau vendeurs</h1>' +
+      '<p>' + E(cfg().workspace_name || 'Espace de travail') + ' · connecté comme ' + E((sess() || {}).email || '') + '</p></div>' +
+      '<button class="mini" data-r323="logout">Se déconnecter</button></div>' +
+      '<div class="p323-tabs">' + tabs.map(function (t) {
+        return '<button class="mini' + (R.tab === t[0] ? ' on' : '') + '" data-r323="tab" data-v="' + t[0] + '">' + t[1] + '</button>';
+      }).join('') + '</div>';
+    if (!R.loaded && !R.busy) setTimeout(function () { load(true); }, 0);
+    var body = R.err ? '<div class="p323-alert">⚠️ ' + E(R.err) + '</div>' : '';
+    if (R.busy) body += '<p class="sub">Lecture de la base…</p>';
+    else body += ({ etat: vEtat, ventes: vVentes, stock: vStock, catalogue: vCatalogue, demandes: vDemandes, vendeurs: vVendeurs, appareils: vAppareils, equipe: vEquipe, reglages: vReglages }[R.tab] || vEtat)();
+    return head + body;
+  }
+
+  function viewLogin() {
+    var c = cfg();
+    return '<div class="p323-hero"><div><p class="p323-eyebrow">Logiciel N°2 · console propriétaire</p><h1>Relier le réseau vendeurs</h1>' +
+      '<p>La console lit et écrit dans la base commune. Elle ne contient aucune clé secrète : seule la clé publique du projet est utilisée, et les droits sont vérifiés côté serveur.</p></div></div>' +
+      (R.err ? '<div class="p323-alert">⚠️ ' + E(R.err) + '</div>' : '') +
+      card('Connexion au projet Supabase',
+        '<div class="p323-form">' +
+        '<label>Adresse du projet<input id="rs-url" type="text" placeholder="https://xxxx.supabase.co" value="' + E(c.url || '') + '"></label>' +
+        '<label>Clé publique (anon)<input id="rs-anon" type="password" placeholder="eyJhbGciOi…" value="' + E(c.anon || '') + '"></label>' +
+        '<label>E-mail du propriétaire<input id="rs-email" type="email" placeholder="patron@exemple.mg" autocomplete="username"></label>' +
+        '<label>Mot de passe<input id="rs-pass" type="password" autocomplete="current-password"></label>' +
+        '<button class="btn" data-r323="login">' + (R.busy ? 'Connexion…' : 'Se connecter') + '</button>' +
+        '</div>',
+        'Les migrations 001→015 doivent être appliquées sur ce projet, et votre compte doit être membre propriétaire de l’espace de travail.')
+      + card('Ce que cette console fait', '<ul><li>Publier variantes, prix et promotions autorisées.</li><li>Approvisionner et ajuster le stock, avec motif.</li><li>Lire toutes les ventes des vendeurs N°2 à N°5.</li><li>Approuver ou refuser annulations et retours.</li><li>Activer/désactiver un compte vendeur, régler préfixe, TVA, frais, échéance.</li><li>Fixer les objectifs et commissions, valider les frais de tournée.</li></ul>');
+  }
+
+  function vEtat() {
+    var d = R.data, today = new Date(); today.setHours(0, 0, 0, 0);
+    var jour = (d.ventes || []).filter(function (s) { return s.status !== 'cancelled' && s.sold_at && new Date(s.sold_at) >= today; });
+    var ca = jour.reduce(function (a, s) { return a + N(s.total) - N(s.returned_amount); }, 0);
+    var solde = (d.ventes || []).reduce(function (a, s) { return a + (s.status === 'cancelled' ? 0 : Math.max(0, N(s.total) - N(s.returned_amount))); }, 0);
+    var bas = 0;
+    Object.keys(d.stocks || {}).forEach(function (vid) {
+      var v = d.variantesParId[vid]; if (!v || !v.active) return;
+      var p = (d.produits || []).filter(function (x) { return x.id === v.product_id; })[0];
+      if (p && !p.is_service && d.stocks[vid] <= N(p.minimum_stock)) bas++;
+    });
+    return '<div class="p323-kpis">' + kpi('Ventes aujourd’hui', jour.length) + kpi('Chiffre du jour', C(ca)) +
+      kpi('Demandes en attente', (d.demandes || []).length, (d.demandes || []).length ? 'warn' : '') + kpi('Variantes en stock bas', bas, bas ? 'warn' : '') + '</div>' +
+      card('Dernières ventes', tableVentes((d.ventes || []).slice(0, 5))) +
+      ((d.demandes || []).length ? card('À traiter', (d.demandes || []).map(function (q) { return '<p>• ' + E(libelleDemande(q)) + '</p>'; }).join('') + '<button class="mini" data-r323="tab" data-v="demandes">Ouvrir les demandes</button>') : '') +
+      '<p class="sub">Instant de lecture : ' + E(new Date(R.last).toLocaleString('fr-FR')) + '. <button class="mini" data-r323="reload">Actualiser</button></p>';
+  }
+
+  function nomVendeur(no) {
+    var c = (R.data.comptes || []).filter(function (x) { return Number(x.seller_no) === Number(no); })[0];
+    return c ? c.display_name : ('Vendeur N°' + no);
+  }
+
+  function tableVentes(list) {
+    if (!list || !list.length) return empty('Aucune vente.');
+    return '<div class="p323-table"><table><thead><tr><th>Date</th><th>Numéro</th><th>Vendeur</th><th>Client</th><th>Total</th><th>Statut</th></tr></thead><tbody>' +
+      list.map(function (s) {
+        var st = s.status === 'cancelled' ? 'Annulée' : 'Validée';
+        return '<tr><td>' + E((s.sold_at || '').slice(0, 16).replace('T', ' ')) + '</td><td>' + E(s.sale_number) + '</td><td>' + E(nomVendeur(s.seller_no)) +
+          '</td><td>' + E(s.customer_label || 'Comptoir') + '</td><td>' + E(C(s.total)) + '</td><td>' + st + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+
+  function vVentes() {
+    var d = R.data, list = d.ventes || [];
+    var ca = list.filter(function (s) { return s.status !== 'cancelled'; }).reduce(function (a, s) { return a + N(s.total) - N(s.returned_amount); }, 0);
+    return '<div class="p323-kpis">' + kpi('Ventes (100 dernières)', list.length) + kpi('Total net', C(ca)) + '</div>' +
+      card('Toutes les ventes du réseau', tableVentes(list), 'Une vente validée = une facture. Les annulations restent visibles avec leur numéro d’origine.');
+  }
+
+  function vStock() {
+    var d = R.data, rows = [];
+    (d.variantes || []).forEach(function (v) {
+      var p = (d.produits || []).filter(function (x) { return x.id === v.product_id; })[0];
+      if (!p) return;
+      rows.push({ v: v, p: p, stock: N(d.stocks[v.id]), prix: d.prix[v.id] ? N(d.prix[v.id].price) : null });
+    });
+    if (!rows.length) return card('Stock', empty('Aucune variante. Créez d’abord un produit et ses variantes.'));
+    return card('Stock par variante',
+      '<p class="sub">Le stock n’est jamais saisi comme une valeur : chaque opération ajoute un mouvement au journal. Un ajustement exige un motif.</p>' +
+      '<div class="p323-table"><table><thead><tr><th>Produit</th><th>Variante</th><th>Stock</th><th>Ajustement</th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        return '<tr><td>' + E(r.p.name) + '</td><td>' + E(r.v.label) + '</td><td><b>' + E(r.stock) + '</b> ' + E(r.p.unit) + '</td>' +
+          '<td><input id="st-d-' + r.v.id + '" type="number" step="0.001" placeholder="+10 / -2" style="width:80px"> ' +
+          '<input id="st-m-' + r.v.id + '" placeholder="Motif (5 caractères min.)" style="width:150px"> ' +
+          '<button class="mini" data-r323="stock" data-id="' + r.v.id + '">Ajuster</button></td></tr>';
+      }).join('') + '</tbody></table></div>');
+  }
+
+  function vCatalogue() {
+    var d = R.data, rows = [], v324 = !!d.v324;
+    (d.variantes || []).forEach(function (v) {
+      var p = (d.produits || []).filter(function (x) { return x.id === v.product_id; })[0];
+      if (!p) return;
+      rows.push({ v: v, p: p, t: d.prixT[v.id] || {} });
+    });
+    var pal = [1, 2, 3, 4];
+    return card('Catalogue et prix par palier (P1 à P4)',
+      '<p class="sub">P1 est le prix de référence. P2 à P4 sont des tarifs réservés : un vendeur ne peut vendre qu\u2019aux paliers que vous lui accordez (onglet Vendeurs). Un palier sans prix retombe sur P1. Un prix saisi par un vendeur est ignoré ; le total est recalculé côté serveur.</p>' +
+      (v324 ? '' : '<div class="p323-alert">La migration 016 (V3.2.4) n\u2019est pas encore appliquée : seul le palier P1 est modifiable.</div>') +
+      (rows.length ? '<div class="p323-table"><table><thead><tr><th>Produit</th><th>Variante</th>' + pal.map(function (k) { return '<th>P' + k + '</th>'; }).join('') + '<th>Remise max %</th><th></th></tr></thead><tbody>' +
+        rows.map(function (r) {
+          return '<tr><td>' + E(r.p.name) + '</td><td>' + E(r.v.label) + '</td>' + pal.map(function (k) {
+            var cur = r.t[k] ? N(r.t[k].price) : '';
+            return '<td><input id="pr' + k + '-' + r.v.id + '" type="number" min="0" step="1" value="' + cur + '" style="width:90px"' + (k > 1 && !v324 ? ' disabled' : '') + (k > 1 ? ' placeholder="= P1"' : '') + '></td>';
+          }).join('') +
+            '<td><input id="rm-' + r.v.id + '" type="number" min="0" max="100" step="0.5" value="' + E(r.v.max_discount_pct) + '" style="width:70px"></td>' +
+            '<td><button class="mini" data-r323="prix" data-id="' + r.v.id + '">Publier</button></td></tr>';
+        }).join('') + '</tbody></table></div>' : empty('Aucune variante.')) +
+      '<p class="sub">Publier crée une ligne d\u2019historique par palier modifié : les ventes déjà validées conservent leur prix.</p>') + vFiches();
+  }
+
+  /* Fiches produits et services : photo, description, durée, conditions, vendeurs autorisés (V3.2.4, nécessite la migration 016). */
+  function vFiches() {
+    var d = R.data;
+    if (!d.v324) return '';
+    return card('Fiches produits et services',
+      '<p class="sub">La photo (150 Ko au plus, réduite automatiquement) apparaît dans le catalogue du vendeur et reste lisible hors ligne. Pour un service : durée, conditions et liste des vendeurs autorisés (aucun coché = tous).</p>' +
+      (d.produits || []).map(function (p) {
+        var svc = !!p.is_service, sel = p.service_sellers || [];
+        return '<div class="p323-row" style="align-items:flex-start;flex-wrap:wrap;gap:10px"><div style="min-width:230px">' +
+          (p.photo ? '<img src="' + E(p.photo) + '" alt="" width="56" height="56" style="border-radius:10px;object-fit:cover;float:left;margin-right:10px">' : '<div style="width:56px;height:56px;border-radius:10px;background:#e8efec;float:left;margin-right:10px"></div>') +
+          '<b>' + E(p.name) + '</b><span class="sub">' + (svc ? 'Service' : 'Produit') + '</span></div>' +
+          '<div style="flex:1;min-width:240px"><label class="sub">Photo <input type="file" accept="image/*" data-r323-photo="' + p.id + '"></label>' +
+          '<input id="fd-' + p.id + '" placeholder="Description (500 caractères au plus)" maxlength="500" value="' + E(p.description || '') + '" style="width:100%;margin-top:4px">' +
+          (svc ? '<div style="margin-top:4px"><input id="fs-' + p.id + '" type="number" min="1" max="1440" placeholder="Durée (min)" value="' + E(p.service_duration_min || '') + '" style="width:120px"> ' +
+            '<input id="fc-' + p.id + '" placeholder="Conditions" maxlength="400" value="' + E(p.service_conditions || '') + '" style="width:60%"></div>' +
+            '<div class="sub" style="margin-top:4px">Vendeurs autorisés : ' + (d.comptes || []).map(function (c) { return '<label style="margin-right:8px"><input type="checkbox" id="fv-' + p.id + '-' + c.user_id + '"' + (sel.indexOf(c.user_id) !== -1 ? ' checked' : '') + '> N°' + E(c.seller_no) + '</label>'; }).join('') + '</div>' : '') +
+          '</div><div><button class="mini" data-r323="fiche" data-id="' + p.id + '" data-svc="' + (svc ? '1' : '0') + '">Enregistrer</button></div></div>';
+      }).join(''));
+  }
+
+  /* Réduit une photo à ≤ 150 Ko (côté 1 024 px au plus) avant envoi. */
+  function lireImage(fichier) {
+    return new Promise(function (res, rej) {
+      var fr = new FileReader(); fr.onerror = function () { rej(new Error('Lecture de la photo impossible.')); };
+      fr.onload = function () {
+        var img = new Image(); img.onerror = function () { rej(new Error('Ce fichier n\u2019est pas une image lisible.')); };
+        img.onload = function () {
+          var k = Math.min(1, 1024 / Math.max(img.width, img.height)), c = document.createElement('canvas'), q = 0.8, u;
+          c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          do { u = c.toDataURL('image/jpeg', q); q -= 0.1; } while (u.length > 200000 && q > 0.2);
+          u.length > 210000 ? rej(new Error('Photo trop lourde, même réduite.')) : res(u);
+        };
+        img.src = fr.result;
+      };
+      fr.readAsDataURL(fichier);
+    });
+  }
+
+  function libelleDemande(q) {
+    var v = q.request_type === 'cancellation' ? 'Annulation' : 'Retour';
+    var s = (R.data.ventes || []).filter(function (x) { return x.id === q.sale_id; })[0];
+    return v + ' — ' + (s ? s.sale_number : 'vente') + ' — ' + q.reason;
+  }
+
+  function vDemandes() {
+    var list = R.data.demandes || [];
+    return (list.length ? vDemandesRetours(list) : card('Annulations et retours', empty('Aucune annulation ni retour en attente.'))) + vCorrections();
+  }
+
+  /* Corrections demandées par les vendeurs (V3.2.4) : le vendeur demande, vous décidez et répondez. */
+  function vCorrections() {
+    var l = (R.data.corrections || []).filter(function (c) { return c.statut === 'en_attente'; });
+    if (!R.data.v324) return '';
+    return card('Corrections demandées par les vendeurs', l.length ? l.map(function (c) {
+      return '<div class="p323-row"><div><b>N°' + E(c.seller_no) + ' ' + E(c.vendeur || '') + ' — ' + E(c.sujet) + '</b><span class="sub">' + E(c.message) + '</span></div>' +
+        '<div><button class="mini" data-r323="corr" data-id="' + E(c.id) + '" data-do="traitee">Traitée</button> <button class="mini" data-r323="corr" data-id="' + E(c.id) + '" data-do="refusee">Refuser</button></div></div>';
+    }).join('') : empty('Aucune correction en attente.'), 'Une réponse courte (facultative) est transmise au vendeur dans son application.');
+  }
+
+  function vDemandesRetours(list) {
+    return card('Annulations et retours à traiter',
+      list.map(function (q) {
+        return '<div class="p323-row"><div><b>' + E(libelleDemande(q)) + '</b><span class="sub">Demandé le ' + E((q.requested_at || '').slice(0, 16).replace('T', ' ')) + '</span></div>' +
+          '<div>' + (q.photo ? '<img src="' + E(q.photo) + '" alt="Photo du retour" width="64" height="64" style="border-radius:8px;object-fit:cover;vertical-align:middle;margin-right:8px">' : '') + '<button class="mini" data-r323="approuver" data-id="' + q.id + '" data-type="' + q.request_type + '">Approuver</button> ' +
+          '<button class="mini" data-r323="refuser" data-id="' + q.id + '">Refuser</button></div></div>';
+      }).join(''),
+      'Approuver une annulation restitue le stock et rembourse ce qui a été encaissé. Le numéro de facture est conservé.');
+  }
+
+  function vVendeurs() {
+    var d = R.data;
+    if (!d.comptes || !d.comptes.length) return card('Vendeurs', empty('Aucun compte vendeur. Créez-en dans Supabase (table seller_network_accounts) après avoir invité les utilisateurs.'));
+    var v324 = !!d.v324, MODS = [['terrain', 'Terrain'], ['rapports', 'Rapports'], ['devis', 'Devis'], ['retours', 'Retours'], ['clients_plus', 'Clients+']];
+    return card('Comptes du réseau',
+      '<div class="p323-table"><table><thead><tr><th>N°</th><th>Nom</th><th>Ventes</th><th>Actif</th>' + (v324 ? '<th>Paliers de prix</th><th>Modules</th>' : '') + '<th></th></tr></thead><tbody>' +
+      d.comptes.map(function (c) {
+        var n = (d.ventes || []).filter(function (s) { return s.seller_no === c.seller_no && s.status !== 'cancelled'; }).length;
+        return '<tr><td>' + E(c.seller_no) + '</td><td><input id="nm-' + c.user_id + '" value="' + E(c.display_name) + '" style="width:140px"></td><td>' + n + '</td>' +
+          '<td><input type="checkbox" id="ac-' + c.user_id + '"' + (c.active ? ' checked' : '') + '></td>' +
+          (v324 ? '<td>' + [1, 2, 3, 4].map(function (k) { return '<label style="display:inline-block;margin-right:6px"><input type="checkbox" id="pt' + k + '-' + c.user_id + '"' + ((c.price_tiers || [1]).indexOf(k) !== -1 ? ' checked' : '') + '> P' + k + '</label>'; }).join('') + '</td>' +
+            '<td>' + MODS.map(function (m) { return '<label style="display:inline-block;margin-right:6px"><input type="checkbox" id="md-' + m[0] + '-' + c.user_id + '"' + ((c.modules || []).indexOf(m[0]) !== -1 ? ' checked' : '') + '> ' + m[1] + '</label>'; }).join('') + '</td>' : '') +
+          '<td><button class="mini" data-r323="compte" data-id="' + c.user_id + '">Enregistrer</button></td></tr>';
+      }).join('') + '</tbody></table></div>',
+      'Désactiver un compte coupe immédiatement ses écritures (le serveur vérifie à chaque appel). Un module décoché est refusé par le serveur : masquer un bouton ne suffit pas.');
+  }
+
+  function vAppareils() {
+    var d = R.data;
+    if (!d.v324) return card('Appareils et sessions', '<div class="p323-alert">La migration 016 (V3.2.4) n\u2019est pas encore appliquée : la gestion des appareils n\u2019est pas disponible.</div>');
+    var liste = d.appareils || [], comptes = d.comptes || [];
+    var banniere = R.code ? '<div class="p323-alert" style="background:#e8f5ee;border-color:#2f7d5b;color:#15402d">Code d\u2019appairage pour le vendeur N°' + E(R.code.no) + ' : <b style="font-size:1.4em;letter-spacing:.12em">' + E(R.code.code) + '</b><br>Valable 24 h, utilisable une seule fois. Communiquez-le de vive voix ou par message privé.</div>' : '';
+    var oblig = !!(d.reglages && d.reglages.pairing_required);
+    return banniere + card('Appareils et sessions des vendeurs',
+      (liste.length ? '<div class="p323-table"><table><thead><tr><th>Vendeur</th><th>Appareil</th><th>État</th><th>Dernière activité</th><th></th></tr></thead><tbody>' + liste.map(function (a) {
+        var etat = a.statut === 'bloque' ? 'Bloqué' : (a.deconnexion_a ? 'Déconnecté à distance' : 'Actif');
+        return '<tr><td>N°' + E(a.seller_no) + ' ' + E(a.vendeur) + '</td><td>' + E(a.nom) + '<span class="sub">' + E(a.plateforme) + (a.appaire ? ' · appairé' : '') + ' · ' + E(a.nb_connexions) + ' connexion(s)</span></td><td>' + etat + '</td><td>' + E(String(a.dernier_vu || '').slice(0, 16).replace('T', ' ')) + '</td><td>' +
+          '<button class="mini" data-r323="appareil" data-id="' + E(a.id) + '" data-do="deconnecter">Déconnecter</button> ' +
+          (a.statut === 'bloque' ? '<button class="mini" data-r323="appareil" data-id="' + E(a.id) + '" data-do="debloquer">Débloquer</button>' : '<button class="mini" data-r323="appareil" data-id="' + E(a.id) + '" data-do="bloquer">Bloquer</button>') + '</td></tr>';
+      }).join('') + '</tbody></table></div>' : empty('Aucun appareil enregistré : ils apparaissent à la première connexion de chaque vendeur.')),
+      '« Déconnecter » coupe la session en cours (le vendeur se reconnecte avec son mot de passe). « Bloquer » refuse aussi toute nouvelle connexion depuis cet appareil.') +
+      card('Appairage des appareils',
+        '<div class="p323-form"><label>Vendeur<select id="ap-compte">' + comptes.map(function (c) { return '<option value="' + c.user_id + '" data-no="' + E(c.seller_no) + '">N°' + E(c.seller_no) + ' — ' + E(c.display_name) + '</option>'; }).join('') + '</select></label>' +
+        '<button class="btn" data-r323="code">Générer un code d\u2019appairage</button>' +
+        '<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="ap-oblig"' + (oblig ? ' checked' : '') + ' data-r323="politique"> Appairage obligatoire : un appareil non appairé ne peut plus se connecter</label></div>',
+        'Activez l\u2019obligation seulement après avoir appairé les téléphones déjà utilisés, sinon leurs vendeurs seront bloqués.');
+  }
+
+  function fMGA(n) { return (Math.round(N(n) || 0)).toLocaleString('fr-FR') + ' Ar'; }
+  function moisDebut() {
+    var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-01';
+  }
+  function vEquipe() {
+    var d = R.data, debut = moisDebut();
+    var objectifs = (d.objectifs || []).filter(function (o) { return String(o.period_start).slice(0, 10) === debut; });
+    var frais = (d.frais || []).filter(function (e) { return e.status === 'pending'; });
+    var lignes = (d.comptes || []).map(function (c) {
+      var ventes = (d.ventes || []).filter(function (s) { return Number(s.seller_no) === Number(c.seller_no) && s.status !== 'cancelled' && String(s.sold_at || '') >= debut; });
+      var ca = ventes.reduce(function (a, s) { return a + N(s.total) - N(s.returned_amount); }, 0);
+      var o = objectifs.filter(function (x) { return Number(x.seller_no) === Number(c.seller_no); })[0] || {};
+      var cible = N(o.target_amount), pct = cible > 0 ? Math.min(100, Math.round(ca / cible * 100)) : 0;
+      return '<tr><td><b>N°' + E(c.seller_no) + '</b><span class="sub">' + E(c.display_name) + (c.active ? '' : ' · inactif') + '</span></td>' +
+        '<td>' + fMGA(ca) + '<span class="sub">' + ventes.length + ' vente(s)</span></td>' +
+        '<td><input id="ob-' + c.seller_no + '" type="number" min="0" step="1000" value="' + E(cible || '') + '" style="width:110px" placeholder="0"></td>' +
+        '<td><input id="oc-' + c.seller_no + '" type="number" min="0" max="100" step="0.5" value="' + E(o.commission_pct == null ? '' : o.commission_pct) + '" style="width:70px" placeholder="0"></td>' +
+        '<td>' + (cible > 0 ? '<b>' + pct + ' %</b><span class="sub">reste ' + fMGA(Math.max(0, cible - ca)) + '</span>' : '<span class="sub">non défini</span>') + '</td>' +
+        '<td><button class="mini" data-r323="objectif" data-no="' + c.seller_no + '">Définir</button></td></tr>';
+    }).join('');
+    var fraisHtml = frais.length ? frais.map(function (e) {
+      return '<div class="p323-row"><div><b>' + E(e.category) + ' — ' + fMGA(e.amount) + '</b><span class="sub">Vendeur N°' + E(e.seller_no) + ' · ' + E(e.description) + ' · ' + E(String(e.spent_at || '').slice(0, 10)) + '</span></div>' +
+        '<div><button class="mini" data-r323="frais" data-id="' + e.id + '" data-ok="1">Approuver</button> <button class="mini" data-r323="frais" data-id="' + e.id + '" data-ok="0">Refuser</button></div></div>';
+    }).join('') : empty('Aucun frais de tournée en attente.');
+    return card('Objectifs du mois — ' + debut,
+      '<div class="p323-table"><table><thead><tr><th>Vendeur</th><th>CA du mois</th><th>Objectif (Ar)</th><th>Commission (%)</th><th>Avancement</th><th></th></tr></thead><tbody>' +
+      lignes + '</tbody></table></div>',
+      'Les objectifs et commissions sont fixés par le propriétaire. Le vendeur les consulte dans son espace « Objectifs » ; il ne peut jamais les modifier.') +
+      card('Frais de tournée à valider', fraisHtml, 'Les frais approuvés sont conservés dans la comptabilité ; un refus doit rester motivé dans l’audit.');
+  }
+
+  function vReglages() {
+    var s = R.data.reglages || {};
+    return card('Paramètres du réseau',
+      '<div class="p323-form">' +
+      '<label>Préfixe des factures<input id="rg-prefix" value="' + E(s.invoice_prefix || 'RV') + '" maxlength="8"></label>' +
+      '<label>TVA (%)<input id="rg-tax" type="number" step="0.01" value="' + E(s.tax_rate == null ? 0 : s.tax_rate) + '"></label>' +
+      '<label>Frais par défaut (Ar)<input id="rg-fees" type="number" step="1" value="' + E(s.default_fees == null ? 0 : s.default_fees) + '"></label>' +
+      '<label>Échéance (jours)<input id="rg-due" type="number" step="1" value="' + E(s.payment_due_days == null ? 30 : s.payment_due_days) + '"></label>' +
+      '<label>Nom de l’entreprise<input id="rg-name" value="' + E(s.company_name || '') + '"></label>' +
+      '<label>Contact<input id="rg-contact" value="' + E(s.company_contact || '') + '"></label>' +
+      '<label>Taux de change (JSON, ariary pour 1 unité)<input id="rg-rates" value="' + E(JSON.stringify(s.exchange_rates || {})) + '"></label>' +
+      '<button class="btn" data-r323="settings">Enregistrer</button></div>',
+      'Le préfixe s’applique aux nouvelles factures seulement ; les numéros déjà émis ne changent jamais.');
+  }
+
+  function val(id) { var e = document.getElementById(id); return e ? e.value : ''; }
+  function render() { try { M.render(); } catch (e) { console.warn('[Réseau] rendu', e); } }
+
+  /* ---------------------------------------------------------------- */
+  /* Actions                                                           */
+  /* ---------------------------------------------------------------- */
+  function apres(p, msg) {
+    R.busy = true; render();
+    return p.then(function () { R.busy = false; R.loaded = false; return load(true); })
+      .then(function () { if (msg) toast(msg); })
+      .catch(function (e) { R.busy = false; R.err = tr(e.message || String(e)); render(); toast(R.err); });
+  }
+
+  var ACT = {
+    login: function () { },
+    logout: logout,
+    reload: function () { R.err = ''; load(true); },
+    tab: function (b) { R.tab = b.getAttribute('data-v'); R.err = ''; render(); if (!R.loaded) load(true); },
+    stock: function (b) {
+      var id = b.getAttribute('data-id'), d = N(val('st-d-' + id)), m = val('st-m-' + id).trim();
+      if (!d) return toast('Indiquez une quantité non nulle');
+      if (m.length < 5) return toast('Motif de 5 caractères minimum');
+      apres(rpc('owner_adjust_stock', { variante_id: id, delta: d, motif: m, type: d > 0 ? 'achat' : 'ajustement' }), 'Stock ajusté');
+    },
+    prix: function (b) {
+      var id = b.getAttribute('data-id'), rm = N(val('rm-' + id)), jobs = [], bad = false;
+      [1, 2, 3, 4].forEach(function (k) {
+        var el = document.getElementById('pr' + k + '-' + id);
+        if (!el || el.disabled || el.value === '') return;
+        var p = N(el.value), cur = (R.data.prixT[id] || {})[k];
+        if (!isFinite(p) || p < 0 || (k === 1 && !p)) { bad = true; return; }
+        if (cur && N(cur.price) === p) return;
+        jobs.push({ k: k, p: p });
+      });
+      if (bad) return toast('Prix invalide');
+      if (!jobs.length && !(R.data.prixT[id] || {})[1]) return toast('Saisissez d\u2019abord le prix P1');
+      var chaine = jobs.reduce(function (pr, j) {
+        return pr.then(function () { var ch = { variante_id: id, prix: j.p }; if (R.data.v324) ch.palier = j.k; return rpc('owner_set_price', ch); });
+      }, Promise.resolve());
+      apres(chaine.then(function () {
+        return rpc('owner_upsert_variant', { variante_id: id, produit_id: (R.data.variantesParId[id] || {}).product_id, libelle: (R.data.variantesParId[id] || {}).label, remise_max_pct: rm });
+      }), jobs.length ? 'Prix publié (' + jobs.map(function (j) { return 'P' + j.k; }).join(', ') + ')' : 'Remise enregistrée');
+    },
+    corr: function (b) {
+      var id = b.getAttribute('data-id'), d = b.getAttribute('data-do'), rep = window.prompt(d === 'refusee' ? 'Motif du refus (visible du vendeur) :' : 'Réponse au vendeur (facultative) :', '');
+      if (rep === null) return;
+      apres(rpc('owner_resolve_change', { id: id, decision: d, reponse: rep }), d === 'refusee' ? 'Demande refusée' : 'Demande traitée');
+    },
+    fiche: function (b) {
+      var id = b.getAttribute('data-id'), svc = b.getAttribute('data-svc') === '1', ch = { produit_id: id, description: val('fd-' + id) };
+      if (R.photoTmp && R.photoTmp[id]) ch.photo = R.photoTmp[id];
+      if (svc) {
+        ch.duree_min = val('fs-' + id); ch.conditions = val('fc-' + id);
+        ch.vendeurs_autorises = (R.data.comptes || []).filter(function (c) { var e = document.getElementById('fv-' + id + '-' + c.user_id); return e && e.checked; }).map(function (c) { return c.user_id; });
+      }
+      apres(rpc('owner_set_product', ch).then(function (r) { if (R.photoTmp) delete R.photoTmp[id]; return r; }), 'Fiche enregistrée');
+    },
+    appareil: function (b) {
+      var id = b.getAttribute('data-id'), a = b.getAttribute('data-do');
+      confirmApp(a === 'bloquer' ? 'Bloquer cet appareil ? Son vendeur ne pourra plus s\u2019y connecter.' : a === 'debloquer' ? 'Débloquer cet appareil ?' : 'Déconnecter cette session à distance ?', a === 'bloquer' ? 'Bloquer' : a === 'debloquer' ? 'Débloquer' : 'Déconnecter').then(function (ok) {
+        if (!ok) return;
+        apres(rpc('owner_set_device_status', { id: id, action: a, motif: '' }), a === 'bloquer' ? 'Appareil bloqué' : a === 'debloquer' ? 'Appareil débloqué' : 'Session coupée');
+      });
+    },
+    code: function () {
+      var s = document.getElementById('ap-compte'); if (!s || !s.value) return toast('Choisissez un vendeur');
+      var no = s.options[s.selectedIndex].getAttribute('data-no');
+      rpc('owner_create_pairing_code', { compte_id: s.value }).then(function (r) { R.code = { code: r.code, no: no }; render(); }).catch(function (e) { toast(tr(e.message || String(e))); });
+    },
+    politique: function (b) {
+      var on = !!document.getElementById('ap-oblig').checked;
+      apres(rpc('owner_set_pairing_policy', { obligatoire: on }), on ? 'Appairage obligatoire activé' : 'Appairage facultatif');
+    },
+    approuver: function (b) {
+      var id = b.getAttribute('data-id'), t = b.getAttribute('data-type');
+      confirmApp(t === 'cancellation' ? 'Approuver l’annulation ? Le stock sera restitué.' : 'Approuver le retour ? Le stock sera restitué.', 'Approuver').then(function (ok) {
+        if (!ok) return;
+        apres(rpc(t === 'cancellation' ? 'owner_approve_cancellation' : 'owner_approve_return', { demande_id: id }), 'Demande approuvée');
+      });
+    },
+    refuser: function (b) {
+      var id = b.getAttribute('data-id');
+      M.prompt('Refuser la demande', [{ label: 'Commentaire (facultatif)' }], 'Le motif est conservé dans l’audit.').then(function (v) {
+        if (!v) return;
+        apres(rpc('owner_refuse_request', { demande_id: id, commentaire: v[0] || '' }), 'Demande refusée');
+      });
+    },
+    objectif: function (b) {
+      var no = Number(b.getAttribute('data-no')), t = N(val('ob-' + no)), c = N(val('oc-' + no) || 0);
+      if (!isFinite(t) || t < 0) return toast('Objectif invalide');
+      if (!isFinite(c) || c < 0 || c > 100) return toast('Commission entre 0 et 100 %');
+      apres(rpcNamed('owner_set_objective', { p_seller_no: no, p_period_start: moisDebut(), p_target: t, p_commission: c, p_note: null }), 'Objectif enregistré');
+    },
+    frais: function (b) {
+      var id = b.getAttribute('data-id'), ok = b.getAttribute('data-ok') === '1';
+      confirmApp(ok ? 'Approuver ce frais de tournée ?' : 'Refuser ce frais de tournée ?', ok ? 'Approuver' : 'Refuser').then(function (v) {
+        if (!v) return;
+        apres(rpcNamed('owner_decide_expense', { p_expense: id, p_approve: ok, p_note: '' }), ok ? 'Frais approuvé' : 'Frais refusé');
+      });
+    },
+    compte: function (b) {
+      var id = b.getAttribute('data-id');
+      var actif = document.getElementById('ac-' + id).checked;
+      var nom = val('nm-' + id).trim(), ch = { compte_id: id, actif: actif, nom_affichage: nom };
+      if (R.data.v324) {
+        ch.paliers_autorises = [1, 2, 3, 4].filter(function (k) { return document.getElementById('pt' + k + '-' + id).checked; });
+        ch.modules = ['terrain', 'rapports', 'devis', 'retours', 'clients_plus'].filter(function (m) { return document.getElementById('md-' + m + '-' + id).checked; });
+        if (!ch.paliers_autorises.length) return toast('Cochez au moins un palier de prix');
+      }
+      apres(rpc('owner_set_account', ch), 'Compte mis à jour');
+    },
+    settings: function () {
+      var rates = {}; try { rates = JSON.parse(val('rg-rates') || '{}'); } catch (e) { return toast('Taux de change : JSON invalide'); }
+      apres(rpc('owner_set_settings', {
+        prefixe_facture: val('rg-prefix').trim().toUpperCase(), taxe_pct: N(val('rg-tax')), frais_defaut: N(val('rg-fees')),
+        echeance_jours: Math.round(N(val('rg-due'))), entreprise_nom: val('rg-name').trim(), entreprise_contact: val('rg-contact').trim(), taux: rates
+      }), 'Paramètres enregistrés');
+    }
+  };
+
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('[data-r323]') : null;
+    if (!b) return;
+    var a = b.getAttribute('data-r323');
+    if (a === 'login') { ev.preventDefault(); return login(ev); }
+    if (ACT[a]) { ev.preventDefault(); ACT[a](b); }
+  });
+  document.addEventListener('change', function (ev) {
+    var f = ev.target && ev.target.getAttribute ? ev.target.getAttribute('data-r323-photo') : null;
+    if (!f || !ev.target.files || !ev.target.files[0]) return;
+    lireImage(ev.target.files[0]).then(function (u) { R.photoTmp = R.photoTmp || {}; R.photoTmp[f] = u; toast('Photo prête : cliquez sur Enregistrer.'); }, function (e) { toast(e.message); });
+  });
+  document.addEventListener('submit', function (ev) {
+    if (ev.target && ev.target.id === 'rs-form') { ev.preventDefault(); login(ev); }
+  });
+
+  /* ---------------------------------------------------------------- */
+  /* Enregistrement de la vue + accès depuis Réglages                  */
+  /* ---------------------------------------------------------------- */
+  M.reg('p323-reseau', viewReseau, 'Réseau vendeurs');
+  if (typeof VIEWS !== 'undefined' && VIEWS['p323-reglages']) {
+    var oldReg = VIEWS['p323-reglages'];
+    VIEWS['p323-reglages'] = function () {
+      var html = oldReg.apply(this, arguments);
+      return html + card('Réseau vendeurs (logiciel N°2)',
+        '<p>Publier le catalogue et les prix, approvisionner le stock, suivre les ventes des vendeurs N°2 à N°5 et traiter les demandes d’annulation ou de retour.</p>' +
+        '<button class="btn" data-view="p323-reseau" data-p323="go">Ouvrir la console réseau</button>',
+        connected() ? 'Connecté à ' + E(cfg().workspace_name || '') : 'Non connecté : la console demandera l’adresse du projet et la clé publique.');
+    };
+  }
+})();
