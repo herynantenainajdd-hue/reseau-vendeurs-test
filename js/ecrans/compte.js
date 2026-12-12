@@ -76,7 +76,11 @@
       var an = X.verifierIntegrite();
       confirmer({ titre: an.length ? 'Anomalies détectées' : 'Données cohérentes', html: an.length ? an.slice(0, 5).map(h).join('<br>') + (an.length > 5 ? '<br>… et ' + (an.length - 5) + ' autre(s)' : '') + '<br><br>Faites une sauvegarde puis contactez le propriétaire.' : 'Stock, ventes, factures et paiements sont cohérents entre eux.', oui: 'Fermer', non: 'OK' });
     },
-    'reset-prefs': function () { confirmer({ titre: 'Réinitialiser les préférences ?', texte: "Thème, taille du texte, confirmations et autres réglages reviennent à leurs valeurs d'origine.", oui: 'Réinitialiser', danger: true }).then(function (ok) { if (!ok) return; etat.prefs = P.reinitialiser(etat.compte.id); P.appliquer(etat.prefs); toast('Préférences réinitialisées.'); rendre(); }); },
+    'reset-prefs': function () {
+      var motif = window.prompt('Pourquoi voulez-vous réinitialiser vos préférences ? (5 caractères minimum, le propriétaire verra ce motif)', '');
+      if (motif === null) return;
+      U.appel('request_reset', { motif: motif }).then(function () { toast('Demande envoyée au propriétaire. Vos préférences seront réinitialisées après son accord.'); rendre(); }, function (e) { toast(msg(e), true); });
+    },
     'vider-journal': function () { J.vider(); rendre(); },
     installer: function () { if (!R.installation) return; R.installation.prompt(); R.installation = null; setTimeout(rendre, 400); }
   });

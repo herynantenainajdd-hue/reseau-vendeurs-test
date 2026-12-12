@@ -22,7 +22,7 @@
       comptes: [], produits: [], variantes: [], prix: [], mouvements: [], clients: [],
       ventes: [], factures: [], paiements: [], demandes: [], audit: [],
       idempotence: {}, compteurs: { facture: 0, prix: 0, devis: 0 },
-      appareils: [], reservations: [], devis: [], favoris: {}, segments: {}, codes_appairage: [], modules_journal: [], partages: [], changements: []
+      appareils: [], reservations: [], devis: [], favoris: {}, segments: {}, codes_appairage: [], modules_journal: [], partages: [], changements: [], reinitialisations: []
     };
   };
   /* Catalogue des modules activables compte par compte (ligne 20 de la grille de parité). Les fonctions
@@ -43,7 +43,7 @@
   S.migrer = function (db) {
     var v0 = db.schema_version || 1;
     db.schema_version = 2;
-    ['appareils', 'reservations', 'devis', 'codes_appairage', 'modules_journal', 'partages', 'changements'].forEach(function (k) { if (!Array.isArray(db[k])) db[k] = []; });
+    ['appareils', 'reservations', 'devis', 'codes_appairage', 'modules_journal', 'partages', 'changements', 'reinitialisations'].forEach(function (k) { if (!Array.isArray(db[k])) db[k] = []; });
     ['favoris', 'segments'].forEach(function (k) { if (!db[k] || typeof db[k] !== 'object') db[k] = {}; });
     if (!db.compteurs) db.compteurs = { facture: 0, prix: 0, devis: 0 };
     if (!db.compteurs.devis) db.compteurs.devis = 0;

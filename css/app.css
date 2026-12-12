@@ -127,3 +127,6 @@ html[data-compact] .carte{padding:12px;margin-bottom:10px}html[data-compact] .li
 
 /* Cible tactile minimale (40 px) pour tous les boutons, sur téléphone */
 button{min-height:40px}
+
+/* Un balayage vers le bas ne recharge pas la page (sinon la session en mémoire serait perdue) */
+html,body{overscroll-behavior-y:contain}

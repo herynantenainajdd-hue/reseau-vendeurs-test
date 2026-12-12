@@ -16,7 +16,7 @@
       'annulation.demander', 'retour.demander',
       'tableau.propre', 'compte.lire', 'audit.lire.propre',
       'objectif.lire.propre', 'caisse.propre', 'frais.propre', 'tournee.propre',
-      'rapport.propre', 'devis.propre', 'appareil.propre', 'favori.propre', 'autorisation.lire', 'client.avance', 'reservation.propre', 'changement.demander'
+      'rapport.propre', 'devis.propre', 'appareil.propre', 'favori.propre', 'autorisation.lire', 'client.avance', 'reservation.propre', 'preferences.demander', 'changement.demander'
     ]
   };
   P.peut = function (role, action) {

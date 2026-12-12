@@ -358,6 +358,31 @@
         '<div class="ligne grand"><span>Total</span><b>' + mga(f.total) + '</b></div><div class="ligne"><span>Reste à payer</span><b>' + mga(f.solde) + '</b></div>' + (f.annulee ? '<div class="alerte rouge">Facture annulée.</div>' : '') + '<p class="petit muted">Lien valable jusqu\'au ' + dateFr(f.expire) + '.</p></div>';
     }, function (e) { z.innerHTML = '<div class="carte centre" style="max-width:480px;margin:40px auto"><h3>Lien indisponible</h3><p class="muted">' + h(msg(e)) + '</p></div>'; });
   };
+  /* Réinitialisation décidée par le propriétaire : appliquée à l'ouverture de Compte, puis accusée réception. */
+  function appliquerReinitialisations() {
+    return appel('list_my_resets').then(function (liste) {
+      return (liste || []).filter(function (r) { return r.statut === 'approuvee' && !r.accuse; }).reduce(function (p, r) {
+        return p.then(function () {
+          var neuves = R.prefs.reinitialiser(etat.compte.id);
+          etat.prefs = neuves; R.prefs.appliquer(neuves);
+          return appel('ack_reset', { id: r.id }).then(function () { toast('Vos préférences ont été réinitialisées par le propriétaire.'); });
+        });
+      }, Promise.resolve());
+    }).catch(function () { /* hors ligne : rien n'est perdu, on réessaiera */ });
+  }
+  function carteDemandeReinit(liste) {
+    var r = (liste || [])[0];
+    if (!r) return '';
+    var lib = { en_attente: ['b-attente', 'En attente du propriétaire'], approuvee: ['b-payee', 'Approuvée'], refusee: ['b-annulee', 'Refusée'] }[r.statut] || ['b-attente', r.statut];
+    return '<section class="carte"><h4>Ma demande de réinitialisation</h4><div class="ligne"><span>' + h(r.motif) + '<br><span class="petit muted">' + dateFr(r.date) + (r.reponse ? ' · Réponse : ' + h(r.reponse) : '') + '</span></span>' + badge(lib[0].replace('b-', ''), lib[1]) + '</div></section>';
+  }
+  var compteVueBase = VUES.compte;
+  VUES.compte = function () {
+    return Promise.all([appliquerReinitialisations(), appel('list_my_resets').catch(function () { return []; })]).then(function (r) {
+      return Promise.resolve(compteVueBase.apply(this, arguments)).then(function (html) { return carteDemandeReinit(r[1]) + html; });
+    });
+  };
+
   /* Lien public : #/partage/<jeton> affiche la facture partagée à la place de l'écran de connexion. */
   var m = /^#\/partage\/([0-9a-f]{48})$/.exec(location.hash || '');
   if (m) {

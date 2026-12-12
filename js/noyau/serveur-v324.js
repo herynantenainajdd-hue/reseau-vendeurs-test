@@ -534,6 +534,44 @@
     return vueChg(c);
   };
 
+  /* ---------- réinitialisation demandée (vendeur) et décidée (propriétaire) — DEV-17 ---------- */
+  function vueReinit(r) { return { id: r.id, statut: r.statut, motif: r.motif, date: r.cree, reponse: r.reponse || '', accuse: !!r.accuse }; }
+  F.request_reset = function (db, ctx, p, now) {
+    P.exiger(ctx, 'preferences.demander');
+    var motif = texte(p && p.motif, 200, 'Le motif', true, 5);
+    if (db.reinitialisations.some(function (r) { return r.compte_id === ctx.compteId && r.statut === 'en_attente'; })) throw E('demande_deja_en_attente', 'Une demande est déjà en attente du propriétaire.');
+    var r = { id: O.uuid(), compte_id: ctx.compteId, seller_no: ctx.sellerNo, motif: motif, statut: 'en_attente', cree: iso(now), reponse: '', accuse: false };
+    db.reinitialisations.push(r); aud(db, now, ctx, 'reinit.demander', 'compte', ctx.compteId, motif);
+    return vueReinit(r);
+  };
+  L.list_my_resets = true;
+  F.list_my_resets = function (db, ctx, p, now) {
+    P.exiger(ctx, 'preferences.demander');
+    return db.reinitialisations.filter(function (r) { return r.compte_id === ctx.compteId; }).map(vueReinit).sort(function (a, b) { return new Date(b.date) - new Date(a.date); });
+  };
+  F.ack_reset = function (db, ctx, p, now) {
+    P.exiger(ctx, 'preferences.demander');
+    var r = trouver(db.reinitialisations, p && p.id);
+    if (!r || r.compte_id !== ctx.compteId || r.statut !== 'approuvee') throw E('introuvable', 'Réinitialisation introuvable.');
+    r.accuse = true; return vueReinit(r);
+  };
+  L.owner_list_resets = true;
+  F.owner_list_resets = function (db, ctx, p, now) {
+    P.exiger(ctx, 'compte.gerer');
+    return db.reinitialisations.map(function (r) { var a = trouver(db.comptes, r.compte_id); var v = vueReinit(r); v.vendeur = a ? a.nom_affichage : '—'; v.seller_no = r.seller_no; return v; })
+      .sort(function (a, b) { return new Date(b.date) - new Date(a.date); });
+  };
+  F.owner_decide_reset = function (db, ctx, p, now) {
+    P.exiger(ctx, 'compte.gerer');
+    var r = trouver(db.reinitialisations, p && p.id);
+    if (!r) throw E('introuvable', 'Demande introuvable.');
+    if (r.statut !== 'en_attente') throw E('deja_traitee', 'Cette demande a déjà reçu une réponse.');
+    if (['approuvee', 'refusee'].indexOf(p.decision) === -1) throw E('donnee_invalide', 'Décision inconnue.');
+    r.statut = p.decision; r.reponse = texte(p.note, 300, 'La note', false); r.decidee = iso(now);
+    aud(db, now, ctx, 'reinit.' + p.decision, 'compte', r.compte_id, r.motif);
+    return vueReinit(r);
+  };
+
   /* ---------- invariants supplémentaires ---------- */
   var inv = S.verifierInvariants;
   S.verifierInvariants = function (db) {

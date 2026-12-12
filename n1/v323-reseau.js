@@ -176,7 +176,8 @@
       table('expenses', 'select=id,seller_no,category,description,amount,spent_at,status,review_note&order=spent_at.desc&limit=100'),
       /* V3.2.4 : absent tant que la migration 016 n'est pas appliquée → null, jamais une erreur bloquante */
       rpc('owner_list_devices', {}).catch(function () { return null; }),
-      rpc('owner_list_changes', {}).catch(function () { return null; })
+      rpc('owner_list_changes', {}).catch(function () { return null; }),
+      rpc('owner_list_resets', {}).catch(function () { return null; })
     ]).then(function (a) {
       var prices = {};
       var tiers = {};
@@ -191,7 +192,7 @@
       (a[1] || []).forEach(function (v) { byVar[v.id] = v; });
       R.data = {
         produits: a[0] || [], variantes: a[1] || [], prix: prices, prixT: tiers, stocks: stocks, variantesParId: byVar,
-        appareils: a[10] || [], v324: a[10] !== null, corrections: a[11] || [],
+        appareils: a[10] || [], v324: a[10] !== null, corrections: a[11] || [], reinits: a[12] || [],
         ventes: a[4] || [], comptes: a[5] || [], demandes: (a[6] || []).filter(function (d) { return d.status === 'pending'; }),
         reglages: (a[7] || [])[0] || null, objectifs: a[8] || [], frais: a[9] || [], since: since.toISOString()
       };
@@ -319,7 +320,10 @@
             '<td><input id="rm-' + r.v.id + '" type="number" min="0" max="100" step="0.5" value="' + E(r.v.max_discount_pct) + '" style="width:70px"></td>' +
             '<td><button class="mini" data-r323="prix" data-id="' + r.v.id + '">Publier</button></td></tr>';
         }).join('') + '</tbody></table></div>' : empty('Aucune variante.')) +
-      '<p class="sub">Publier crée une ligne d\u2019historique par palier modifié : les ventes déjà validées conservent leur prix.</p>') + vFiches();
+      '<p class="sub">Publier crée une ligne d\u2019historique par palier modifié : les ventes déjà validées conservent leur prix.</p>') +
+      card('Publier le catalogue vers le réseau',
+        '<p class="sub">Envoie vos produits de la console vers l\u2019application des vendeurs : nom, unité, prix de vente le plus récent et stock réel. Un produit sans prix est publié mais reste invisible pour les vendeurs.</p>' +
+        '<button class="btn" data-r323="publier-catalogue">Publier mes produits</button>') + vFiches();
   }
 
   /* Fiches produits et services : photo, description, durée, conditions, vendeurs autorisés (V3.2.4, nécessite la migration 016). */
@@ -368,10 +372,21 @@
 
   function vDemandes() {
     var list = R.data.demandes || [];
-    return (list.length ? vDemandesRetours(list) : card('Annulations et retours', empty('Aucune annulation ni retour en attente.'))) + vCorrections();
+    return (list.length ? vDemandesRetours(list) : card('Annulations et retours', empty('Aucune annulation ni retour en attente.'))) + vCorrections() + vReinits();
   }
 
   /* Corrections demandées par les vendeurs (V3.2.4) : le vendeur demande, vous décidez et répondez. */
+  /* Réinitialisations demandées par les vendeurs : le vendeur demande avec un motif ; seul le propriétaire confirme. */
+  function vReinits() {
+    var l = (R.data.reinits || []).filter(function (r) { return r.statut === 'en_attente'; });
+    if (!R.data.v324) return '';
+    return card('Réinitialisations demandées (motif du vendeur)', l.length ? l.map(function (r) {
+      return '<div class="p323-row"><div><b>N°' + E(r.seller_no) + ' ' + E(r.vendeur || '') + '</b><span class="sub">Motif : ' + E(r.motif) + '</span><span class="sub">' + E(String(r.date || '').slice(0, 16).replace('T', ' ')) + '</span></div>' +
+        '<div><button class="mini" data-r323="reinit" data-id="' + E(r.id) + '" data-do="approuvee">Confirmer</button> <button class="mini" data-r323="reinit" data-id="' + E(r.id) + '" data-do="refusee">Refuser</button></div></div>';
+    }).join('') : empty('Aucune demande de réinitialisation en attente.'),
+    'Seul le propriétaire confirme : la réinitialisation n’est appliquée sur le téléphone du vendeur qu’après votre accord.');
+  }
+
   function vCorrections() {
     var l = (R.data.corrections || []).filter(function (c) { return c.statut === 'en_attente'; });
     if (!R.data.v324) return '';
@@ -395,7 +410,14 @@
     var d = R.data;
     if (!d.comptes || !d.comptes.length) return card('Vendeurs', empty('Aucun compte vendeur. Créez-en dans Supabase (table seller_network_accounts) après avoir invité les utilisateurs.'));
     var v324 = !!d.v324, MODS = [['terrain', 'Terrain'], ['rapports', 'Rapports'], ['devis', 'Devis'], ['retours', 'Retours'], ['clients_plus', 'Clients+']];
-    return card('Comptes du réseau',
+    var superv = card('Supervision des vendeurs', (d.comptes || []).map(function (c) {
+      var apps = (d.appareils || []).filter(function (a) { return a.compte_id === c.user_id; });
+      var derniere = apps.reduce(function (m, a) { return !m || new Date(a.dernier_vu) > new Date(m) ? a.dernier_vu : m; }, null);
+      var enAttente = (d.reinits || []).filter(function (r) { return r.statut === 'en_attente' && r.seller_no === c.seller_no; }).length;
+      return '<div class="p323-row"><div><b>N°' + E(c.seller_no) + ' ' + E(c.display_name) + '</b><span class="sub">' + apps.length + ' appareil(s)' + (derniere ? ' · dernière activité ' + E(String(derniere).slice(0, 16).replace('T', ' ')) : ' · jamais connecté') + '</span></div>' +
+        '<div>' + (enAttente ? '<span class="p323-alert" style="padding:2px 8px">Réinitialisation en attente</span>' : '<span class="sub">Rien à signaler</span>') + '</div></div>';
+    }).join(''), 'Vue d’ensemble : appareils, activité et demandes en attente. Les actions se font dans les cartes Appareils et Demandes.');
+    return superv + card('Comptes du réseau',
       '<div class="p323-table"><table><thead><tr><th>N°</th><th>Nom</th><th>Ventes</th><th>Actif</th>' + (v324 ? '<th>Paliers de prix</th><th>Modules</th>' : '') + '<th></th></tr></thead><tbody>' +
       d.comptes.map(function (c) {
         var n = (d.ventes || []).filter(function (s) { return s.seller_no === c.seller_no && s.status !== 'cancelled'; }).length;
@@ -498,6 +520,37 @@
       if (!d) return toast('Indiquez une quantité non nulle');
       if (m.length < 5) return toast('Motif de 5 caractères minimum');
       apres(rpc('owner_adjust_stock', { variante_id: id, delta: d, motif: m, type: d > 0 ? 'achat' : 'ajustement' }), 'Stock ajusté');
+    },
+    reinit: function (b) {
+      var id = b.getAttribute('data-id'), d = b.getAttribute('data-do');
+      confirmApp(d === 'approuvee' ? 'Confirmer la réinitialisation des préférences de ce vendeur ? Elle sera appliquée à sa prochaine ouverture de Compte.' : 'Refuser cette demande de réinitialisation ?', d === 'approuvee' ? 'Confirmer' : 'Refuser').then(function (ok) {
+        if (!ok) return;
+        apres(rpc('owner_decide_reset', { id: id, decision: d, note: '' }), d === 'approuvee' ? 'Réinitialisation confirmée' : 'Demande refusée');
+      });
+    },
+    'publier-catalogue': function () {
+      var tous = (typeof S !== 'undefined' && S.products) ? S.products : [];
+      if (!tous.length) return toast('Aucun produit à publier');
+      /* Un nom ne se publie qu'une fois : un doublon écraserait le premier dans la base. */
+      var vus = {}, produits = [], doublons = [];
+      tous.forEach(function (p) { var k = String(p.name || '').trim().toLowerCase(); if (vus[k]) { doublons.push(p.name); return; } vus[k] = true; produits.push(p); });
+      var publies = 0, sansPrix = 0, erreurs = [];
+      var prixDe = function (p) { var pr = p.prices || []; for (var c = pr.length - 1; c >= 0; c--) { var x = +(pr[c] && pr[c][0]); if (x > 0) return Math.round(x); } return 0; };
+      var stockDe = function (p) { var a = (typeof prodAgg === 'function') ? prodAgg(p) : { buyQty: 0, soldQty: 0 }; return Math.round(((+p.stock || 0) + (a.buyQty || 0) - (a.soldQty || 0)) * 1000) / 1000; };
+      var chaine = produits.reduce(function (acc, p) {
+        return acc.then(function () {
+          var prix = prixDe(p); if (!prix) sansPrix++;
+          return rpc('owner_upsert_product', { nom: p.name, unite: p.unit, prix: prix, variante: 'Standard' }).then(function (r) {
+            var delta = Math.round((stockDe(p) - (+r.stock_actuel || 0)) * 1000) / 1000;
+            if (delta === 0) return null;
+            return rpc('owner_adjust_stock', { variante_id: r.variante_id, delta: delta, motif: 'Publication du catalogue', type: delta > 0 ? 'achat' : 'ajustement' });
+          }).then(function () { publies++; }, function (e) { erreurs.push(p.name + ' : ' + (e.message || e)); });
+        });
+      }, Promise.resolve());
+      apres(chaine.then(function () {
+        if (erreurs.length) throw new Error(publies + ' publié(s). Erreurs : ' + erreurs.join(' ; '));
+        return { publies: publies, sansPrix: sansPrix };
+      }), 'Catalogue publié : ' + produits.length + ' produit(s)' + (sansPrix ? ' (' + sansPrix + ' sans prix)' : '') + (doublons.length ? ' ; doublons ignorés : ' + doublons.join(', ') : ''));
     },
     prix: function (b) {
       var id = b.getAttribute('data-id'), rm = N(val('rm-' + id)), jobs = [], bad = false;
