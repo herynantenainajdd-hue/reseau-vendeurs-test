@@ -117,3 +117,13 @@ html[data-compact] .carte{padding:12px;margin-bottom:10px}html[data-compact] .li
 
 .rang { flex-wrap: wrap; }
 .rang > button, .rang > .bouton { flex: 1 1 auto; }
+
+.haut{background:var(--carte);color:var(--texte);border-bottom:1px solid var(--ligne);flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:10px}
+.haut .logo{width:44px;height:44px;border-radius:12px;background:#0f6b50;display:grid;place-items:center}.haut .logo svg{width:24px;height:24px;stroke:#fff;stroke-width:2.4;stroke-linecap:round}
+.haut .titre{flex:1}.haut button.outil{width:44px;min-height:44px;padding:0;background:var(--doux);color:var(--doux-txt)}
+.haut .qui{flex-basis:100%;display:flex;align-items:center;gap:10px;text-align:left}.haut button.moi{flex:1;display:flex;align-items:center;gap:8px;background:none;color:inherit;padding:0;text-align:left}
+.haut .moi i{width:34px;height:34px;border-radius:50%;background:var(--vert);color:var(--vert-txt);display:grid;place-items:center;font-style:normal}
+.haut .version{text-align:right;font-size:.75rem}.haut .chip{background:var(--doux);color:var(--doux-txt)}
+
+/* Cible tactile minimale (40 px) pour tous les boutons, sur téléphone */
+button{min-height:40px}

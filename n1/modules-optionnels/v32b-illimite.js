@@ -1,4 +1,4 @@
-/* Marketing Automatique — V3.2.4 révision 3 « Horizon ».
+/* Marketing Automatique — V3.2.4 « Horizon ».
    Internet (lorsqu’il est disponible et autorisé) aide à maintenir le logiciel à jour dans la durée :
    - bibliothèque Supabase mémorisée sur l'appareil (plus de dépendance au CDN après le 1er chargement) ;
    - envoi cloud automatique des modifications (après un premier envoi ou une première récupération manuelle) ;

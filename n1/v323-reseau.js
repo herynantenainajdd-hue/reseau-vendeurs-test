@@ -1,4 +1,4 @@
-/* Marketing Automatique — V3.2.4 / extension « Réseau vendeurs » (DEV-07)
+/* Marketing Automatique — V3.2.4 / extension « Réseau vendeurs » (DEV-11)
    Console du propriétaire pour le logiciel N°2 (Cerveau & Réseau Vendeurs).
    - Connexion Supabase Auth (e-mail + mot de passe), clé publique seulement.
    - Appels RPC owner_* : catalogue, prix, stock, ventes, demandes, comptes, réglages.
@@ -139,6 +139,7 @@
       });
     }).then(function (j) {
       setCfg({ url: url.replace(/\/+$/, ''), anon: anon });
+      try { if (typeof v31SbSaveCfg === 'function') v31SbSaveCfg({ url: url, key: anon }); } catch (e) { /* ignoré */ }
       setSess({ access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, email: email, uid: j.user && j.user.id });
       return table('workspaces', 'select=id,name&order=created_at.asc');
     }).then(function (ws) {

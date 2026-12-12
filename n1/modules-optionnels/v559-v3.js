@@ -963,9 +963,9 @@
       document.documentElement.setAttribute('data-app-version', '3.2.2');
       var m = document.querySelector('meta[name="app-version"]'); if (m) m.setAttribute('content', '3.2.2');
       var d = document.querySelector('meta[name="description"]');
-      if (d) d.setAttribute('content', 'Marketing Automatique V3.2.2 Horizon — plateforme intégrée : commerce, finances, agriculture, éducation, famille, projets, documents, maison, transport, associations, apprentissage et intelligence décisionnelle. Le moteur de ventes, de facturation, de synchronisation et de sauvegarde existant est conservé.');
-      document.title = 'Marketing Automatique · V3.2.2 · Horizon';
-      var vt = document.getElementById('verTag'); if (vt) vt.textContent = 'V3.2.2 · Horizon';
+      if (d) d.setAttribute('content', 'Marketing Automatique V3.2.4 Horizon — plateforme intégrée : commerce, finances, agriculture, éducation, famille, projets, documents, maison, transport, associations, apprentissage et intelligence décisionnelle. Le moteur de ventes, de facturation, de synchronisation et de sauvegarde existant est conservé.');
+      document.title = 'Marketing Automatique · V3.2.4 · Horizon';
+      var vt = document.getElementById('verTag'); if (vt) vt.textContent = 'V3.2.4 · Horizon';
     } catch (e) {}
   }
 

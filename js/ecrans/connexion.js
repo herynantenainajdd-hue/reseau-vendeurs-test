@@ -18,7 +18,7 @@
       $('#connexion').innerHTML = '<div class="carte"><span class="pill">LOGICIEL N°2</span><h2 style="margin-top:8px">Cerveau &amp; Réseau Vendeurs</h2><p class="muted petit">Choisissez votre compte vendeur. En version connectée, chaque vendeur s\'identifie d\'abord avec son propre compte sécurisé ; le PIN sert ensuite à reverrouiller l\'appareil.</p>' +
         (message ? '<div class="alerte">' + h(message) + '</div>' : '') +
         cs.map(function (c) {
-          return '<button class="compte-btn" data-act="choisir-compte" data-id="' + c.id + '"' + (c.actif ? '' : ' disabled') + '><span><b>Vendeur N°' + c.seller_no + '</b><br><span class="muted petit">' + h(c.nom_affichage) + '</span></span>' +
+          return '<button class="compte-btn" data-act="choisir-compte" data-id="' + c.id + '"' + (c.actif ? '' : ' disabled') + '><span><b>' + h(U.nomDe(c.id, c.nom_affichage) || 'Espace ' + c.seller_no) + '</b></span>' +
             '<span class="badge ' + (c.actif ? (c.pin_defini ? 'b-payee' : 'b-partielle') : 'b-annulee') + '">' + (c.actif ? (c.pin_defini ? 'PIN défini' : 'PIN à créer') : 'Désactivé') + '</span></button>';
         }).join('') + '</div>';
       $('#connexion').classList.remove('cache'); $('#app').classList.add('cache');
@@ -35,7 +35,7 @@
   }
   function afficherPin() {
     var p = etat.pin, c = p.compte, zone = $('#connexion');
-    var t = { entrer: ['Vendeur N°' + c.seller_no + ' — ' + c.nom_affichage, 'Entrez votre PIN personnel (6 chiffres).'],
+    var t = { entrer: [U.nomDe(c.id, c.nom_affichage) || 'Espace ' + c.seller_no, 'Entrez votre PIN personnel (6 chiffres).'],
       creer1: ['Créer votre PIN', 'Choisissez 6 chiffres que vous seul connaissez. Pas de suite (123456) ni de chiffres répétés.'],
       creer2: ['Confirmez votre PIN', 'Saisissez à nouveau le même PIN.'], verrou: ['Session verrouillée', 'Entrez votre PIN pour continuer, ' + c.nom_affichage + '.'] }[p.mode];
     zone.innerHTML = ecranPin(t[0], t[1], etat.verrou ? 'deconnecter' : 'pin-retour'); zone.classList.remove('cache');

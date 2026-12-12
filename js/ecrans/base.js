@@ -75,8 +75,32 @@
     var c = $('#chip'); if (!c) return; var cloud = CFG.mode === 'supabase', hors = cloud && navigator.onLine === false;
     c.className = 'chip' + (hors ? ' hors' : ''); $('#chip-txt').textContent = cloud ? (hors ? 'Hors ligne' : 'Connecté') : 'Mode autonome';
   };
+  /* Nom choisi par la personne, gardé sur ce téléphone. */
+  U.nomDe = function (id, nom) {
+    var s = ''; try { s = localStorage.getItem('rv.nom.' + id) || ''; } catch (err) { /* stockage indisponible */ }
+    return s || (/^vendeur\s*(n°)?\s*\d+$/i.test(nom || '') ? '' : nom || '');
+  };
+  U.demanderNom = function () {
+    var c = etat.compte;
+    $('#modale-contenu').innerHTML = '<h3>Votre nom</h3><label for="mon-nom">Comment souhaitez-vous être appelé(e) ?</label><input id="mon-nom" maxlength="40" autocomplete="name" value="' + h(U.nomDe(c.id, c.nom_affichage)) + '"><button type="button" id="nom-ok">Enregistrer</button> <button type="button" class="fant" id="nom-non">Plus tard</button>';
+    $('#modale').classList.remove('cache');
+    $('#nom-non').onclick = function () { $('#modale').classList.add('cache'); };
+    $('#nom-ok').onclick = function () {
+      var v = $('#mon-nom').value.trim(); if (v.length < 2) return $('#mon-nom').focus();
+      try { localStorage.setItem('rv.nom.' + c.id, v); } catch (err) { return U.toast('Impossible d’enregistrer le nom sur ce téléphone.'); }
+      $('#modale').classList.add('cache'); U.construireMenus(); U.rendre();
+      /* Mode connecté : le nom est aussi enregistré dans la base (console du propriétaire, autres appareils). */
+      if (window.RESEAU.config.mode === 'supabase') {
+        U.appel('set_my_display_name', { nom: v }).then(function () { U.toast('Nom enregistré pour le réseau.'); }, function (e) { U.toast('Nom gardé sur ce téléphone, mais pas encore envoyé au réseau : ' + U.msg(e)); });
+      }
+    };
+  };
   U.construireMenus = function () {
-    $('#qui').innerHTML = '<b>Vendeur N°' + etat.compte.seller_no + '</b> · ' + h(etat.compte.nom_affichage) + '<br><span class="chip" id="chip"><i></i><span id="chip-txt"></span></span>'; U.majChip();
+    var c = etat.compte, nom = U.nomDe(c.id, c.nom_affichage);
+    $('#qui').innerHTML = '<button type="button" class="moi" id="b-nom"><i>' + h((nom || '+').split(/\s+/).slice(0, 2).map(function (m) { return m.charAt(0).toUpperCase(); }).join('')) + '</i>' + h(nom || 'Ajouter mon nom') + ' ✏️</button><div class="version">V3.2.4<br><span class="chip" id="chip"><i></i><span id="chip-txt"></span></span></div>'; U.majChip();
+    $('#b-nom').onclick = U.demanderNom; $('#b-menu').onclick = function () { U.ouvrirPlus(); };
+    $('#b-theme').onclick = function () { var d = document.documentElement, s = d.getAttribute('data-theme'), sombre = s === 'dark' || (s === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches); d.setAttribute('data-theme', sombre ? 'light' : 'dark'); };
+    if (!nom && etat.nomDemande !== c.id) { etat.nomDemande = c.id; U.demanderNom(); }
     $('#laterale').innerHTML = U.GROUPES.map(function (g) {
       return '<div class="grp">' + h(g.titre) + '</div>' + g.items.map(function (m) { return '<button data-act="aller" data-vue="' + m[0] + '" data-m="' + m[0] + '"><span>' + m[2] + '</span>' + h(m[1]) + '</button>'; }).join('');
     }).join('') + '<div class="grp">Session</div><button data-act="verrouiller"><span>🔒</span>Verrouiller</button><button data-act="deconnecter"><span>↩️</span>Se déconnecter</button>';
