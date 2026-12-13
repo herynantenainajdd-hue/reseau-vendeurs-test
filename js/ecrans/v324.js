@@ -16,7 +16,9 @@
   U.GROUPES[0].items.push(['rapports', 'Rapports', '📈']);
   U.GROUPES[2].items.push(['devis', 'Devis', '📝'], ['clientsplus', 'Segments & fusion', '🏷️']);
   U.GROUPES[4].items.push(['securite', 'Autorisations & appareils', '🔐']);
-  Object.assign(U.TITRES, { rapports: 'Rapports', devis: 'Devis', clientsplus: 'Segments & fusion', securite: 'Autorisations & appareils' });
+  U.GROUPES[2].items.push(['messages', 'Messages', '💬']);
+  U.GROUPES[4].items.push(['monprofil', 'Mon profil', '👤']);
+  Object.assign(U.TITRES, { rapports: 'Rapports', devis: 'Devis', clientsplus: 'Segments & fusion', securite: 'Autorisations & appareils', messages: 'Messages', monprofil: 'Mon profil' });
   var MODULE_VUE = { terrain: 'terrain', rapports: 'rapports', devis: 'devis', clientsplus: 'clients_plus' };
   var construire = U.construireMenus;
   U.construireMenus = function () {
@@ -382,6 +384,149 @@
       return Promise.resolve(compteVueBase.apply(this, arguments)).then(function (html) { return carteDemandeReinit(r[1]) + html; });
     });
   };
+
+  /* Messagerie : conversation avec le propriétaire. Rafraîchie toutes les 5 s pendant que l'écran est ouvert (6 h–18 h). */
+  function photoHtml(src, nom) {
+    var ini = String(nom || '?').replace(/^Vendeur N°\d+\s*/, '').trim().charAt(0).toUpperCase() || '?';
+    return src ? '<img src="' + src + '" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">'
+      : '<span style="width:28px;height:28px;border-radius:50%;background:#0b5d45;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.8em">' + h(ini) + '</span>';
+  }
+  /* Photo de profil : réduite à 96 px en JPEG (30 Ko au plus) avant envoi. */
+  function photoReduite(fichier) {
+    return new Promise(function (ok, ko) {
+      if (!fichier || !/^image\//.test(fichier.type)) return ko(new Error('Choisissez une image.'));
+      var lecteur = new FileReader();
+      lecteur.onerror = function () { ko(new Error('Lecture impossible.')); };
+      lecteur.onload = function () {
+        var img = new Image();
+        img.onerror = function () { ko(new Error('Image illisible.')); };
+        img.onload = function () {
+          var c = document.createElement('canvas'); c.width = 96; c.height = 96;
+          var cote = Math.min(img.width, img.height), x = (img.width - cote) / 2, y = (img.height - cote) / 2;
+          c.getContext('2d').drawImage(img, x, y, cote, cote, 0, 0, 96, 96);
+          var q = [0.8, 0.6, 0.4], url = '';
+          for (var i = 0; i < q.length; i++) { url = c.toDataURL('image/jpeg', q[i]); if (url.length <= 30000) return ok(url); }
+          ko(new Error('Photo trop lourde, choisissez une autre image.'));
+        };
+        img.src = lecteur.result;
+      };
+      lecteur.readAsDataURL(fichier);
+    });
+  }
+  U.ACTIONS['photo-profil'] = function () {
+    var champ = document.getElementById('photo-profil-fichier');
+    if (champ) champ.click();
+  };
+  document.addEventListener('change', function (e) {
+    if (!e.target || e.target.id !== 'photo-profil-fichier') return;
+    photoReduite(e.target.files && e.target.files[0]).then(function (url) {
+      return appel('set_my_avatar', { image: url });
+    }).then(function () { toast('Photo de profil enregistrée.'); U.rendre(); }, function (err) { toast(err.message || 'Photo refusée', true); });
+  });
+  function carteProfil() {
+    return '<section class="carte"><h2>🖼️ Ma photo de profil</h2><p class="muted petit">Visible dans la discussion. Image réduite automatiquement (96 px).</p>' +
+      '<input type="file" id="photo-profil-fichier" accept="image/*" style="display:none"><button data-act="photo-profil">Choisir une photo</button></section>';
+  }
+  function bulles(rows) {
+    if (!rows.length) return '<p class="muted petit">Aucun message pour l’instant.</p>';
+    return rows.map(function (m) {
+      var moi = etat.f.chatGroupe ? (m.auteur === etat.compte.nom_affichage) : (m.expediteur === 'seller');
+      var prop = m.auteur_numero === 1 && m.expediteur === 'owner';
+      var badge = prop ? '<span style="background:#0b5d45;color:#fff;border-radius:6px;padding:0 6px;font-size:.75em">PROPRIÉTAIRE</span>' : '';
+      var nom = prop ? 'Propriétaire' : (m.auteur || 'Vendeur');
+      var entete = etat.f.chatGroupe ? '<div class="petit" style="display:flex;align-items:center;gap:6px;margin-bottom:2px">' + photoHtml(m.avatar, m.auteur) + '<b>' + h(nom) + '</b> ' + badge + '</div>' : '';
+      return '<div style="display:flex;justify-content:' + (moi ? 'flex-end' : 'flex-start') + ';margin:6px 0"><div style="max-width:80%;padding:8px 10px;border-radius:12px;background:' + (moi ? '#d8f0e4' : '#f1f3f2') + '">' +
+        entete + h(m.texte) + '<div class="petit muted" style="text-align:right">' + dateFr(m.date).slice(-8) + '</div></div></div>';
+    }).join('');
+  }
+  function chatHtml(rows) {
+    var g = !!etat.f.chatGroupe;
+    return carteProfil() + '<section class="carte"><h2>💬 Messages</h2>' +
+      '<div><button class="' + (!g ? 'actif' : '') + '" data-act="chat-canal" data-g="0">Propriétaire</button> <button class="' + (g ? 'actif' : '') + '" data-act="chat-canal" data-g="1">👥 Groupe</button></div>' +
+      '<p class="muted petit">' + (g ? 'Discussion de groupe : le propriétaire et tous les vendeurs.' : 'Conversation privée avec le propriétaire.') + '</p>' +
+      '<div id="chat-fil">' + bulles(rows) + '</div>' +
+      '<textarea id="chat-texte" rows="2" maxlength="2000" placeholder="Votre message…" style="width:100%;margin-top:8px"></textarea>' +
+      '<button style="margin-top:6px" data-act="chat-envoyer">Envoyer</button> <button style="margin-top:6px" data-act="chat-partager">Partager ce texte</button><div id="chat-partage"></div></section>';
+  }
+  VUES.messages = function () {
+    return appel('list_chat', { groupe: !!etat.f.chatGroupe }).then(function (rows) { return chatHtml(rows || []); });
+  };
+  /* Partage vers les applications (liens directs ; WeChat passe par le menu de partage du téléphone). */
+  function panneauPartage(texte) {
+    var t = encodeURIComponent(texte);
+    return '<div class="petit" style="margin-top:6px"><b>Partager vers :</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">' +
+      '<a class="mini" href="https://wa.me/?text=' + t + '" target="_blank" rel="noopener">WhatsApp</a>' +
+      '<a class="mini" href="https://t.me/share/url?url=&text=' + t + '" target="_blank" rel="noopener">Telegram</a>' +
+      '<a class="mini" href="https://www.facebook.com/sharer/sharer.php?quote=' + t + '" target="_blank" rel="noopener">Facebook</a>' +
+      '<button class="mini" data-act="partager-wechat">WeChat / autres</button></div></div>';
+  }
+  U.ACTIONS['chat-partager'] = function () {
+    var champ = $('#chat-texte'), texte = champ ? champ.value.trim() : '';
+    if (!texte) return toast('Écrivez le texte à partager.', true);
+    var zone = document.getElementById('chat-partage');
+    if (zone) zone.innerHTML = panneauPartage(texte);
+  };
+  U.ACTIONS['partager-wechat'] = function () {
+    var champ = $('#chat-texte'), texte = champ ? champ.value.trim() : '';
+    if (navigator.share) { navigator.share({ text: texte }).catch(function () { /* annulé */ }); return; }
+    if (navigator.clipboard) navigator.clipboard.writeText(texte).then(function () { toast('Texte copié : collez-le dans WeChat.'); }, function () { toast('Copie impossible : sélectionnez le texte.', true); });
+  };
+  U.ACTIONS['chat-canal'] = function (el) { etat.f.chatGroupe = el.dataset.g === '1'; U.rendre(); };
+  U.ACTIONS['chat-envoyer'] = function () {
+    var champ = $('#chat-texte'), texte = champ ? champ.value.trim() : '';
+    if (!texte) return toast('Écrivez un message avant d’envoyer.', true);
+    appel('send_chat', { texte: texte, groupe: !!etat.f.chatGroupe }).then(function () { if (champ) champ.value = ''; U.rendre(); }, function (e) { toast(msg(e), true); });
+  };
+  setInterval(function () {
+    if (!etat || etat.vue !== 'messages' || !etat.compte || CFG.mode !== 'supabase' || document.hidden) return;
+    if (!R.cadence || !R.cadence.dansPlage(new Date())) return;
+    var champ = document.getElementById('chat-texte');
+    if (champ && document.activeElement === champ) return;
+    appel('list_chat', { groupe: !!etat.f.chatGroupe }).then(function (rows) {
+      var fil = document.getElementById('chat-fil');
+      if (fil && (document.activeElement !== champ)) fil.innerHTML = bulles(rows || []);
+    }, function () { /* hors ligne */ });
+  }, 5000);
+  /* Mon profil (024) : fiche complète, modifiable par chacun pour soi seulement. */
+  function champProfil(id, libelle, valeur, type) {
+    return '<label style="display:block;margin-top:8px">' + libelle + '<input id="' + id + '" type="' + (type || 'text') + '" value="' + h(valeur || '') + '" style="width:100%"></label>';
+  }
+  VUES.monprofil = function () {
+    return Promise.all([appel('get_my_profile', {}), appel('get_my_profile', {}).catch(function () { return {}; })]).then(function (r) {
+      var f = r[0] || {};
+      return appel('list_team_prenoms', {}).catch(function () { return []; }).then(function (equipe) {
+      var autres = (equipe || []).filter(function (m) { return !m.moi; });
+      var liste = autres.map(function (m) { return '<div class="sub"><b>' + (m.role === 'owner' ? 'Propriétaire' : 'Vendeur N°' + m.numero) + '</b> : ' + (m.prenom ? h(m.prenom) : '<span class="muted">prénom non renseigné</span>') + '</div>'; }).join('');
+      return carteProfil() + '<section class="carte"><h2>👤 Mon profil</h2><p class="muted petit">Votre prénom est visible par toute l’équipe. Les autres informations sont privées : seul le propriétaire les voit.</p>' +
+        champProfil('pf-prenom', 'Prénom (visible par l’équipe)', f.prenom) + champProfil('pf-nom', 'Nom complet (privé)', f.nom_complet) + champProfil('pf-adresse', 'Adresse', f.adresse) + champProfil('pf-ville', 'Lieu / ville', f.ville) +
+        champProfil('pf-tel', 'Numéro de téléphone', f.telephone, 'tel') + champProfil('pf-naiss', 'Date de naissance', f.date_naissance, 'date') +
+        champProfil('pf-lieu', 'Lieu de naissance', f.lieu_naissance) +
+        '<button style="margin-top:10px" data-act="profil-enregistrer">Enregistrer mon profil</button></section>' +
+        '<section class="carte"><h2>👥 Mon équipe</h2>' + (liste || '<p class="muted petit">Aucun autre membre pour le moment.</p>') + '</section>';
+      });
+    });
+  };
+  U.ACTIONS['profil-enregistrer'] = function () {
+    var v = function (id) { var e = document.getElementById(id); return e ? e.value : ''; };
+    appel('set_my_profile', { prenom: v('pf-prenom'), nom_complet: v('pf-nom'), adresse: v('pf-adresse'), ville: v('pf-ville'), telephone: v('pf-tel'), date_naissance: v('pf-naiss'), lieu_naissance: v('pf-lieu') })
+      .then(function () { toast('Profil enregistré.'); U.rendre(); }, function (e) { toast(msg(e), true); });
+  };
+  /* Cadence de synchronisation (voir noyau/cadence.js) : 6 h–18 h, toutes les 30 s, mode connecté seulement. */
+  var empreinteCatalogue = '';
+  R.cadence.demarrer(function () {
+    if (!etat || !etat.token || !etat.compte || CFG.mode !== 'supabase') return;
+    U.traiterFile(false).then(function (r) {
+      if (r && r.envoyees) { toast(r.envoyees + ' opération(s) envoyée(s).', 'info'); if (R.cadence.peutRedessiner()) U.rendre(); }
+    }, function () { /* hors ligne : rien n'est perdu */ });
+    U.chargerCatalogue().then(function (p) {
+      var empreinte = JSON.stringify(p).length + ':' + (p.length || 0);
+      if (empreinte !== empreinteCatalogue) {
+        var premiere = empreinteCatalogue === '';
+        empreinteCatalogue = empreinte;
+        if (!premiere && R.cadence.peutRedessiner() && etat.vue === 'catalogue') U.rendre();
+      }
+    }, function () { /* hors ligne */ });
+  });
 
   /* Lien public : #/partage/<jeton> affiche la facture partagée à la place de l'écran de connexion. */
   var m = /^#\/partage\/([0-9a-f]{48})$/.exec(location.hash || '');

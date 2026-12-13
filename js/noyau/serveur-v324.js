@@ -572,6 +572,77 @@
     return vueReinit(r);
   };
 
+  /* ---------- messagerie texte propriétaire ↔ vendeur (021) ---------- */
+  function auteurMessage(db, m) {
+    var c = trouver(db.comptes, m.compte_id), prof = (db.profils || {})[m.compte_id] || {};
+    return { id: m.id, vendeur: m.vendeur, expediteur: m.expediteur, texte: m.texte, date: m.date,
+      auteur: m.expediteur === 'owner' ? 'Propriétaire' : (c ? c.nom_affichage : 'Vendeur'),
+      auteur_numero: m.expediteur === 'owner' ? 1 : (c ? c.seller_no : null), avatar: prof.avatar || null };
+  }
+  F.set_my_avatar = function (db, ctx, p, now) {
+    var img = p && p.image ? String(p.image) : '';
+    if (img && (img.indexOf('data:image/jpeg;base64,') !== 0 && img.indexOf('data:image/png;base64,') !== 0 || img.length > 40000)) throw E('photo_invalide', 'La photo doit être une image réduite (JPEG ou PNG, 30 Ko au plus).');
+    db.profils = db.profils || {};
+    db.profils[ctx.compteId] = Object.assign({}, db.profils[ctx.compteId] || {}, { avatar: img || null });
+    return { ok: true };
+  };
+  /* Fiche complète (024) : chacun modifie la sienne ; le propriétaire voit toutes les fiches, classées. */
+  function champsProfil(p) {
+    function lim(v, max, nom) { var s = (v == null ? '' : String(v)).trim(); if (s.length > max) throw E('donnee_invalide', nom + ' est trop long.'); return s || null; }
+    var naiss = p && p.date_naissance ? String(p.date_naissance).trim() : null;
+    if (naiss && !/^\d{4}-\d{2}-\d{2}$/.test(naiss)) throw E('donnee_invalide', 'La date de naissance est invalide.');
+    return { prenom: lim(p && p.prenom, 40, 'Le prénom'), nom_complet: lim(p && p.nom_complet, 80, 'Le nom'), adresse: lim(p && p.adresse, 200, 'L’adresse'), ville: lim(p && p.ville, 80, 'La ville'),
+      telephone: lim(p && p.telephone, 20, 'Le téléphone'), date_naissance: naiss, lieu_naissance: lim(p && p.lieu_naissance, 80, 'Le lieu de naissance') };
+  }
+  F.set_my_profile = function (db, ctx, p, now) {
+    db.profils = db.profils || {};
+    db.profils[ctx.compteId] = Object.assign({}, db.profils[ctx.compteId] || {}, champsProfil(p));
+    aud(db, now, ctx, 'profil.modifier', 'compte', ctx.compteId, '');
+    return { ok: true };
+  };
+  F.get_my_profile = function (db, ctx) { return Object.assign({}, (db.profils || {})[ctx.compteId] || {}); };
+  /* Équipe : chaque membre ne voit que le prénom et le numéro des autres. */
+  L.list_team_prenoms = true;
+  L.get_my_profile = true;
+  F.list_team_prenoms = function (db, ctx) {
+    var prof = db.profils || {};
+    var lignes = [{ ordre: 0, numero: 1, role: 'owner', id: ctx.compteId }];
+    db.comptes.forEach(function (c) { if (c.role === 'owner' || c.seller_no === 1) return; lignes.push({ ordre: 1, numero: c.seller_no, role: 'seller', id: c.id }); });
+    lignes.sort(function (a, b) { return a.ordre - b.ordre || a.numero - b.numero; });
+    return lignes.map(function (l) { return { role: l.role, numero: l.numero, prenom: (prof[l.id] || {}).prenom || null, moi: l.id === ctx.compteId }; });
+  };
+  F.list_profiles = function (db, ctx, p, now) {
+    P.exiger(ctx, 'compte.gerer');
+    var prof = db.profils || {};
+    var lignes = [{ ordre: 0, numero: 1, role: 'owner', nom_affichage: 'Propriétaire', fiche: prof[ctx.compteId] || {} }];
+    db.comptes.forEach(function (c) { if (c.role === 'owner' || c.seller_no === 1) return; lignes.push({ ordre: 1, numero: c.seller_no, role: 'seller', nom_affichage: c.nom_affichage, fiche: prof[c.id] || {} }); });
+    lignes.sort(function (a, b) { return a.ordre - b.ordre || a.numero - b.numero; });
+    return lignes.map(function (l) { return Object.assign({ role: l.role, numero: l.numero, nom_affichage: l.nom_affichage }, l.fiche); });
+  };
+  function estProprietaire(ctx) { try { P.exiger(ctx, 'compte.gerer'); return true; } catch (e) { return false; } }
+  F.send_chat = function (db, ctx, p, now) {
+    var txt = texte(p && p.texte, 2000, 'Le message', true, 1);
+    var owner = estProprietaire(ctx), vendeur, groupe = !!(p && p.groupe);
+    if (groupe) { if (!owner) P.exiger(ctx, 'preferences.demander'); vendeur = 0; }
+    else if (owner) {
+      vendeur = Number(p && p.vendeur);
+      if (!db.comptes.some(function (c) { return c.seller_no === vendeur; })) throw E('introuvable', 'Vendeur introuvable.');
+    } else { P.exiger(ctx, 'preferences.demander'); vendeur = ctx.sellerNo; }
+    var m = { id: O.uuid(), vendeur: vendeur, expediteur: owner ? 'owner' : 'seller', texte: txt, date: iso(now), compte_id: ctx.compteId };
+    db.messages.push(m);
+    return auteurMessage(db, m);
+  };
+  L.list_chat = true;
+  F.list_chat = function (db, ctx, p, now) {
+    var owner = estProprietaire(ctx), vendeur, groupe = !!(p && p.groupe);
+    if (groupe) { if (!owner) P.exiger(ctx, 'preferences.demander'); vendeur = 0; }
+    else if (owner) { vendeur = Number(p && p.vendeur); if (!vendeur) throw E('donnee_invalide', 'Vendeur manquant.'); }
+    else { P.exiger(ctx, 'preferences.demander'); vendeur = ctx.sellerNo; }
+    var depuis = p && p.depuis ? new Date(p.depuis) : null;
+    return db.messages.filter(function (m) { return m.vendeur === vendeur && (!depuis || new Date(m.date) > depuis); })
+      .slice(-200).map(function (m) { return auteurMessage(db, m); });
+  };
+
   /* ---------- invariants supplémentaires ---------- */
   var inv = S.verifierInvariants;
   S.verifierInvariants = function (db) {

@@ -1,7 +1,7 @@
 /* Marketing Automatique V3.2.4 « Noyau unique » — service worker.
    Navigation réseau d'abord + coquille locale en secours, statique en cache
    avec revalidation, jamais de cache pour les API Supabase. */
-const CACHE_NAME='mkt-auto-shell-v3.2.4-r9';
+const CACHE_NAME='mkt-auto-shell-v3.2.4-r17';
 const APP='./index.html';
 const CORE=[
   APP,
@@ -15,6 +15,7 @@ const CORE=[
   './modules-optionnels/v32-continuite.js',
   './modules-optionnels/v32b-illimite.js',
   './modules-optionnels/v32c-horizon.js',
+  './cadence.js',
   './v323-noyau.js',
   './v323-modules.js',
   './v323-reseau.js'

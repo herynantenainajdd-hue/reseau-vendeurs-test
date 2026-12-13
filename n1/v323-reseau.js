@@ -151,12 +151,14 @@
     });
   }
 
+  /* Cadence (cadence.js) : lecture silencieuse toutes les 30 s entre 6 h et 18 h, si connecté. */
+  if (window.RESEAU && window.RESEAU.cadence) window.RESEAU.cadence.demarrer(function () { if (connected()) load(false, true); });
   function logout() { setSess(null); R.loaded = false; R.data = {}; render(); }
 
   /* ---------------------------------------------------------------- */
   /* Chargement                                                        */
   /* ---------------------------------------------------------------- */
-  function load(force) {
+  function load(force, silencieux) {
     if (!connected()) return Promise.resolve();
     if (R.busy) return Promise.resolve();
     if (!force && R.loaded && Date.now() - R.last < 20000) return Promise.resolve();
@@ -177,7 +179,8 @@
       /* V3.2.4 : absent tant que la migration 016 n'est pas appliquée → null, jamais une erreur bloquante */
       rpc('owner_list_devices', {}).catch(function () { return null; }),
       rpc('owner_list_changes', {}).catch(function () { return null; }),
-      rpc('owner_list_resets', {}).catch(function () { return null; })
+      rpc('owner_list_resets', {}).catch(function () { return null; }),
+      rpc('list_profiles', {}).catch(function () { return null; })
     ]).then(function (a) {
       var prices = {};
       var tiers = {};
@@ -192,12 +195,12 @@
       (a[1] || []).forEach(function (v) { byVar[v.id] = v; });
       R.data = {
         produits: a[0] || [], variantes: a[1] || [], prix: prices, prixT: tiers, stocks: stocks, variantesParId: byVar,
-        appareils: a[10] || [], v324: a[10] !== null, corrections: a[11] || [], reinits: a[12] || [],
+        appareils: a[10] || [], v324: a[10] !== null, corrections: a[11] || [], reinits: a[12] || [], profils: a[13] || [],
         ventes: a[4] || [], comptes: a[5] || [], demandes: (a[6] || []).filter(function (d) { return d.status === 'pending'; }),
         reglages: (a[7] || [])[0] || null, objectifs: a[8] || [], frais: a[9] || [], since: since.toISOString()
       };
       R.loaded = true; R.last = Date.now(); R.busy = false;
-      render();
+      if (!silencieux || (window.RESEAU && window.RESEAU.cadence && window.RESEAU.cadence.peutRedessiner())) render();
     }).catch(function (e) {
       R.busy = false; R.err = e.status === 401 ? 'Session expirée : reconnectez-vous.' : (e.message || String(e));
       render();
@@ -210,7 +213,7 @@
   /* ---------------------------------------------------------------- */
   function viewReseau() {
     if (!connected()) return viewLogin();
-    var tabs = [['etat', 'État'], ['ventes', 'Ventes'], ['stock', 'Stock'], ['catalogue', 'Prix P1–P4'], ['demandes', 'Demandes'], ['vendeurs', 'Vendeurs'], ['appareils', 'Appareils'], ['equipe', 'Équipe'], ['reglages', 'Réglages']];
+    var tabs = [['etat', 'État'], ['ventes', 'Ventes'], ['stock', 'Stock'], ['catalogue', 'Prix P1–P4'], ['demandes', 'Demandes'], ['vendeurs', 'Vendeurs'], ['appareils', 'Appareils'], ['equipe', 'Équipe'], ['messages', 'Messages'], ['profils', 'Profils'], ['reglages', 'Réglages']];
     var head = '<div class="p323-hero"><div><p class="p323-eyebrow">Logiciel N°2 · console propriétaire</p><h1>Réseau vendeurs</h1>' +
       '<p>' + E(cfg().workspace_name || 'Espace de travail') + ' · connecté comme ' + E((sess() || {}).email || '') + '</p></div>' +
       '<button class="mini" data-r323="logout">Se déconnecter</button></div>' +
@@ -220,7 +223,7 @@
     if (!R.loaded && !R.busy) setTimeout(function () { load(true); }, 0);
     var body = R.err ? '<div class="p323-alert">⚠️ ' + E(R.err) + '</div>' : '';
     if (R.busy) body += '<p class="sub">Lecture de la base…</p>';
-    else body += ({ etat: vEtat, ventes: vVentes, stock: vStock, catalogue: vCatalogue, demandes: vDemandes, vendeurs: vVendeurs, appareils: vAppareils, equipe: vEquipe, reglages: vReglages }[R.tab] || vEtat)();
+    else body += ({ etat: vEtat, ventes: vVentes, stock: vStock, catalogue: vCatalogue, demandes: vDemandes, vendeurs: vVendeurs, appareils: vAppareils, equipe: vEquipe, messages: vMessages, profils: vProfils, reglages: vReglages }[R.tab] || vEtat)();
     return head + body;
   }
 
@@ -387,6 +390,108 @@
     'Seul le propriétaire confirme : la réinitialisation n’est appliquée sur le téléphone du vendeur qu’après votre accord.');
   }
 
+  /* Messagerie : une conversation par vendeur (021). Relue toutes les 5 s pendant que l'onglet est ouvert, 6 h–18 h. */
+  /* Profils (024) : propriétaire d'abord, puis Vendeur N°2, 3, 4, 5. Chaque fiche affiche ses informations. */
+  function champsFiche(f) {
+    var lignes = [['Prénom', f.prenom], ['Adresse', f.adresse], ['Ville', f.ville], ['Téléphone', f.telephone], ['Date de naissance', f.date_naissance], ['Lieu de naissance', f.lieu_naissance]];
+    return lignes.map(function (l) { return '<div class="sub"><b>' + E(l[0]) + ' :</b> ' + (l[1] ? E(String(l[1])) : '<span class="muted">non renseigné</span>') + '</div>'; }).join('');
+  }
+  function champP(id, libelle, valeur, type) {
+    return '<label style="display:block;margin-top:8px">' + libelle + '<input id="' + id + '" type="' + (type || 'text') + '" value="' + E(valeur || '') + '" style="width:100%"></label>';
+  }
+  function formulaireProprietaire(moi) {
+    moi = moi || {};
+    return card('Mon profil (propriétaire)',
+      champP('pp-prenom', 'Prénom (visible par l’équipe)', moi.prenom) + champP('pp-nom', 'Nom complet (privé)', moi.nom_complet) + champP('pp-adresse', 'Adresse', moi.adresse) + champP('pp-ville', 'Lieu / ville', moi.ville) +
+      champP('pp-tel', 'Numéro de téléphone', moi.telephone, 'tel') + champP('pp-naiss', 'Date de naissance', moi.date_naissance, 'date') + champP('pp-lieu', 'Lieu de naissance', moi.lieu_naissance) +
+      '<button class="btn" data-r323="profil-proprio" style="margin-top:10px">Enregistrer mon profil</button>');
+  }
+  function vProfils() {
+    if (!R.data.v324) return card('Profils', empty('Disponible après la mise à jour de la base (024).'));
+    var moiFiche = (R.data.profils || []).filter(function (f) { return f.role === 'owner'; })[0];
+    return formulaireProprietaire(moiFiche) + vProfilsListe();
+  }
+  function vProfilsListe() {
+    var liste = (R.data.profils || []).slice().sort(function (a, b) { return (a.role === 'owner' ? 0 : 1) - (b.role === 'owner' ? 0 : 1) || (a.numero || 0) - (b.numero || 0); });
+    if (!liste.length) return card('Profils', empty('Aucun profil pour le moment.'));
+    return liste.map(function (f) {
+      var titre = f.role === 'owner' ? 'Profil du propriétaire' : ('Vendeur N°' + f.numero);
+      var photo = f.avatar ? '<img src="' + f.avatar + '" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover">' :
+        '<span style="display:inline-block;width:56px;height:56px;border-radius:50%;background:#0b5d45;color:#fff;text-align:center;line-height:56px">' + E(String(f.nom_complet || f.nom_affichage || '?').charAt(0).toUpperCase()) + '</span>';
+      return card(titre, '<div style="display:flex;gap:12px;align-items:center">' + photo + '<div><b>' + E(f.nom_complet || f.nom_affichage || 'Sans nom') + '</b>' +
+        (f.role === 'owner' ? ' <span style="background:#0b5d45;color:#fff;border-radius:6px;padding:0 6px;font-size:.75em">PROPRIÉTAIRE</span>' : '') + '</div></div>' + champsFiche(f));
+    }).join('');
+  }
+  var CHAT = {};
+  function carteProfilP() {
+    return card('Ma photo de profil', '<p class="sub">Visible dans la discussion. Image réduite automatiquement (96 px).</p><input type="file" id="p323-photo" accept="image/*" style="display:none"><button class="btn" data-r323="photo">Choisir une photo</button>');
+  }
+  function photoReduiteP(fichier) {
+    return new Promise(function (ok, ko) {
+      if (!fichier || !/^image\//.test(fichier.type)) return ko(new Error('Choisissez une image.'));
+      var lecteur = new FileReader();
+      lecteur.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var c = document.createElement('canvas'); c.width = 96; c.height = 96;
+          var cote = Math.min(img.width, img.height), x = (img.width - cote) / 2, y = (img.height - cote) / 2;
+          c.getContext('2d').drawImage(img, x, y, cote, cote, 0, 0, 96, 96);
+          var q = [0.8, 0.6, 0.4];
+          for (var i = 0; i < q.length; i++) { var url = c.toDataURL('image/jpeg', q[i]); if (url.length <= 30000) return ok(url); }
+          ko(new Error('Photo trop lourde, choisissez une autre image.'));
+        };
+        img.onerror = function () { ko(new Error('Image illisible.')); };
+        img.src = lecteur.result;
+      };
+      lecteur.onerror = function () { ko(new Error('Lecture impossible.')); };
+      lecteur.readAsDataURL(fichier);
+    });
+  }
+  document.addEventListener('change', function (e) {
+    if (!e.target || e.target.id !== 'p323-photo') return;
+    photoReduiteP(e.target.files && e.target.files[0]).then(function (url) {
+      return rpc('set_my_avatar', { image: url });
+    }).then(function () { toast('Photo de profil enregistrée.'); }, function (err) { toast(err.message || 'Photo refusée'); });
+  });
+  function photoP(src, nom) {
+    var ini = String(nom || '?').replace(/^Vendeur N°\d+\s*/, '').trim().charAt(0).toUpperCase() || '?';
+    return src ? '<img src="' + src + '" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle">'
+      : '<span style="display:inline-block;width:28px;height:28px;border-radius:50%;background:#0b5d45;color:#fff;text-align:center;line-height:28px;font-size:.8em;vertical-align:middle">' + E(ini) + '</span>';
+  }
+  function bullesP(rows) {
+    if (!rows.length) return '<p class="sub">Aucun message pour l’instant.</p>';
+    return rows.map(function (m) {
+      var moi = m.expediteur === 'owner';
+      var nom = moi ? 'Propriétaire' : (m.auteur || 'Vendeur');
+      var badge = moi ? ' <span style="background:#0b5d45;color:#fff;border-radius:6px;padding:0 6px;font-size:.75em">PROPRIÉTAIRE</span>' : '';
+      var auteur = (R.chatSel === 0) ? '<div class="sub">' + photoP(m.avatar, m.auteur) + ' <b>' + E(nom) + '</b>' + badge + '</div>' : '';
+      return '<div style="text-align:' + (moi ? 'right' : 'left') + ';margin:6px 0">' + auteur + '<span style="display:inline-block;max-width:80%;padding:8px 10px;border-radius:12px;background:' + (moi ? '#d8f0e4' : '#f1f3f2') + '">' + E(m.texte) + '</span><div class="sub">' + E(String(m.date || '').slice(11, 16)) + '</div></div>';
+    }).join('');
+  }
+  function chargerChat(seller) {
+    if (!connected() || !seller) return Promise.resolve();
+    var args = seller === 0 ? { groupe: true } : { vendeur: seller };
+    return rpc('list_chat', args).then(function (rows) {
+      CHAT[seller] = rows || [];
+      var fil = document.getElementById('p323-fil'), champ = document.getElementById('p323-chat');
+      if (fil && R.tab === 'messages' && (!champ || document.activeElement !== champ)) fil.innerHTML = bullesP(CHAT[seller]);
+    }, function () { /* hors ligne : on garde l'affichage actuel */ });
+  }
+  function vMessages() {
+    if (!R.data.v324) return card('Messages', empty('Disponible après la mise à jour de la base (021).'));
+    var vend = R.data.comptes || [];
+    if (!vend.length) return card('Messages', empty('Aucun vendeur pour le moment.'));
+    if (R.chatSel == null) R.chatSel = vend[0].seller_no;   /* 0 = groupe : valeur valide */
+    if (!CHAT[R.chatSel]) setTimeout(function () { chargerChat(R.chatSel); }, 0);
+    return carteProfilP() + card('Messages',
+      '<div>' + ('<button class="mini' + (R.chatSel === 0 ? ' on' : '') + '" data-r323="chat-choisir" data-id="0">👥 Groupe</button> ') + vend.map(function (c) { return '<button class="mini' + (c.seller_no === R.chatSel ? ' on' : '') + '" data-r323="chat-choisir" data-id="' + c.seller_no + '">N°' + c.seller_no + ' ' + E(c.display_name) + '</button>'; }).join(' ') + '</div>' +
+      '<div id="p323-fil" style="max-height:50vh;overflow:auto;margin:8px 0">' + bullesP(CHAT[R.chatSel] || []) + '</div>' +
+      '<textarea id="p323-chat" rows="2" maxlength="2000" placeholder="Votre message au vendeur…" style="width:100%"></textarea>' +
+      '<button class="btn" data-r323="chat-envoyer" style="margin-top:6px">Envoyer</button> <button class="mini" data-r323="chat-partager" style="margin-top:6px">Partager ce texte</button><div id="p323-partage"></div>');
+  }
+  setInterval(function () {
+    if (connected() && R.tab === 'messages' && R.chatSel && window.RESEAU && window.RESEAU.cadence && window.RESEAU.cadence.dansPlage(new Date()) && !document.hidden) chargerChat(R.chatSel);
+  }, 5000);
   function vCorrections() {
     var l = (R.data.corrections || []).filter(function (c) { return c.statut === 'en_attente'; });
     if (!R.data.v324) return '';
@@ -527,6 +632,33 @@
         if (!ok) return;
         apres(rpc('owner_decide_reset', { id: id, decision: d, note: '' }), d === 'approuvee' ? 'Réinitialisation confirmée' : 'Demande refusée');
       });
+    },
+    'profil-proprio': function () {
+      var v = function (id) { var e = document.getElementById(id); return e ? e.value : ''; };
+      apres(rpc('set_my_profile', { prenom: v('pp-prenom'), nom_complet: v('pp-nom'), adresse: v('pp-adresse'), ville: v('pp-ville'), telephone: v('pp-tel'), date_naissance: v('pp-naiss'), lieu_naissance: v('pp-lieu') }), 'Profil enregistré');
+    },
+    'photo': function () { var c = document.getElementById('p323-photo'); if (c) c.click(); },
+    'chat-partager': function () {
+      var champ = document.getElementById('p323-chat'), texte = champ ? champ.value.trim() : '';
+      if (!texte) return toast('Écrivez le texte à partager.');
+      var t = encodeURIComponent(texte), zone = document.getElementById('p323-partage');
+      if (zone) zone.innerHTML = '<div class="sub"><b>Partager vers :</b></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">' +
+        '<a class="mini" href="https://wa.me/?text=' + t + '" target="_blank" rel="noopener">WhatsApp</a>' +
+        '<a class="mini" href="https://t.me/share/url?url=&text=' + t + '" target="_blank" rel="noopener">Telegram</a>' +
+        '<a class="mini" href="https://www.facebook.com/sharer/sharer.php?quote=' + t + '" target="_blank" rel="noopener">Facebook</a>' +
+        '<button class="mini" data-r323="partager-wechat">WeChat / autres</button></div>';
+    },
+    'partager-wechat': function () {
+      var champ = document.getElementById('p323-chat'), texte = champ ? champ.value.trim() : '';
+      if (navigator.share) { navigator.share({ text: texte }).catch(function () {}); return; }
+      if (navigator.clipboard) navigator.clipboard.writeText(texte).then(function () { toast('Texte copié : collez-le dans WeChat.'); });
+    },
+    'chat-choisir': function (b) { R.chatSel = Number(b.getAttribute('data-id')); render(); chargerChat(R.chatSel); },
+    'chat-envoyer': function () {
+      var champ = document.getElementById('p323-chat'), txt = champ ? champ.value.trim() : '';
+      if (!txt) return toast('Écrivez un message avant d’envoyer.');
+      var args = R.chatSel === 0 ? { texte: txt, groupe: true } : { texte: txt, vendeur: R.chatSel };
+      apres(rpc('send_chat', args).then(function () { if (champ) champ.value = ''; return chargerChat(R.chatSel); }), 'Message envoyé');
     },
     'publier-catalogue': function () {
       var tous = (typeof S !== 'undefined' && S.products) ? S.products : [];
