@@ -1,6 +1,6 @@
 {
-  "name": "Marketing Automatique — V3.2.3 · Réseau Vendeurs",
-  "short_name": "Réseau Vendeurs",
+  "name": "Cerveau & Réseau Vendeurs — V3.2.5",
+  "short_name": "Réseau Vendeurs 3.2.5",
   "description": "Espace du vendeur partenaire : catalogue, ventes, factures, paiements et créances.",
   "lang": "fr",
   "dir": "ltr",
@@ -10,14 +10,50 @@
   "orientation": "portrait",
   "background_color": "#f2f6f4",
   "theme_color": "#123c35",
-  "categories": ["business", "productivity"],
+  "categories": [
+    "business",
+    "productivity"
+  ],
   "icons": [
-    { "src": "icons/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icone-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "Nouvelle vente", "url": "./index.html#/vente", "icons": [{ "src": "icons/icone-192.png", "sizes": "192x192" }] },
-    { "name": "Mes créances", "url": "./index.html#/creances", "icons": [{ "src": "icons/icone-192.png", "sizes": "192x192" }] }
+    {
+      "name": "Nouvelle vente",
+      "url": "./index.html#/vente",
+      "icons": [
+        {
+          "src": "icons/icone-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Mes créances",
+      "url": "./index.html#/creances",
+      "icons": [
+        {
+          "src": "icons/icone-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

@@ -572,6 +572,33 @@
     return vueReinit(r);
   };
 
+  /* ---------- codes-barres par référence (027) ---------- */
+  function codeDepuisId(id) { var h = 0, s = String(id); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return 'RV' + ('0000000000' + h.toString(16).toUpperCase()).slice(-10); }
+  F.owner_set_barcode = function (db, ctx, p) {
+    P.exiger(ctx, 'compte.gerer');
+    var v = trouver(db.variantes, p && p.variante_id);
+    if (!v) throw E('introuvable', 'Référence introuvable.');
+    if (v.code_barre) return { variante_id: v.id, code: v.code_barre, nouveau: false };
+    v.code_barre = codeDepuisId(v.id);
+    return { variante_id: v.id, code: v.code_barre, nouveau: true };
+  };
+  L.list_seller_codes = true;
+  F.list_seller_codes = function (db, ctx) {
+    P.exiger(ctx, 'preferences.demander');
+    return db.variantes.filter(function (v) { return v.code_barre; }).map(function (v) {
+      var pr = trouver(db.produits, v.produit_id);
+      return { code: v.code_barre, variante_id: v.id, produit: pr ? pr.nom : '', variante: v.libelle };
+    });
+  };
+  L.find_variant_by_code = true;
+  F.find_variant_by_code = function (db, ctx, p) {
+    P.exiger(ctx, 'preferences.demander');
+    var code = String(p && p.code || '').trim().toUpperCase();
+    var v = db.variantes.filter(function (x) { return x.code_barre === code; })[0];
+    if (!v) throw E('code_inconnu', 'Code inconnu.');
+    var pr = trouver(db.produits, v.produit_id);
+    return { variante_id: v.id, produit: pr ? pr.nom : '', variante: v.libelle };
+  };
   /* ---------- messagerie texte propriétaire ↔ vendeur (021) ---------- */
   function auteurMessage(db, m) {
     var c = trouver(db.comptes, m.compte_id), prof = (db.profils || {})[m.compte_id] || {};

@@ -1,4 +1,4 @@
-/* Marketing Automatique — V3.2.4 / extension « Réseau vendeurs » (DEV-11)
+/* Marketing Automatique — V3.2.5 / extension « Réseau vendeurs » (DEV-31)
    Console du propriétaire pour le logiciel N°2 (Cerveau & Réseau Vendeurs).
    - Connexion Supabase Auth (e-mail + mot de passe), clé publique seulement.
    - Appels RPC owner_* : catalogue, prix, stock, ventes, demandes, comptes, réglages.
@@ -37,7 +37,16 @@
   var SES_KEY = 'ma323_reseau_sess_v1';
   var R = { tab: 'etat', data: {}, err: '', busy: false, loaded: false, last: 0 };
 
-  function cfg() { try { return JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); } catch (e) { return {}; } }
+  /* Réseau officiel : adresse du projet + clé PUBLIQUE. Pré-remplis pour que la console
+     s'ouvre déjà sur le bon projet ; un autre réseau enregistré reste prioritaire. */
+  var DEFAUT = { url: 'https://dyjnkmpqxmcdelhgtllx.supabase.co', anon: 'sb_publishable_g5oBiucWle7hdUB3_SJUlw_fVgpricu' };
+  function cfg() {
+    var c = {};
+    try { c = JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); } catch (e) { c = {}; }
+    if (!c.url) c.url = DEFAUT.url;
+    if (!c.anon) c.anon = DEFAUT.anon;
+    return c;
+  }
   function setCfg(o) { localStorage.setItem(CFG_KEY, JSON.stringify(o)); }
   function sess() { try { return JSON.parse(localStorage.getItem(SES_KEY) || 'null'); } catch (e) { return null; } }
   function setSess(o) { if (o) localStorage.setItem(SES_KEY, JSON.stringify(o)); else localStorage.removeItem(SES_KEY); }
@@ -180,7 +189,9 @@
       rpc('owner_list_devices', {}).catch(function () { return null; }),
       rpc('owner_list_changes', {}).catch(function () { return null; }),
       rpc('owner_list_resets', {}).catch(function () { return null; }),
-      rpc('list_profiles', {}).catch(function () { return null; })
+      rpc('list_profiles', {}).catch(function () { return null; }),
+      /* Contrat annoncé par le serveur : schéma + version. Sert au diagnostic « serveur à jour ». */
+      rpc('get_sync_contract', {}).catch(function (e) { return { _erreur: e }; })
     ]).then(function (a) {
       var prices = {};
       var tiers = {};
@@ -197,7 +208,8 @@
         produits: a[0] || [], variantes: a[1] || [], prix: prices, prixT: tiers, stocks: stocks, variantesParId: byVar,
         appareils: a[10] || [], v324: a[10] !== null, corrections: a[11] || [], reinits: a[12] || [], profils: a[13] || [],
         ventes: a[4] || [], comptes: a[5] || [], demandes: (a[6] || []).filter(function (d) { return d.status === 'pending'; }),
-        reglages: (a[7] || [])[0] || null, objectifs: a[8] || [], frais: a[9] || [], since: since.toISOString()
+        reglages: (a[7] || [])[0] || null, objectifs: a[8] || [], frais: a[9] || [], since: since.toISOString(),
+        contrat: a[14] || null
       };
       R.loaded = true; R.last = Date.now(); R.busy = false;
       if (!silencieux || (window.RESEAU && window.RESEAU.cadence && window.RESEAU.cadence.peutRedessiner())) render();
@@ -222,6 +234,9 @@
       }).join('') + '</div>';
     if (!R.loaded && !R.busy) setTimeout(function () { load(true); }, 0);
     var body = R.err ? '<div class="p323-alert">⚠️ ' + E(R.err) + '</div>' : '';
+    var ct = (R.data || {}).contrat || null;
+    if (ct && ct._erreur) body += '<div class="p323-alert">⚠️ Le serveur n\'annonce pas son contrat : ' + E(ct._erreur.message || '') + '<br>Exécutez la migration 030 (caisse, frais, tournée, objectif du N°2 en dépendent).</div>';
+    else if (ct && ct.schema && String(ct.schema) < '030') body += '<div class="p323-alert">⚠️ Serveur en schéma ' + E(ct.schema) + ' : la migration 030 est à exécuter.</div>';
     if (R.busy) body += '<p class="sub">Lecture de la base…</p>';
     else body += ({ etat: vEtat, ventes: vVentes, stock: vStock, catalogue: vCatalogue, demandes: vDemandes, vendeurs: vVendeurs, appareils: vAppareils, equipe: vEquipe, messages: vMessages, profils: vProfils, reglages: vReglages }[R.tab] || vEtat)();
     return head + body;
@@ -324,6 +339,7 @@
             '<td><button class="mini" data-r323="prix" data-id="' + r.v.id + '">Publier</button></td></tr>';
         }).join('') + '</tbody></table></div>' : empty('Aucune variante.')) +
       '<p class="sub">Publier crée une ligne d\u2019historique par palier modifié : les ventes déjà validées conservent leur prix.</p>') +
+      codesBarresCard() +
       card('Publier le catalogue vers le réseau',
         '<p class="sub">Envoie vos produits de la console vers l\u2019application des vendeurs : nom, unité, prix de vente le plus récent et stock réel. Un produit sans prix est publié mais reste invisible pour les vendeurs.</p>' +
         '<button class="btn" data-r323="publier-catalogue">Publier mes produits</button>') + vFiches();
@@ -492,6 +508,20 @@
   setInterval(function () {
     if (connected() && R.tab === 'messages' && R.chatSel && window.RESEAU && window.RESEAU.cadence && window.RESEAU.cadence.dansPlage(new Date()) && !document.hidden) chargerChat(R.chatSel);
   }, 5000);
+  /* Codes-barres par référence (027) : un code unique par référence, lisible hors ligne par les vendeurs. */
+  function codesBarresCard() {
+    var refs = (R.data.variantes || []).slice(0, 60);
+    if (!R.data.v324) return card('Codes-barres', empty('Disponible après la mise à jour de la base (027).'));
+    if (!refs.length) return card('Codes-barres', empty('Publiez d’abord vos produits : chaque référence reçoit son code.'));
+    var lignes = refs.map(function (v) {
+      var nom = (v.produit || v.product_name || '') + (v.label ? ' · ' + v.label : '');
+      var bouton = v.code_barre ? '' : '<button class="mini" data-r323="barre-creer" data-id="' + E(v.id) + '">Créer le code</button>';
+      var etiquette = v.code_barre && window.RESEAU && window.RESEAU.codebarre ? '<div style="background:#fff;padding:4px;border-radius:6px;margin-top:4px;display:flex;gap:8px;align-items:center">' + window.RESEAU.codebarre.svg(v.code_barre, { hauteur: 40 }) + (window.RESEAU.qrcode ? '<div style="width:90px">' + window.RESEAU.qrcode.svg(v.code_barre, 2) + '</div>' : '') + '</div><button class="mini" data-r323="barre-imprimer" data-id="' + E(v.code_barre) + '">Imprimer l’étiquette</button>' : '';
+      return '<div class="p323-row"><div><b>' + E(nom || 'Référence') + '</b><span class="sub">' + (v.code_barre ? 'Code : ' + E(v.code_barre) : 'Pas encore de code') + '</span>' + etiquette + '</div><div>' + bouton + '</div></div>';
+    }).join('');
+    return card('Codes-barres (une référence = un code)', lignes,
+      'Le code identifie la référence (fabricant, nom, poids). Les lots d’achat n’en changent pas le code.');
+  }
   function vCorrections() {
     var l = (R.data.corrections || []).filter(function (c) { return c.statut === 'en_attente'; });
     if (!R.data.v324) return '';
@@ -636,6 +666,17 @@
     'profil-proprio': function () {
       var v = function (id) { var e = document.getElementById(id); return e ? e.value : ''; };
       apres(rpc('set_my_profile', { prenom: v('pp-prenom'), nom_complet: v('pp-nom'), adresse: v('pp-adresse'), ville: v('pp-ville'), telephone: v('pp-tel'), date_naissance: v('pp-naiss'), lieu_naissance: v('pp-lieu') }), 'Profil enregistré');
+    },
+    'barre-creer': function (b) {
+      var id = b.getAttribute('data-id');
+      apres(rpc('owner_set_barcode', { variante_id: id }).then(function () { return load(true); }), 'Code créé');
+    },
+    'barre-imprimer': function (b) {
+      var code = b.getAttribute('data-id');
+      var w = window.open('', '_blank');
+      if (!w || !window.RESEAU || !window.RESEAU.codebarre) return toast('Impression indisponible : autorisez les fenêtres.');
+      w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Étiquette ' + E(code) + '</title></head><body style="margin:12px">' + window.RESEAU.codebarre.svg(code, { hauteur: 70 }) + '<div style="width:160px;margin-top:10px">' + window.RESEAU.qrcode.svg(code, 4) + '</div><script>window.onload=function(){window.print();};<\/script></body></html>');
+      w.document.close();
     },
     'photo': function () { var c = document.getElementById('p323-photo'); if (c) c.click(); },
     'chat-partager': function () {
@@ -799,6 +840,17 @@
   /* ---------------------------------------------------------------- */
   /* Enregistrement de la vue + accès depuis Réglages                  */
   /* ---------------------------------------------------------------- */
+  /* Passerelle de LECTURE pour l'espace « Liaison » (V3.2.5) :
+     le pont lit l'état déjà chargé par la console, il ne duplique rien et n'écrit jamais. */
+  M.reseau = {
+    etat: function () { return R; },
+    donnees: function () { return R.data || null; },
+    connecte: connected,
+    nom: function () { return cfg().workspace_name || ''; },
+    charger: function (force) { return load(!!force, false); },
+    onglet: function (t) { R.tab = t || 'etat'; go('p323-reseau'); }
+  };
+
   M.reg('p323-reseau', viewReseau, 'Réseau vendeurs');
   if (typeof VIEWS !== 'undefined' && VIEWS['p323-reglages']) {
     var oldReg = VIEWS['p323-reglages'];

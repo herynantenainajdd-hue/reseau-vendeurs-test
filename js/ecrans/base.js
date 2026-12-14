@@ -56,7 +56,7 @@
 
   /* ---------- structure du menu : groupes (comme le logiciel du propriétaire) ---------- */
   U.GROUPES = [
-    { titre: 'Pilotage', items: [['accueil', 'Tableau de bord', '🏠']] },
+    { titre: 'Pilotage', items: [['accueil', 'Tableau de bord', '🏠'], ['lien', 'Mon lien avec le centre', '🔗']] },
     { titre: 'Produits', items: [['catalogue', 'Catalogue & stock', '📦']] },
     { titre: 'Clients & ventes', items: [['ventes', 'Ventes & factures', '🛒'], ['clients', 'Clients & créances', '👥']] },
     { titre: 'Terrain', items: [['terrain', 'Objectifs, caisse & tournée', '🎯']] },
@@ -67,7 +67,7 @@
   U.ALIAS = { vente: ['ventes', 'vente'], factures: ['ventes', 'factures'], paiements: ['ventes', 'paiements'], registre: ['ventes', 'registre'], stock: ['catalogue', 'stock'],
     creances: ['clients', 'relances'], relances: ['clients', 'relances'], reglages: ['compte', 'reglages'], profil: ['compte', 'profil'], donnees: ['compte', 'donnees'], application: ['compte', 'application'], client: ['clients', null] };
   U.resoudre = function (vue, param) { var a = U.ALIAS[vue]; return a ? { vue: a[0], param: a[1] === null ? (param || null) : a[1] } : { vue: vue, param: param || null }; };
-  var TITRES = { accueil: 'Tableau de bord', catalogue: 'Catalogue & stock', ventes: 'Ventes & factures', facture: 'Facture', clients: 'Clients & créances', terrain: 'Objectifs, caisse & tournée', compte: 'Compte & réglages' };
+  var TITRES = { accueil: 'Tableau de bord', lien: 'Mon lien avec le centre', catalogue: 'Catalogue & stock', ventes: 'Ventes & factures', facture: 'Facture', clients: 'Clients & créances', terrain: 'Objectifs, caisse & tournée', compte: 'Compte & réglages' };
 
   U.TITRES = TITRES;
 
@@ -97,7 +97,7 @@
   };
   U.construireMenus = function () {
     var c = etat.compte, nom = U.nomDe(c.id, c.nom_affichage);
-    $('#qui').innerHTML = '<button type="button" class="moi" id="b-nom"><i>' + h((nom || '+').split(/\s+/).slice(0, 2).map(function (m) { return m.charAt(0).toUpperCase(); }).join('')) + '</i>' + h(nom || 'Ajouter mon nom') + ' ✏️</button><div class="version">V3.2.4<br><span class="chip" id="chip"><i></i><span id="chip-txt"></span></span></div>'; U.majChip();
+    $('#qui').innerHTML = '<button type="button" class="moi" id="b-nom"><i>' + h((nom || '+').split(/\s+/).slice(0, 2).map(function (m) { return m.charAt(0).toUpperCase(); }).join('')) + '</i>' + h(nom || 'Ajouter mon nom') + ' ✏️</button><div class="version">V3.2.5<br><span class="chip" id="chip"><i></i><span id="chip-txt"></span></span></div>'; U.majChip();
     $('#b-nom').onclick = U.demanderNom; $('#b-menu').onclick = function () { U.ouvrirPlus(); };
     $('#b-theme').onclick = function () { var d = document.documentElement, s = d.getAttribute('data-theme'), sombre = s === 'dark' || (s === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches); d.setAttribute('data-theme', sombre ? 'light' : 'dark'); };
     if (!nom && etat.nomDemande !== c.id) { etat.nomDemande = c.id; U.demanderNom(); }
@@ -115,7 +115,7 @@
     var lat = document.querySelectorAll('#laterale button[data-m]'); for (var i = 0; i < lat.length; i++) lat[i].classList.toggle('actif', lat[i].dataset.m === actif);
   };
   U.ouvrirPlus = function () {
-    $('#feuille-contenu').innerHTML = '<h3>Mon espace</h3>' + [['profil', 'Mon profil', '👤'], ['reglages', 'Préférences', '⚙️'], ['donnees', 'Mes données (exports, sauvegarde)', '💾'], ['application', 'Application & aide', 'ℹ️']].map(function (m) {
+    $('#feuille-contenu').innerHTML = '<h3>Mon espace</h3>' + [['lien', 'Mon lien avec le centre', '🔗'], ['profil', 'Mon profil', '👤'], ['reglages', 'Préférences', '⚙️'], ['donnees', 'Mes données (exports, sauvegarde)', '💾'], ['application', 'Application & aide', 'ℹ️']].map(function (m) {
       return '<button class="menu" data-act="aller" data-vue="' + m[0] + '"><span>' + m[2] + '</span>' + m[1] + '</button>';
     }).join('') + '<button class="menu" data-act="verrouiller"><span>🔒</span>Verrouiller</button><button class="menu" data-act="deconnecter"><span>↩️</span>Se déconnecter</button><button class="fant" style="width:100%;margin-top:10px" data-act="fermer-feuille">Fermer</button>';
     $('#feuille').classList.remove('cache');

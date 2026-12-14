@@ -1,6 +1,6 @@
-window.RESEAU.config.mode = 'supabase';
-window.RESEAU.config.supabase = {
-  url: 'https://dyjnkmpqxmcdelhgtllx.supabase.co',
-  clePublique: 'sb_publishable_g5oBiucWle7hdUB3_SJUlw_fVgpricu',
-  espaceId: '5c06f4fe-a8c8-4870-bbdd-e8e6f41c7ef2'
-};
+/* Réglages propres à VOTRE installation (ce fichier n'est jamais écrasé par une mise à jour).
+   Mode démonstration (par défaut) : ne rien changer.
+   Mode connecté (plus tard, après validation des migrations 011 à 014) :
+     window.RESEAU.config.mode = 'supabase';
+     window.RESEAU.config.supabase = { url: 'https://xxxx.supabase.co', clePublique: 'sb_publishable_...', espaceId: '' };
+   Ne mettez JAMAIS ici une clé « secret » ou « service_role ». */

@@ -16,9 +16,9 @@
   U.GROUPES[0].items.push(['rapports', 'Rapports', '📈']);
   U.GROUPES[2].items.push(['devis', 'Devis', '📝'], ['clientsplus', 'Segments & fusion', '🏷️']);
   U.GROUPES[4].items.push(['securite', 'Autorisations & appareils', '🔐']);
-  U.GROUPES[2].items.push(['messages', 'Messages', '💬']);
+  U.GROUPES[2].items.push(['messages', 'Messages', '💬']); U.GROUPES[1].items.push(['scanner', 'Scanner un produit', '📷']);
   U.GROUPES[4].items.push(['monprofil', 'Mon profil', '👤']);
-  Object.assign(U.TITRES, { rapports: 'Rapports', devis: 'Devis', clientsplus: 'Segments & fusion', securite: 'Autorisations & appareils', messages: 'Messages', monprofil: 'Mon profil' });
+  Object.assign(U.TITRES, { rapports: 'Rapports', devis: 'Devis', clientsplus: 'Segments & fusion', securite: 'Autorisations & appareils', messages: 'Messages', monprofil: 'Mon profil', scanner: 'Scanner un produit' });
   var MODULE_VUE = { terrain: 'terrain', rapports: 'rapports', devis: 'devis', clientsplus: 'clients_plus' };
   var construire = U.construireMenus;
   U.construireMenus = function () {
@@ -510,6 +510,101 @@
     var v = function (id) { var e = document.getElementById(id); return e ? e.value : ''; };
     appel('set_my_profile', { prenom: v('pf-prenom'), nom_complet: v('pf-nom'), adresse: v('pf-adresse'), ville: v('pf-ville'), telephone: v('pf-tel'), date_naissance: v('pf-naiss'), lieu_naissance: v('pf-lieu') })
       .then(function () { toast('Profil enregistré.'); U.rendre(); }, function (e) { toast(msg(e), true); });
+  };
+  /* Scan : caméra (téléphone, ordinateur, caméra USB) ou saisie. Quantité choisie AVANT ou APRÈS le scan :
+     un seul scan par référence, puis ×N. Réglages mémorisés sur l'appareil. */
+  var flux = null, detecteur = null, minuteur = null, dernierCode = '', dernierInstant = 0;
+  function reglageScan(cle, defaut) { var v = null; try { v = localStorage.getItem('rv.scan.' + cle); } catch (e) {} return v === null ? defaut : v === '1'; }
+  function enregistrerScan(cle, valeur) { try { localStorage.setItem('rv.scan.' + cle, valeur ? '1' : '0'); } catch (e) {} }
+  function arreterCamera() { if (minuteur) { clearInterval(minuteur); minuteur = null; } if (flux) { flux.getTracks().forEach(function (t) { t.stop(); }); flux = null; } }
+  function quantiteScan() { var q = parseInt(etat.f.scanQte || 1, 10); return q >= 1 && q <= 999 ? q : 1; }
+  function codeTrouve(code) {
+    var maintenant = Date.now();
+    if (code === dernierCode && maintenant - dernierInstant < 1500) return; /* même étiquette : pas de double ajout */
+    dernierCode = code; dernierInstant = maintenant;
+    var q = quantiteScan();
+    if (!R.codebarre || !R.codebarre.valide(code)) { if (R.sons) R.sons.erreur(); return toast('Code illisible : recommencez le scan.', true); }
+    var local = chercherCodeLocal(code);
+    if (local) return ajouterScanne(local, q);
+    appel('find_variant_by_code', { code: code }).then(function (r) { ajouterScanne(r, q); }, function (e) {
+      if (R.sons && reglageScan('bip', true)) R.sons.erreur();
+      toast(e.message && e.message.indexOf('code_inconnu') >= 0 ? 'Code inconnu : vérifiez l’étiquette.' : msg(e), true);
+    });
+  }
+  function ajouterScanne(r, q) {
+    var ok = U.ajouterAuPanier(r.variante_id, q);
+    if (ok === false) { if (R.sons) R.sons.erreur(); return toast('Produit indisponible pour votre compte.', true); }
+    if (reglageScan('bip', true) && R.sons) R.sons.ok();
+    toast(r.produit + ' (' + r.variante + ') × ' + q + ' ajouté.');
+    if (!reglageScan('garder', false)) etat.f.scanQte = 1;
+    U.rendre();
+  }
+  /* Codes gardés sur l'appareil : la lecture marche sans Internet. */
+  function cleCodes() { return 'rv.codes.' + (etat.compte ? etat.compte.id : 'x'); }
+  function chercherCodeLocal(code) {
+    try { var liste = JSON.parse(localStorage.getItem(cleCodes()) || '[]'); return liste.filter(function (x) { return x.code === code; })[0] || null; } catch (e) { return null; }
+  }
+  function majCodesLocaux() {
+    if (!etat.compte || navigator.onLine === false) return;
+    appel('list_seller_codes', {}).then(function (liste) { try { localStorage.setItem(cleCodes(), JSON.stringify(liste || [])); } catch (e) {} }, function () { /* hors ligne */ });
+  }
+  VUES.scanner = function () {
+    setTimeout(majCodesLocaux, 0);
+    var q = quantiteScan(), chips = [1, 6, 12, 24, 30, 50].map(function (n) {
+      return '<button class="mini' + (q === n ? ' on' : '') + '" data-act="scan-qte" data-n="' + n + '">×' + n + '</button>';
+    }).join(' ');
+    return '<section class="carte"><h2>📷 Scanner un produit</h2>' +
+      '<p class="muted petit">Un seul scan par référence : choisissez la quantité, puis scannez. Exemple : ×12 pour 12 yaourts identiques.</p>' +
+      '<div><b>Quantité :</b> <span id="scan-qte-aff">' + q + '</span></div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">' + chips + '</div>' +
+      '<div style="display:flex;gap:6px;align-items:center"><input id="scan-qte" type="number" min="1" max="999" value="' + q + '" style="width:110px"><button class="mini" data-act="scan-qte-set">Appliquer</button></div>' +
+      '<label style="display:block;margin-top:8px"><input type="checkbox" data-act="scan-reglage" data-cle="garder"' + (reglageScan('garder', false) ? ' checked' : '') + '> Garder la quantité après chaque scan</label>' +
+      '<label style="display:block"><input type="checkbox" data-act="scan-reglage" data-cle="bip"' + (reglageScan('bip', true) ? ' checked' : '') + '> Son : bip si reconnu, « bib » si erreur</label>' +
+      '<video id="scan-video" playsinline muted style="width:100%;max-height:40vh;background:#000;display:none;margin-top:8px"></video>' +
+      '<select id="scan-camera" style="width:100%;margin-top:6px"><option value="">Caméra par défaut</option></select>' +
+      '<div style="display:flex;gap:6px;margin-top:6px"><button data-act="scan-demarrer">Démarrer la caméra</button><button class="fant" data-act="scan-arreter">Arrêter</button></div>' +
+      '<p id="scan-etat" class="petit muted"></p>' +
+      '<label style="display:block;margin-top:10px">Ou saisir le code<input id="scan-code" type="text" maxlength="40" style="width:100%" placeholder="ex. RV1A2B3C4D"></label>' +
+      '<button style="margin-top:6px" data-act="scan-saisie">Ajouter ce produit</button> <button class="mini" data-act="scan-panier">Voir le panier</button></section>';
+  };
+  U.ACTIONS['scan-qte'] = function (el) { etat.f.scanQte = Number(el.dataset.n); U.rendre(); };
+  U.ACTIONS['scan-qte-set'] = function () { var c = document.getElementById('scan-qte'), n = parseInt(c ? c.value : 1, 10); etat.f.scanQte = n >= 1 && n <= 999 ? n : 1; U.rendre(); };
+  U.ACTIONS['scan-reglage'] = function (el) { enregistrerScan(el.dataset.cle, el.checked); };
+  U.ACTIONS['scan-panier'] = function () { U.aller('ventes'); };
+  U.ACTIONS['scan-demarrer'] = function () {
+    var etat = document.getElementById('scan-etat'), video = document.getElementById('scan-video');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { if (etat) etat.textContent = 'Caméra indisponible sur cet appareil : utilisez la saisie du code.'; return; }
+    var camera = document.getElementById('scan-camera');
+    var contrainte = camera && camera.value ? { video: { deviceId: { exact: camera.value } } } : { video: { facingMode: 'environment' } };
+    navigator.mediaDevices.getUserMedia(contrainte).then(function (s) {
+      arreterCamera(); flux = s; video.srcObject = s; video.style.display = 'block'; video.play();
+      navigator.mediaDevices.enumerateDevices().then(function (liste) {
+        if (!camera) return;
+        camera.innerHTML = '<option value="">Caméra par défaut</option>' + liste.filter(function (d) { return d.kind === 'videoinput'; }).map(function (d, i) {
+          return '<option value="' + d.deviceId + '">' + (d.label || 'Caméra ' + (i + 1)) + '</option>';
+        }).join('');
+      });
+      if (!('BarcodeDetector' in window)) { if (etat) etat.textContent = 'Lecture automatique non disponible sur ce navigateur : saisissez le code ci-dessous.'; return; }
+      detecteur = detecteur || new BarcodeDetector({ formats: ['code_128', 'qr_code'] });
+      var debut = Date.now(), dernierAvis = 0;
+      if (etat) etat.textContent = 'Recherche du code…';
+      minuteur = setInterval(function () {
+        detecteur.detect(video).then(function (r) {
+          if (r && r.length) { debut = Date.now(); codeTrouve(r[0].rawValue); return; }
+          var attente = Date.now() - debut;
+          if (attente > 4000 && etat) {
+            etat.textContent = 'Image floue ou code non visible : rapprochez le téléphone, stabilisez-le et éclairez le code.';
+            if (Date.now() - dernierAvis > 8000) { dernierAvis = Date.now(); if (R.sons) R.sons.erreur(); }
+          }
+        }, function () { /* image non prête */ });
+      }, 400);
+    }, function () { if (etat) etat.textContent = 'Accès à la caméra refusé : autorisez-la, ou saisissez le code.'; });
+  };
+  U.ACTIONS['scan-arreter'] = function () { arreterCamera(); var v = document.getElementById('scan-video'); if (v) v.style.display = 'none'; };
+  U.ACTIONS['scan-saisie'] = function () {
+    var c = document.getElementById('scan-code'), code = c ? c.value.trim().toUpperCase() : '';
+    if (!code) return toast('Saisissez le code.', true);
+    codeTrouve(code);
   };
   /* Cadence de synchronisation (voir noyau/cadence.js) : 6 h–18 h, toutes les 30 s, mode connecté seulement. */
   var empreinteCatalogue = '';

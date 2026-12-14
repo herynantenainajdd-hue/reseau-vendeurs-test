@@ -1,4 +1,4 @@
-/* Marketing Automatique — V3.2.4 « Noyau unique ».
+/* Marketing Automatique — V3.2.5 « Noyau unique » (DEV-31).
    Couche d'évolution : noyau commun, bus d'événements interne, file de synchronisation,
    machine à remonter le temps, coffre-fort de sauvegarde, tableau de bord Pouls,
    mode connexion faible, assistant de démarrage, multilingue, rapport hebdomadaire,
@@ -14,7 +14,7 @@
   /* ------------------------------------------------------------------ */
   /* 0. Accès au noyau existant                                          */
   /* ------------------------------------------------------------------ */
-  var VERSION = '3.2.4';
+  var VERSION = '3.2.5';
   function q(s, r) { return (r || document).querySelector(s); }
   function qa(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function E(v) { return (typeof esc === 'function') ? esc(v) : String(v == null ? '' : v).replace(/[&<>"']/g, function (m) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]; }); }
@@ -31,11 +31,11 @@
   function arr(v) { return Array.isArray(v) ? v : []; }
   function state() { return (typeof S !== 'undefined') ? S : null; }
   function saveApp() { try { if (typeof save === 'function') save(); } catch (e) { } }
-  function renderApp() { try { if (typeof refresh === 'function') refresh(); else if (typeof render === 'function') render(); } catch (e) { console.warn('[V3.2.4] rendu', e); } }
+  function renderApp() { try { if (typeof refresh === 'function') refresh(); else if (typeof render === 'function') render(); } catch (e) { console.warn('[V' + VERSION + '] rendu', e); } }
   function toastApp(m, u) { try { if (typeof toast === 'function') return toast(m, u); } catch (e) { } }
   function confirmApp(m, ok, d) { try { if (typeof yes === 'function') return yes(m, ok, d); } catch (e) { } return Promise.resolve(window.confirm(m)); }
   function promptApp(title, fields, desc) { try { if (typeof ask === 'function') return ask(title, fields, desc); } catch (e) { } return Promise.resolve(null); }
-  function logApp(m) { try { if (typeof logA === 'function') logA('[V3.2.4] ' + m); } catch (e) { } }
+  function logApp(m) { try { if (typeof logA === 'function') logA('[V' + VERSION + '] ' + m); } catch (e) { } }
   function user() { try { return (typeof curUser === 'function') ? curUser() : null; } catch (e) { return null; } }
   function canManageRole() { try { if (typeof canManage !== 'undefined' && typeof canManage === 'function') return canManage(); } catch (e) { } return true; }
   function roleLabel(r) { return ({ owner: 'Propriétaire', manager: 'Gérant', seller: 'Vendeur', employee: 'Employé', reader: 'Lecteur' })[r] || r || '—'; }
@@ -76,6 +76,7 @@
   /* ------------------------------------------------------------------ */
   var DIC = {
     accueil: { fr: 'Accueil', mg: 'Fandraisana', en: 'Home' },
+    liaison: { fr: 'Liaison', mg: 'Fifandraisana', en: 'Link' },
     marketing: { fr: 'Marketing', mg: 'Marketing', en: 'Marketing' },
     commerce: { fr: 'Commerce et gestion', mg: 'Varotra sy fitantanana', en: 'Commerce & management' },
     apprendre: { fr: 'Apprendre', mg: 'Fianarana', en: 'Learn' },
@@ -376,13 +377,14 @@
   /* ------------------------------------------------------------------ */
   var SPACES = [
     { k: 'p323-accueil', label: 'accueil', icon: 'home' },
+    { k: 'p323-pont', label: 'liaison', icon: 'link' },
     { k: 'p323-marketing', label: 'marketing', icon: 'spark' },
     { k: 'p323-commerce', label: 'commerce', icon: 'box' },
     { k: 'p323-apprendre', label: 'apprendre', icon: 'book' },
     { k: 'p323-reglages', label: 'reglages', icon: 'gear' }
   ];
   var SPACE_OF = {
-    'p323-accueil': 'p323-accueil', home: 'p323-accueil', taches: 'p323-accueil', 'p323-daily': 'p323-accueil', 'p323-ideas': 'p323-accueil', 'p323-report': 'p323-accueil',
+    'p323-accueil': 'p323-accueil', 'p323-pont': 'p323-pont', home: 'p323-accueil', taches: 'p323-accueil', 'p323-daily': 'p323-accueil', 'p323-ideas': 'p323-accueil', 'p323-report': 'p323-accueil',
     'p323-marketing': 'p323-marketing', 'p323-auto': 'p323-marketing', outils: 'p323-marketing', intelligence: 'p323-marketing', strategie2030: 'p323-marketing',
     'p323-commerce': 'p323-commerce', 'p323-shop': 'p323-commerce', 'p323-money': 'p323-commerce', 'p323-farm': 'p323-commerce', ventes: 'p323-commerce', factures: 'p323-commerce', produits: 'p323-commerce', produit: 'p323-commerce', achats: 'p323-commerce', clients: 'p323-commerce', gestion: 'p323-commerce', saisie: 'p323-commerce', projets: 'p323-commerce', univers: 'p323-commerce',
     'p323-apprendre': 'p323-apprendre', 'p323-academy': 'p323-apprendre', v32: 'p323-apprendre', 'p323-help': 'p323-apprendre',
@@ -393,6 +395,7 @@
     spark: '<path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/>',
     box: '<path d="M3 8l9-4 9 4-9 4z"/><path d="M3 8v8l9 4 9-4V8"/><path d="M12 12v8"/>',
     book: '<path d="M4 5a2 2 0 012-2h5v18H6a2 2 0 01-2-2z"/><path d="M20 5a2 2 0 00-2-2h-5v18h5a2 2 0 002-2z"/>',
+    link: '<path d="M9.5 14.5l5-5"/><path d="M7.6 11.9l-1.4 1.4a3.4 3.4 0 004.8 4.8l1.4-1.4"/><path d="M16.4 12.1l1.4-1.4a3.4 3.4 0 00-4.8-4.8l-1.4 1.4"/>',
     gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/>',
     cart: '<path d="M3 3h2l2.4 12.2a1.5 1.5 0 001.5 1.2h7.7a1.5 1.5 0 001.5-1.2L21 7H6"/><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/>',
     clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',
@@ -442,9 +445,12 @@
     }
     if (m.querySelector('a[data-g="p323-accueil"]')) return;
     m.innerHTML =
+      menuGroup('00 · Liaison réseau (N°1 ⇄ N°2)', [
+        ['p323-pont', 'Liaison N°1 ⇄ N°2 — vue d’ensemble', 'link'],
+        ['p323-reseau', 'Console réseau vendeurs', 'gear']
+      ]) +
       menuGroup('01 · ' + t('accueil'), [
         ['p323-accueil', 'Accueil & pilotage', 'home'],
-        ['home', 'Tableau de bord historique', 'clock'],
         ['taches', 'Mes tâches', 'check'],
         ['p323-daily', t('quotidien'), 'wallet'],
         ['p323-ideas', t('idee'), 'bulb']
@@ -465,7 +471,6 @@
         ['clients', t('clients') + ' & créances', 'users'],
         ['p323-money', t('gestion'), 'wallet'],
         ['p323-farm', t('champ'), 'leaf'],
-        ['gestion', 'Gestion (héritage)', 'wallet'],
         ['saisie', 'Cycle & clôture', 'clock'],
         ['projets', 'Projets & quotidien', 'check']
       ]) +
@@ -486,6 +491,10 @@
         ['p323-history', t('historique'), 'clock'],
         ['p323-versions', t('versions'), 'book'],
         ['p323-decisions', t('journal'), 'book']
+      ]) +
+      menuGroup('06 · Modules historiques (conservés, stables)', [
+        ['home', 'Pilotage classique (module historique)', 'clock'],
+        ['gestion', 'Gestion classique (module historique)', 'wallet']
       ]);
   }
   function markSpace() {
@@ -545,7 +554,7 @@
       return '<button class="p323-alertrow ' + x.l + '" data-p323="go" data-view="' + x.v + '"><span class="dot"></span>' + E(x.t) + '<b>›</b></button>';
     }).join('') : '<p class="p323-ok">Rien d’urgent. Vous pouvez avancer sur vos projets.</p>') + '</div>';
 
-    if (onb && !onb.done) h += '<div class="card p323-onb"><h2>Bienvenue dans la V3.2.4</h2><p class="sub">Trois questions suffisent pour adapter les menus, les modules et les modèles à votre activité.</p><button class="btn" data-p323="onboard">Démarrer l’assistant (2 min)</button> <button class="btn s" data-p323="onboard-skip">Plus tard</button></div>';
+    if (onb && !onb.done) h += '<div class="card p323-onb"><h2>Bienvenue dans la V3.2.5</h2><p class="sub">Trois questions suffisent pour adapter les menus, les modules et les modèles à votre activité.</p><button class="btn" data-p323="onboard">Démarrer l’assistant (2 min)</button> <button class="btn s" data-p323="onboard-skip">Plus tard</button></div>';
 
     h += '<div class="p323-tiles">' +
       tile('p323-shop', t('boutique'), 'Catalogue, encaissement, stock, reçu WhatsApp', X().modules.shop ? '' : 'désactivé') +
@@ -627,7 +636,7 @@
       '</div>';
     h += card(t('langue'), '<div class="p323-actions">' + [['fr', 'Français'], ['mg', 'Malagasy'], ['en', 'English']].map(function (l) {
       return '<button class="mini ' + (lang() === l[0] ? 'on' : '') + '" data-p323="lang" data-v="' + l[0] + '">' + l[1] + '</button>';
-    }).join('') + '</div><p class="sub">La couche V3.2.4 (espaces, modules 8.1 à 8.6, innovations) est traduite. Le moteur historique reste en français ; la traduction complète est planifiée.</p>');
+    }).join('') + '</div><p class="sub">La couche V3.2.5 (espaces, modules 8.1 à 8.6, innovations, liaison N°1 ⇄ N°2) est traduite. Le moteur historique reste en français ; la traduction complète est planifiée.</p>');
     h += moduleSwitchCard();
     h += card(t('faible'), '<div class="srow"><div class="sl"><b>' + (prefs().weak ? 'Activé' : 'Désactivé') + '</b><small>Images à la demande, synchronisation texte seulement, envois lourds différés.</small></div><div class="sr"><button class="mini" data-p323="weak">' + (prefs().weak ? 'Désactiver' : 'Activer') + '</button></div></div>');
     return h;
@@ -870,6 +879,7 @@
     return h;
   }
   var VERSIONS = [
+    { v: '3.2.5', d: '2026-12-13', t: 'DEV-31 : espace Liaison N°1 ⇄ N°2, navigation regroupée, versions alignées, « À propos » corrigé (001 → 030).' },
     { v: '3.2.4', d: '2026-12-08', t: 'DEV-08 : prix par palier P1–P4, modules et appareils par compte, appairage, réservation de stock, devis, rapports, clients avancés, file d’envoi, coffre chiffré ; migration 016 (à valider).' },
     { v: '3.2.3', d: '2026-12-06', t: 'Noyau unique, local d’abord, bus d’événements, 6 modules (8.1 à 8.6), 10 innovations, 5 espaces, multilingue FR/MG/EN, documentation complète.' },
     { v: '3.2.2', d: '2026-12-06', t: 'QR et codes-barres, étiquettes, traçabilité des produits importés et reconditionnés.' },
@@ -1085,8 +1095,8 @@
   /* ------------------------------------------------------------------ */
   function stampVersion() {
     var tag = document.getElementById('verTag');
-    if (tag && tag.textContent.indexOf('3.2.4') < 0) tag.textContent = 'V3.2.4 · Noyau';
-    if (document.title.indexOf('3.2.4') < 0) document.title = 'Marketing Automatique · V3.2.4 · Noyau unique';
+    if (tag && tag.textContent.indexOf('3.2.5') < 0) tag.textContent = 'V3.2.5 · Horizon';
+    if (document.title.indexOf('3.2.5') < 0) document.title = 'Marketing Automatique — V3.2.5';
   }
   function hook() {
     // navigation : les liens p323-* sont interceptés avant le routeur historique
@@ -1095,7 +1105,7 @@
       if (b) {
         e.preventDefault(); e.stopPropagation();
         var a = b.getAttribute('data-p323');
-        if (ACT[a]) { try { ACT[a](b); } catch (err) { console.error('Action V3.2.4', a, err); } }
+        if (ACT[a]) { try { ACT[a](b); } catch (err) { console.error('Action V3.2.5', a, err); } }
         return;
       }
       var g = e.target.closest && e.target.closest('[data-g]');
@@ -1247,12 +1257,12 @@
   function init() {
     if (typeof VIEWS === 'undefined' || typeof TITLES === 'undefined' || typeof S === 'undefined') { setTimeout(init, 120); return; }
     window.__MA323 = true;
-    try { X(); } catch (e) { console.warn('[V3.2.4] état', e); }
+    try { X(); } catch (e) { console.warn('[V' + VERSION + '] état', e); }
     css(); hook(); applyWeak();
     var b = document.getElementById('v323-ver'); if (b) b.textContent = 'V' + VERSION;
     try { if (S.view && S.view.indexOf('p323-') === 0 && !VIEWS[S.view]) renderApp(); } catch (e) { }
     try { if (S.view && S.view.indexOf('p323-') === 0) renderApp(); } catch (e) { }
-    console.info('[V3.2.4] noyau unique prêt · 5 espaces · 6 modules · 10 innovations');
+    console.info('[V' + VERSION + '] noyau unique prêt · ' + SPACES.length + ' espaces · 6 modules · 10 innovations · liaison N°1 ⇄ N°2');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();
 

@@ -41,6 +41,14 @@
   function detailsDe(j) { try { return j && j.details ? JSON.parse(j.details) : {}; } catch (e) { return {}; } }
   function erreurServeur(statut, j) {
     var code = (j && (j.message || j.msg || j.error_description || j.error)) || 'erreur_interne', d = detailsDe(j), msg = MESSAGES[code];
+    /* Serveur pas encore mis à jour : c'est LA cause de « la caisse ne s'ouvre pas ».
+       On le dit clairement au lieu d'afficher un code technique. */
+    if ((j && j.code === 'PGRST202') || /Could not find the function|function .* does not exist/i.test(String(code))) {
+      return E('serveur_incomplet', "Le serveur n'est pas à jour : exécutez la migration 030 dans Supabase. Sans elle, la caisse, les frais, la tournée et l'objectif ne peuvent pas fonctionner.", { fonction: (j && j.message) || '' });
+    }
+    if ((j && j.code === '42501') || /permission denied for function/i.test(String(code))) {
+      return E('permission_refusee', "Cette action est refusée par le serveur pour votre compte. Vérifiez vos droits dans le Logiciel N°1 (onglet Vendeurs), ou demandez au propriétaire.");
+    }
     if (statut === 401 || /JWT|expired/i.test(String(code))) return E('session_expiree', 'Session expirée. Reconnectez-vous.');
     if (code === 'authentication_required') return E('session_invalide', MESSAGES.authentication_required);
     if (code === 'stock_insuffisant') msg = 'Stock insuffisant pour « ' + (d.libelle || 'cet article') + ' »' + (d.disponible != null ? ' : ' + O.nombreFr(d.disponible) + ' ' + (d.unite || '') + ' disponible(s).' : '.');

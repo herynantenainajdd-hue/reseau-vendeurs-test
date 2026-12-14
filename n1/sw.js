@@ -1,7 +1,7 @@
 /* Marketing Automatique V3.2.4 « Noyau unique » — service worker.
    Navigation réseau d'abord + coquille locale en secours, statique en cache
    avec revalidation, jamais de cache pour les API Supabase. */
-const CACHE_NAME='mkt-auto-shell-v3.2.4-r17';
+const CACHE_NAME='mkt-auto-shell-v3.2.5-r22';
 const APP='./index.html';
 const CORE=[
   APP,
@@ -15,10 +15,11 @@ const CORE=[
   './modules-optionnels/v32-continuite.js',
   './modules-optionnels/v32b-illimite.js',
   './modules-optionnels/v32c-horizon.js',
-  './cadence.js',
+  './cadence.js', './codebarre.js', './qrcode.js',
   './v323-noyau.js',
   './v323-modules.js',
-  './v323-reseau.js'
+  './v323-reseau.js',
+  './v325-pont.js'
 ];
 const SUPABASE_SDK='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 

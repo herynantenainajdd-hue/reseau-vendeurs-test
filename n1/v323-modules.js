@@ -1,11 +1,11 @@
-/* Marketing Automatique — V3.2.4 « Modules 8.1 à 8.6 ».
+/* Marketing Automatique — V3.2.5 « Modules 8.1 à 8.6 » (DEV-31).
    Six modules enfichables, tous branchés sur le noyau commun (produits, clients,
    factures, tâches, calendrier, transactions) et sur le bus d'événements local.
    Données dans S.v323 : même sauvegarde, même chiffrement, même instantané. */
 (function () {
   'use strict';
   var M = window.MA323;
-  if (!M) { console.warn('[V3.2.4] noyau absent : modules non chargés'); return; }
+  if (!M) { console.warn('[V3.2.5] noyau absent : modules non chargés'); return; }
   if (window.__MA323MOD) return;
   window.__MA323MOD = true;
 
@@ -844,7 +844,7 @@
     var a = b.getAttribute('data-p323');
     if (!ACT[a]) return;
     e.preventDefault(); e.stopPropagation();
-    try { ACT[a](b); } catch (err) { console.error('[V3.2.4 module] ' + a, err); toast('Action impossible : ' + (err.message || 'erreur')); }
+    try { ACT[a](b); } catch (err) { console.error('[V3.2.5 module] ' + a, err); toast('Action impossible : ' + (err.message || 'erreur')); }
   }, true);
 
   document.addEventListener('input', function (e) {
@@ -854,5 +854,5 @@
 
   function boot() { css2(); lessons(); rules(); daily(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true }); else boot();
-  console.info('[V3.2.4] modules 8.1 à 8.6 chargés');
+  console.info('[V3.2.5] modules 8.1 à 8.6 chargés');
 })();
