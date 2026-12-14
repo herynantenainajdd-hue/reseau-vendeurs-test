@@ -1,4 +1,4 @@
-/* Marketing Automatique — V3.2.4 « Horizon ».
+/* Marketing Automatique — V3.2.5 « Horizon ».
    Trois espaces pratiques : documents, agriculture et apprentissage.
    Tous les enregistrements sont conservés dans S.v32.reg : même sauvegarde,
    même chiffrement local facultatif, même snapshot Supabase et même échéancier.
@@ -172,7 +172,7 @@
     var renew = docs.filter(function (v) { var d = days(v.expires); return d !== null && d <= 45; }).length;
     var harvest = crops.filter(function (v) { var d = days(v.harvest); return v.status !== 'harvested' && d !== null && d >= 0 && d <= 45; }).length;
     var learn = courses.filter(function (v) { return v.status !== 'done'; }).length;
-    return '<div class="card p31-home"><div class="p31-head"><div><div class="p31-eyebrow">HORIZON · V3.2.4</div><b>Documents, agriculture et compétences</b></div><button type="button" class="mini" data-p32go="documents">Ouvrir</button></div><div class="p31-kpis">' +
+    return '<div class="card p31-home"><div class="p31-head"><div><div class="p31-eyebrow">HORIZON · V3.2.5</div><b>Documents, agriculture et compétences</b></div><button type="button" class="mini" data-p32go="documents">Ouvrir</button></div><div class="p31-kpis">' +
       kpi('Renouvellements sous 45 j', renew, renew ? 'neg' : '') + kpi('Récoltes sous 45 j', harvest) + kpi('Parcours actifs', learn) +
       '</div><div class="p32-btns"><button type="button" class="mini" data-p32go="agriculture">Agriculture</button><button type="button" class="mini" data-p32go="apprentissage">Apprentissage</button></div></div>';
   }

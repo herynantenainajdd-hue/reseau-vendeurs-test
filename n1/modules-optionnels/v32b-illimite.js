@@ -1,4 +1,4 @@
-/* Marketing Automatique — V3.2.4 « Horizon ».
+/* Marketing Automatique — V3.2.5 « Horizon ».
    Internet (lorsqu’il est disponible et autorisé) aide à maintenir le logiciel à jour dans la durée :
    - bibliothèque Supabase mémorisée sur l'appareil (plus de dépendance au CDN après le 1er chargement) ;
    - envoi cloud automatique des modifications (après un premier envoi ou une première récupération manuelle) ;
@@ -98,7 +98,7 @@
       kv('Envoi cloud automatique', on() ? 'ok' : 'warn', on() ? 'activé (toutes les 5 min, si Internet et modifications)' : 'désactivé') +
       kv('Dernier envoi automatique', la ? 'ok' : 'warn', la ? new Date(la).toLocaleString('fr-FR') : 'aucun — faites d’abord un envoi manuel') +
       kv('Bibliothèque cloud mémorisée', HAVE ? 'ok' : 'warn', HAVE ? 'oui, utilisable sans CDN' : 'pas encore (dès qu’Internet est là)') +
-      kv('Version installée', up && up.rev > REV ? 'warn' : 'ok', 'V3.2.4 révision ' + REV + (up ? (up.rev > REV ? ' — mise à jour disponible' : ' — à jour') + ' (vérifié le ' + fr(up.at) + ')' : '')) +
+      kv('Version installée', up && up.rev > REV ? 'warn' : 'ok', 'V3.2.5 révision ' + REV + (up ? (up.rev > REV ? ' — mise à jour disponible' : ' — à jour') + ' (vérifié le ' + fr(up.at) + ')' : '')) +
       kv('Règles et modèles', ru ? 'ok' : 'warn', ru ? 'version ' + E(ru.v) + ' du ' + fr(ru.at) : 'copie intégrée') +
       kv('Données dans localStorage', z > 3.5 * 1048576 ? 'bad' : 'ok', mb(z) + ' (ce compteur ne mesure pas IndexedDB ni le quota total du navigateur)' + (z > 3.5 * 1048576 ? ' — exportez une sauvegarde et nettoyez les éléments inutiles' : '')) +
       (EST && EST.quota ? kv('Stockage navigateur estimé', 'ok', mb(EST.usage || 0) + ' utilisés sur ' + mb(EST.quota) + ' · estimation variable selon le navigateur') : '') + '<p class="hint">La sauvegarde IndexedDB de secours est distincte du compteur localStorage. Faites régulièrement une sauvegarde JSON, conservez-en une copie hors de l’appareil et vérifiez vos restaurations.</p>' +

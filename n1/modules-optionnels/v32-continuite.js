@@ -176,19 +176,19 @@
     sha(JSON.stringify({ y: y, t: d.total, p: d.paid, r: d.rest, e: d.dep, f: d.fix, i: d.inv.map(function (v) { return [v.no, v.date, v.total, v.paid]; }) })).then(function (h) {
       var tr = function (l, v) { return '<tr><td>' + l + '</td><td>' + C(v) + '</td></tr>'; };
       var html = '<!doctype html><meta charset="utf-8"><title>Dossier comptable ' + y + '</title><style>body{font:14px/1.5 system-ui,Arial;max-width:760px;margin:24px auto;padding:0 16px;color:#111}h1{font-size:20px}table{width:100%;border-collapse:collapse;margin:12px 0}td,th{border:1px solid #bbb;padding:6px 8px;text-align:left}td:last-child{text-align:right}.n{border:2px solid #b45309;background:#fffbeb;padding:10px;margin:12px 0}.v{display:flex;gap:16px;margin-top:28px}.v div{flex:1;border-top:1px solid #333;padding-top:6px;min-height:64px}code{word-break:break-all;font-size:11px}</style>' +
-        '<h1>Dossier de travail pour l’expert-comptable — ' + y + '</h1><p><b>' + E(nm) + '</b> · édité le ' + fr(td()) + ' par Marketing Automatique V3.2.4</p>' +
+        '<h1>Dossier de travail pour l’expert-comptable — ' + y + '</h1><p><b>' + E(nm) + '</b> · édité le ' + fr(td()) + ' par Marketing Automatique V3.2.5</p>' +
         '<div class="n"><b>Document non certifié.</b> Ces chiffres viennent des saisies du logiciel ; ils doivent être contrôlés et validés par un expert-comptable avant tout usage officiel.</div>' +
         '<table><tr><th>Activité commerciale</th><th>Montant</th></tr>' + tr('Factures émises (' + d.n + ')', d.total) + tr('Encaissé', d.paid) + tr('Reste à encaisser', d.rest) + tr('Dépenses enregistrées', d.dep) + tr('Résultat indicatif (encaissé − dépenses)', d.res) + tr('Charges fixes enregistrées', d.fix) + '</table>' +
         '<p>Empreinte d’intégrité SHA-256 des chiffres ci-dessus : <code>' + h + '</code></p>' +
         '<div class="v"><div>Établi par :</div><div>Contrôlé et validé par l’expert-comptable :<br>Date et cachet :</div></div>';
-      save('dossier-comptable-' + y + '-V3.2.4.html', html, 'text/html;charset=utf-8');
+      save('dossier-comptable-' + y + '-V3.2.5.html', html, 'text/html;charset=utf-8');
       notify('Dossier téléchargé : ouvrez-le puis « Imprimer › Enregistrer en PDF ».');
     });
   }
   function csvInvoices(y) {
     var q = function (v) { var t = String(v == null ? '' : v).replace(/"/g, '""'); return /[";\n\r]/.test(t) ? '"' + t + '"' : t; };
     var l = ['Numéro;Date;Client;Total;Payé;Reste;Échéance'].concat(figures(y).inv.map(function (v) { return [v.no, String(v.date || '').slice(0, 10), v.clientName, N(v.total), N(v.paid), A.invoiceRemaining(v), String(v.ech || '').slice(0, 10)].map(q).join(';'); }));
-    save('journal-factures-' + y + '-V3.2.4.csv', '\ufeff' + l.join('\r\n'), 'text/csv;charset=utf-8');
+    save('journal-factures-' + y + '-V3.2.5.csv', '\ufeff' + l.join('\r\n'), 'text/csv;charset=utf-8');
   }
   function tabComptable() {
     var y = td().slice(0, 4), p = String(N(y) - 1), d = figures(y);
@@ -200,13 +200,13 @@
   var TABS = [['continuite', 'Continuité', tabContinuite], ['echeances', 'Échéancier', tabEcheances], ['foyer', 'Eau & épargne', tabFoyer], ['entretien', 'Entretien', tabEntretien], ['cyclone', 'Cyclone', tabCyclone], ['comptable', 'Dossier comptable', tabComptable]];
   function view() {
     var t = X().tab || 'continuite', cur = TABS.filter(function (a) { return a[0] === t; })[0] || TABS[0];
-    return '<div class="card"><h2>Continuité & projets du quotidien</h2><p class="sub">V3.2.4 : le logiciel reste utilisable sans réseau, rappelle vos échéances et prépare vos documents.</p><div class="p32-tabs">' +
+    return '<div class="card"><h2>Continuité & projets du quotidien</h2><p class="sub">V3.2.5 : le logiciel reste utilisable sans réseau, rappelle vos échéances et prépare vos documents.</p><div class="p32-tabs">' +
       TABS.map(function (a) { return '<button type="button" class="mini' + (a[0] === cur[0] ? ' on' : '') + '" data-p32tab="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div></div>' + cur[2]();
   }
   function homeCard() {
     var f = feed(), c = X().cyc, ok = c.filter(function (v) { return v.ok; }).length;
     var late = f.filter(function (v) { return left(v.d) < 0; }).length, wk = f.filter(function (v) { var l = left(v.d); return l >= 0 && l <= 7; }).length;
-    return '<div class="card p31-home"><div class="p31-head"><div><div class="p31-eyebrow">CONTINUITÉ · V3.2.4</div><b>Échéances, hors ligne, foyer, entretien, cyclone</b></div><button type="button" class="mini" data-p32go="echeances">Ouvrir</button></div><div class="p31-kpis">' +
+    return '<div class="card p31-home"><div class="p31-head"><div><div class="p31-eyebrow">CONTINUITÉ · V3.2.5</div><b>Échéances, hors ligne, foyer, entretien, cyclone</b></div><button type="button" class="mini" data-p32go="echeances">Ouvrir</button></div><div class="p31-kpis">' +
       kpi('En retard', late, late ? 'neg' : '') + kpi('Sous 7 jours', wk) + kpi('Cyclone prêt', c.length ? Math.round(ok / c.length * 100) + ' %' : '—') + kpi('Envois cloud en attente', pending()) + '</div></div>';
   }
   function css() {
@@ -227,9 +227,9 @@
     try {
       document.documentElement.setAttribute('data-app-version', '3.2.1');
       var m = document.querySelector('meta[name="app-version"]'); if (m) m.setAttribute('content', '3.2.1');
-      document.title = 'Marketing Automatique · V3.2.4 · Horizon';
-      var d = document.querySelector('meta[name="description"]'); if (d) d.setAttribute('content', 'Marketing Automatique V3.2.4 Horizon : commerce, finances, projets du quotidien, documents, agriculture et apprentissage réunis dans une seule application.');
-      var t = document.getElementById('verTag'); if (t) t.textContent = 'V3.2.4 · Horizon';
+      document.title = 'Marketing Automatique · V3.2.5 · Horizon';
+      var d = document.querySelector('meta[name="description"]'); if (d) d.setAttribute('content', 'Marketing Automatique V3.2.5 Horizon : commerce, finances, projets du quotidien, documents, agriculture et apprentissage réunis dans une seule application.');
+      var t = document.getElementById('verTag'); if (t) t.textContent = 'V3.2.5 · Horizon';
     } catch (e) {}
   }
 

@@ -421,7 +421,7 @@
     var alerts = buildAlerts();
 
     return '<section class="card p31-hero">' +
-      '<div class="p31-head"><div><div class="p31-eyebrow">PLATEFORME 360 · V3.2.4</div><h2>Onze domaines, un seul logiciel</h2></div><span class="p31-badge">V3.2.4</span></div>' +
+      '<div class="p31-head"><div><div class="p31-eyebrow">PLATEFORME 360 · V3.2.5</div><h2>Onze domaines, un seul logiciel</h2></div><span class="p31-badge">V3.2.5</span></div>' +
       '<p class="sub">Le commerce garde son moteur de ventes et de factures. Autour de lui, chaque domaine est un module indépendant, réuni dans la même sauvegarde et la même synchronisation.</p>' +
       kpis([
         kpi('Journaux de vie actifs', used + ' / 7'),
@@ -455,7 +455,7 @@
     else if (RECORDS[k]) body = recordsPanel(k);
 
     return '<section class="card p31-detail">' +
-      '<div class="p31-detailhead"><button type="button" class="mini" data-p31back="1">← Plateforme</button><span class="p31-badge">V3.2.4 · ' + d.ic + '</span></div>' +
+      '<div class="p31-detailhead"><button type="button" class="mini" data-p31back="1">← Plateforme</button><span class="p31-badge">V3.2.5 · ' + d.ic + '</span></div>' +
       '<h2>' + E(d.name) + '</h2><p class="sub">' + E(d.desc || d.short) + '</p>' +
       '<div class="p31-actions p31-one"><button type="button" class="p31-btn" data-p31guides="' + E(GUIDE_Q[k] || '') + '">Fiches pratiques liées</button></div>' +
       body + '</section>';
@@ -739,7 +739,7 @@
   function annualReport() {
     var y = String(todayISO()).slice(0, 4), c = commerceStats(), p = patrimoine();
     var lines = [];
-    lines.push('RAPPORT ANNUEL — MARKETING AUTOMATIQUE V3.2.4');
+    lines.push('RAPPORT ANNUEL — MARKETING AUTOMATIQUE V3.2.5');
     lines.push('Année : ' + y + ' · édité le ' + dfrShort(todayISO()));
     lines.push('');
     lines.push('COMMERCE');
@@ -783,7 +783,7 @@
     lines.push('');
     lines.push('Rappel : document de travail local, non certifié. Les décisions fiscales, juridiques et commerciales restent de votre responsabilité.');
     var text = lines.join('\n');
-    download('rapport-annuel-' + y + '-V3.2.4.txt', text, 'text/plain;charset=utf-8');
+    download('rapport-annuel-' + y + '-V3.2.5.txt', text, 'text/plain;charset=utf-8');
   }
 
   /* ------------------------------------------------------------------ *
@@ -1029,10 +1029,10 @@
       document.documentElement.setAttribute('data-app-version', '3.2.2');
       var m = document.querySelector('meta[name="app-version"]'); if (m) m.setAttribute('content', '3.2.2');
       var d = document.querySelector('meta[name="description"]');
-      if (d) d.setAttribute('content', 'Marketing Automatique V3.2.4 Horizon — plateforme intégrée : commerce, finances, agriculture, éducation, famille, projets, documents, maison, transport, associations, apprentissage et intelligence décisionnelle. Le moteur de ventes, de facturation, de synchronisation et de sauvegarde existant est conservé.');
-      document.title = 'Marketing Automatique · V3.2.4 · Horizon';
+      if (d) d.setAttribute('content', 'Marketing Automatique V3.2.5 Horizon — plateforme intégrée : commerce, finances, agriculture, éducation, famille, projets, documents, maison, transport, associations, apprentissage et intelligence décisionnelle. Le moteur de ventes, de facturation, de synchronisation et de sauvegarde existant est conservé.');
+      document.title = 'Marketing Automatique · V3.2.5 · Horizon';
       var tag = document.getElementById('verTag');
-      if (tag) tag.textContent = 'V3.2.4 · Horizon';
+      if (tag) tag.textContent = 'V3.2.5 · Horizon';
     } catch (e) {}
   }
 
@@ -1065,7 +1065,7 @@
     var entries = RECORD_KEYS.reduce(function (a, k) { return a + records(k).length; }, 0);
     var g = goalsStats();
     var p = patrimoine();
-    return '<div class="card p31-home"><div class="p31-head"><div><div class="p31-eyebrow">PLATEFORME 360 · V3.2.4</div><b>Commerce, finances, agriculture, éducation, famille…</b></div><button type="button" class="mini" data-g="univers">Ouvrir</button></div>' +
+    return '<div class="card p31-home"><div class="p31-head"><div><div class="p31-eyebrow">PLATEFORME 360 · V3.2.5</div><b>Commerce, finances, agriculture, éducation, famille…</b></div><button type="button" class="mini" data-g="univers">Ouvrir</button></div>' +
       '<div class="p31-kpis">' + kpi('Domaines de vie', entries + ' entrées') + kpi('Objectifs', g.done + ' / ' + g.total) + kpi('Patrimoine net', C(p.net), p.net < 0 ? 'neg' : '') + '</div>' +
       '<p class="hint" style="margin-top:6px">Onze domaines reliés au même logiciel, à la même sauvegarde et à la même synchronisation. Les ventes et factures restent dans leur moteur historique.</p></div>';
   }

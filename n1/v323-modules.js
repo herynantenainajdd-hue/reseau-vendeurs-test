@@ -239,7 +239,7 @@
     cart.cname = String(c.cname || '').trim();
     cart.pm = 'all'; cart.mode = c.mode || 'Espèces'; cart.date = today();
     cart.cur = s.dev || 'MGA'; cart.tva = (s.inv && s.inv.showTva) ? N(s.inv.tva) : 0; cart.remG = 0; cart.frais = 0; cart.ech = '';
-    cart.note = 'Vente boutique V3.2.4'; cart.editId = ''; cart.requestId = '';
+    cart.note = 'Vente boutique V3.2.5'; cart.editId = ''; cart.requestId = '';
     s.cart = cart;
     var r = null;
     try { r = (typeof commitCart === 'function') ? commitCart() : null; } catch (e) { console.warn(e); }
