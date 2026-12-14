@@ -848,7 +848,11 @@
     connecte: connected,
     nom: function () { return cfg().workspace_name || ''; },
     charger: function (force) { return load(!!force, false); },
-    onglet: function (t) { R.tab = t || 'etat'; go('p323-reseau'); }
+    onglet: function (t) { R.tab = t || 'etat'; go('p323-reseau'); },
+    /* Passerelle de lecture/écriture ouverte au module « Demandes & messages » (DEV-32) :
+       mêmes appels que la console (p_workspace ajouté, jeton renouvelé si besoin). */
+    rpc: function (nom, charge) { return rpc(nom, charge); },
+    rpcNamed: function (nom, corps) { return rpcNamed(nom, corps); }
   };
 
   M.reg('p323-reseau', viewReseau, 'Réseau vendeurs');

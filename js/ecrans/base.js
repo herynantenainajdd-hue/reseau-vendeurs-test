@@ -62,7 +62,7 @@
     { titre: 'Terrain', items: [['terrain', 'Objectifs, caisse & tournée', '🎯']] },
     { titre: 'Mon espace', items: [['compte', 'Compte & réglages', '👤']] }
   ];
-  var BAS = [['accueil', 'Accueil', '🏠'], ['catalogue', 'Catalogue', '📦'], ['ventes', 'Vendre', '🛒'], ['clients', 'Clients', '👥'], ['plus', 'Plus', '☰']];
+  var BAS = [['accueil', 'Accueil', '🏠'], ['ventes', 'Vendre', '🛒'], ['demandes', 'Demandes', '✉️'], ['catalogue', 'Catalogue', '📦'], ['plus', 'Plus', '☰']];
   /* Les anciennes adresses (#/vente, #/creances, #/stock…) restent valables : elles ouvrent la bonne section. */
   U.ALIAS = { vente: ['ventes', 'vente'], factures: ['ventes', 'factures'], paiements: ['ventes', 'paiements'], registre: ['ventes', 'registre'], stock: ['catalogue', 'stock'],
     creances: ['clients', 'relances'], relances: ['clients', 'relances'], reglages: ['compte', 'reglages'], profil: ['compte', 'profil'], donnees: ['compte', 'donnees'], application: ['compte', 'application'], client: ['clients', null] };
