@@ -817,9 +817,12 @@ async function syncFromSupabase(){
     prixP1:Number(pr.prix_p1||0),
     soldQty:Number(pr.sold_qty||0)
    })).filter(x=>x.nom);
-   const _tAct=await sbRpc("get_active_price_tier_public",{}).catch(()=>1);
-   window._activePriceTier=([1,2,3,4].includes(Number(_tAct))?Number(_tAct):1);
-   if(items.length)return appliquerCatalogueReel(items,"Supabase temps réel · N°1 (Palier P"+window._activePriceTier+")");
+   const _tPub=await sbRpc("get_published_tiers_public",{}).catch(()=>({tiers:[1],primary_tier:1}));
+   const _tArr=(_tPub&&Array.isArray(_tPub.tiers)&&_tPub.tiers.length)?_tPub.tiers.map(Number).filter(n=>n>=1&&n<=4):[1];
+   window._publishedTiers=_tArr.length?_tArr:[1];
+   window._activePriceTier=window._publishedTiers[0];
+   const _tLbl=window._publishedTiers.map(n=>"P"+n).join(" + ");
+   if(items.length)return appliquerCatalogueReel(items,"Supabase temps réel · N°1 ("+_tLbl+")");
   }
   // 2) Fallback lecture directe des tables catalogue si 032 pas encore appliquée
   const q=async(path)=>sbGet(path);

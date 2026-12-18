@@ -20,7 +20,7 @@
   var FRAUD = { busy: false, data: null, err: null };
   var ALRT = { loaded: false, busy: false, list: [], err: null };
   var RLSA = { busy: false, tables: [], err: null };
-  var TIER_ACT = { loaded: false, tier: 1 };
+  var TIER_ACT = { loaded: false, tier: 1, tiers: [1] };
   var EXT = { loaded: false, busy: false, err: '', data: null, last: null };
 
   (function () {
@@ -505,7 +505,7 @@
     var Rn = M.reseau;
     if (!Rn || !Rn.rpc || (CPN.busy && !force)) return;
     CPN.busy = true;
-    if (!TIER_ACT.loaded && Rn.rpcNamed) { TIER_ACT.loaded = true; Rn.rpcNamed('get_active_price_tier_public', {}).then(function (t) { var n = Number(t); if (n >= 1 && n <= 4) { TIER_ACT.tier = n; if (ongletActif === 'n3') reRender(); } }).catch(function () {}); }
+    if (!TIER_ACT.loaded && Rn.rpcNamed) { TIER_ACT.loaded = true; Rn.rpcNamed('get_published_tiers_public', {}).then(function (d) { if (d && Array.isArray(d.tiers) && d.tiers.length) { TIER_ACT.tiers = d.tiers.map(Number).filter(function (x) { return x >= 1 && x <= 4; }); TIER_ACT.tier = TIER_ACT.tiers[0] || 1; if (ongletActif === 'n3') reRender(); } }).catch(function () {}); }
     Rn.rpc('owner_list_coupons', {}).then(function (res) {
       CPN.list = (res && Array.isArray(res.coupons)) ? res.coupons : [];
       CPN.err = null; CPN.loaded = true; CPN.busy = false;
@@ -552,7 +552,7 @@
       kpi('Chaîne SHA-256', d.audit_chain_entries || 0) +
       '</div>'
     ) : '<p class="sub">' + (HLTH.err ? ('⚠ ' + E(HLTH.err)) : 'Cliquez sur « Lancer le contrôle » pour vérifier Supabase (043/048/049/050).') + '</p>';
-    return '<div style="display:flex;gap:8px;align-items:center"><button class="mini" data-p323="pont-health-run">' + (HLTH.busy ? 'Contrôle en cours…' : '🛡️ Lancer le contrôle (050)') + '</button><button class="mini" data-p323="pont-export-snap">💾 Exporter snapshot JSON (053)</button><input id="p3ShipThr" type="number" min="0" step="1000" placeholder="Franco Ar (ex: 100000)" style="max-width:175px"><button class="mini" data-p323="pont-ship-thr-save">🚚 Enregistrer franco (053)</button><button class="mini" data-p323="pont-ready-054">✅ Maturité (054)</button><select id="p3TierSel" style="max-width:110px"><option value="1">Publier P1</option><option value="2">Publier P2</option><option value="3">Publier P3</option><option value="4">Publier P4</option></select><button class="mini" data-p323="pont-tier-save">💲 Appliquer palier (056)</button></div>' + body;
+    return '<div style="display:flex;gap:8px;align-items:center"><button class="mini" data-p323="pont-health-run">' + (HLTH.busy ? 'Contrôle en cours…' : '🛡️ Lancer le contrôle (050)') + '</button><button class="mini" data-p323="pont-export-snap">💾 Exporter snapshot JSON (053)</button><input id="p3ShipThr" type="number" min="0" step="1000" placeholder="Franco Ar (ex: 100000)" style="max-width:175px"><button class="mini" data-p323="pont-ship-thr-save">🚚 Enregistrer franco (053)</button><button class="mini" data-p323="pont-ready-054">✅ Maturité (054)</button><span style="display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;padding:3px 8px;border:1px solid var(--line);border-radius:8px"><label style="display:inline-flex;gap:3px;align-items:center;cursor:pointer"><input type="checkbox" class="p3TierChk" value="1"' + (TIER_ACT.tiers.indexOf(1) !== -1 ? ' checked' : '') + '>P1</label><label style="display:inline-flex;gap:3px;align-items:center;cursor:pointer"><input type="checkbox" class="p3TierChk" value="2"' + (TIER_ACT.tiers.indexOf(2) !== -1 ? ' checked' : '') + '>P2</label><label style="display:inline-flex;gap:3px;align-items:center;cursor:pointer"><input type="checkbox" class="p3TierChk" value="3"' + (TIER_ACT.tiers.indexOf(3) !== -1 ? ' checked' : '') + '>P3</label><label style="display:inline-flex;gap:3px;align-items:center;cursor:pointer"><input type="checkbox" class="p3TierChk" value="4"' + (TIER_ACT.tiers.indexOf(4) !== -1 ? ' checked' : '') + '>P4</label></span><button class="mini" data-p323="pont-tier-save">💲 Publier paliers cochés (059)</button></div>' + body;
   }
 
   /* ---------- ONGLET 3 : N°1 ⇄ N°4 (Livreur & 50/50) ---------- */
@@ -1050,12 +1050,16 @@
       ev.preventDefault();
       var RnTier = M.reseau;
       if (!RnTier || !RnTier.rpc) { M.toast('Connectez d’abord Supabase.', true); return; }
-      var tVal = Number((document.getElementById('p3TierSel') || {}).value || 1);
-      RnTier.rpc('owner_set_active_price_tier_056', { tier: tVal }).then(function (res) {
-        TIER_ACT.tier = tVal; TIER_ACT.loaded = true;
-        M.toast('Palier publié actif : ' + ((res && res.label) || ('P' + tVal)) + ' sur N°1 / N°2 / N°3 ✓');
+      var chks = Array.prototype.slice.call(document.querySelectorAll('.p3TierChk:checked'));
+      var sel = chks.map(function (c) { return Number(c.value); }).filter(function (x) { return x >= 1 && x <= 4; });
+      if (!sel.length) { M.toast('Cochez au moins un palier (P1 à P4).', true); return; }
+      RnTier.rpc('owner_set_published_tiers_059', { tiers: sel }).then(function (res) {
+        var list = (res && Array.isArray(res.published_tiers)) ? res.published_tiers : sel;
+        TIER_ACT.tiers = list.map(Number); TIER_ACT.tier = TIER_ACT.tiers[0] || 1; TIER_ACT.loaded = true;
+        var lbl = TIER_ACT.tiers.map(function (n) { return 'P' + n; }).join(' + ');
+        M.toast('Paliers publiés : ' + lbl + ' sur N°1, N°2, N°3 et N°4 ✓');
       }).catch(function (err) {
-        M.toast('Erreur palier (vérifiez migration 056) : ' + ((err && err.message) || err), true);
+        M.toast('Erreur paliers (vérifiez migration 059) : ' + ((err && err.message) || err), true);
       });
       return;
     }
