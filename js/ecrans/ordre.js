@@ -26,17 +26,46 @@
     messages: ['Messages', '💬'],
     monprofil: ['Mon profil', '🧑'],
     securite: ['Autorisations & appareils', '🔐'],
-    reglages: ['Préférences', '⚙️'],
+    reglages: ['Paramètres & préférences', '⚙️'],
     donnees: ['Mes données (exports, sauvegarde)', '💾'],
     application: ['Application & aide', 'ℹ️']
   };
+  var CLE_TR = {
+    accueil: 'tableauBord', demandes: 'demandes', lien: 'monLien',
+    ventes: 'vendre', devis: 'devis', rapports: 'rapports',
+    catalogue: 'stock', scanner: 'scanner', clients: 'clients',
+    clientsplus: 'segments', terrain: 'terrain', compte: 'compte',
+    messages: 'messages', monprofil: 'monProfil', securite: 'autorisations',
+    reglages: 'reglages', donnees: 'donnees', application: 'application'
+  };
+  var GRP_TR = {
+    '01 · Pilotage': 'grpPilotage', '02 · Vendre': 'grpVendre',
+    '03 · Produits': 'grpProduits', '04 · Clients': 'grpClients',
+    '05 · Terrain': 'grpTerrain', '06 · Mon espace': 'grpEspace'
+  };
+  function langueActive() {
+    try {
+      if (typeof document !== 'undefined' && document.documentElement) {
+        var dl = document.documentElement.getAttribute('data-langue');
+        if (dl) return dl;
+      }
+      if (R.prefs && R.prefs.appareil) return R.prefs.appareil().langue || 'fr';
+    } catch (e) {}
+    return 'fr';
+  }
+  function trN2(cle, def, lang) {
+    var l = lang || langueActive();
+    var S = window.SOCLE_FEDERATEUR;
+    return (S && typeof S.tr === 'function') ? (S.tr(cle, l) || def) : def;
+  }
+
   var ORDRE = [
     ['01 · Pilotage', ['accueil', 'demandes', 'lien']],
     ['02 · Vendre', ['ventes', 'devis', 'rapports']],
     ['03 · Produits', ['catalogue', 'scanner']],
     ['04 · Clients', ['clients', 'clientsplus']],
     ['05 · Terrain', ['terrain']],
-    ['06 · Mon espace', ['compte', 'messages', 'monprofil', 'securite', 'reglages', 'donnees', 'application']]
+    ['06 · Mon espace', ['messages', 'monprofil', 'securite', 'reglages', 'donnees', 'application']]
   ];
 
   /* La liste finale : une seule source de vérité, sans doublon. */
@@ -48,22 +77,55 @@
   });
   Object.keys(PLANTE).forEach(function (k) { U.TITRES[k] = PLANTE[k][0]; });
 
+  U.appliquerLangue = function (lang) {
+    var l = lang || langueActive();
+    U.GROUPES = ORDRE.map(function (g) {
+      var gt = GRP_TR[g[0]] ? trN2(GRP_TR[g[0]], g[0], l) : g[0];
+      return {
+        titre: gt,
+        items: g[1].filter(function (k) { return PLANTE[k]; }).map(function (k) {
+          var lib = CLE_TR[k] ? trN2(CLE_TR[k], PLANTE[k][0], l) : PLANTE[k][0];
+          return [k, lib, PLANTE[k][1]];
+        })
+      };
+    });
+    Object.keys(PLANTE).forEach(function (k) {
+      U.TITRES[k] = CLE_TR[k] ? trN2(CLE_TR[k], PLANTE[k][0], l) : PLANTE[k][0];
+    });
+    if (typeof document !== 'undefined') {
+      var navBas = document.getElementById('nav-bas');
+      if (navBas) {
+        var basCles = { accueil: 'accueil', ventes: 'vendre', demandes: 'demandes', catalogue: 'stock', plus: 'plus' };
+        navBas.querySelectorAll('button[data-nav]').forEach(function (btn) {
+          var k = btn.getAttribute('data-nav');
+          var lbl = btn.querySelector('.lbl, span:last-child');
+          if (lbl && basCles[k]) lbl.textContent = trN2(basCles[k], lbl.textContent, l);
+        });
+      }
+      var bRaf = document.getElementById('b-rafraichir');
+      if (bRaf) bRaf.title = trN2('actualiser', 'Actualiser', l);
+      if (typeof U.rendreMenu === 'function') U.rendreMenu();
+    }
+  };
+  if (langueActive() !== 'fr') U.appliquerLangue(langueActive());
+
   /* « Mon espace » : mêmes entrées, mais numérotées et dans l'ordre du menu. */
   U.ouvrirPlus = function () {
     var blocs = [
       ['Pilotage', [['demandes', '✉️'], ['lien', '🔗']]],
-      ['Mon compte', [['monprofil', '🧑'], ['compte', '👤'], ['reglages', '⚙️'], ['securite', '🔐']]],
+      ['Mon compte', [['monprofil', '🧑'], ['reglages', '⚙️'], ['securite', '🔐']]],
       ['Outils', [['rapports', '📈'], ['devis', '📝'], ['donnees', '💾'], ['application', 'ℹ️']]]
     ];
     var U2 = R.ui;
-    document.getElementById('feuille-contenu').innerHTML = '<h3>Mon espace</h3>' + blocs.map(function (b) {
+    var lAct = langueActive();
+    document.getElementById('feuille-contenu').innerHTML = '<h3>' + U2.h(trN2('grpEspace', 'Mon espace', lAct).replace(/^\d+\s*·\s*/, '')) + '</h3>' + blocs.map(function (b) {
       return '<div class="grp">' + b[0] + '</div>' + b[1].map(function (m) {
-        return '<button class="menu" data-act="aller" data-vue="' + m[0] + '"><span>' + m[1] + '</span>' + U2.h(PLANTE[m[0]][0]) + '</button>';
+        return '<button class="menu" data-act="aller" data-vue="' + m[0] + '"><span>' + m[1] + '</span>' + U2.h(U2.TITRES[m[0]] || PLANTE[m[0]][0]) + '</button>';
       }).join('');
     }).join('') +
-      '<button class="menu" data-act="verrouiller"><span>🔒</span>Verrouiller</button>' +
-      '<button class="menu" data-act="deconnecter"><span>↩️</span>Se déconnecter</button>' +
-      '<button class="fant" style="width:100%;margin-top:10px" data-act="fermer-feuille">Fermer</button>';
+      '<button class="menu" data-act="verrouiller"><span>🔒</span>' + U2.h(trN2('verrouiller', 'Verrouiller', lAct)) + '</button>' +
+      '<button class="menu" data-act="deconnecter"><span>↩️</span>' + U2.h(trN2('deconnecter', 'Se déconnecter', lAct)) + '</button>' +
+      '<button class="fant" style="width:100%;margin-top:10px" data-act="fermer-feuille">' + U2.h(trN2('fermer', 'Fermer', lAct)) + '</button>';
     document.getElementById('feuille').classList.remove('cache');
   };
 

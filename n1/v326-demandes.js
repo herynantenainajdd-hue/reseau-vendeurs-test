@@ -1,9 +1,8 @@
-/* Marketing Automatique — V3.2.5 / espace « Demandes & messages » (DEV-32)
-   Le propriétaire voyait les demandes des vendeurs dispersées dans la console réseau,
-   onglet par onglet. Ici : une seule liste, triée, avec la réponse à écrire sur place.
-   - Source : owner_list_changes / owner_resolve_change (migration 016) et list_chat (021/022).
-   - Aucune table nouvelle, aucune écriture en dehors de la réponse à une demande.
-   - Si le réseau n'est pas relié, l'écran explique quoi faire au lieu de rester vide.
+/* Marketing Automatique — V3.2.5 / espace « Demandes & messages » (DEV-32+)
+   Boîte de réception unifiée du propriétaire :
+   - Demandes de correction/prix/catalogue/profil (owner_list_changes / owner_resolve_change)
+   - Aperçu et réponse directe dans le canal groupe (list_chat / send_chat)
+   - Accès en 1 clic à la console réseau pour les fils privés par vendeur.
    Chargé après v323-reseau.js (qui expose M.reseau.rpcNamed). */
 (function () {
   'use strict';
@@ -29,7 +28,11 @@
       '.p326-filtres button{border:1px solid var(--line);background:var(--sf);border-radius:999px;padding:5px 11px;font:inherit;font-size:.82em;cursor:pointer}',
       '.p326-filtres button.on{background:var(--ac);color:#fff;border-color:transparent}',
       '.p326-repform{margin-top:8px;display:grid;gap:6px}',
-      '.p326-repform textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--sf);color:var(--ink)}',
+      '.p326-repform textarea,.p326-msgform textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--sf);color:var(--ink)}',
+      '.p326-msgform{display:grid;gap:8px;margin-top:10px}',
+      '.p326-msg{padding:8px 10px;border-bottom:1px solid var(--line2);font-size:.86em}',
+      '.p326-msg:last-child{border-bottom:0}',
+      '.p326-msg .meta{font-size:.76em;color:var(--mut);margin-bottom:2px}',
       '.p326-bulle{position:fixed;right:14px;bottom:84px;z-index:40;width:52px;height:52px;border-radius:50%;border:0;background:var(--ac);',
       'color:#fff;font-size:1.3em;box-shadow:0 6px 18px rgba(0,0,0,.22);cursor:pointer;display:none;align-items:center;justify-content:center}',
       '.p326-bulle span{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:999px;background:#c0392b;color:#fff;',
@@ -50,7 +53,6 @@
     return '<span class="p326-tag no">Refusée</span>';
   }
 
-  /* Une ligne par demande, avec la zone de réponse quand elle attend encore. */
   function ligne(x, ouvert) {
     var id = x.id;
     return '<div class="p326-row"><div style="flex:1 1 260px">' +
@@ -62,6 +64,16 @@
         '<div><button class="mini" data-p326="repondre" data-id="' + E(id) + '" data-dec="traitee">Marquer traitée</button> ' +
         '<button class="mini" data-p326="repondre" data-id="' + E(id) + '" data-dec="refusee">Refuser</button></div></div>' : '') +
       '</div></div>';
+  }
+
+  function messagesHtml(msgs) {
+    var arr = Array.isArray(msgs) ? msgs.slice(-8) : [];
+    if (!arr.length) return '<p class="sub">Aucun message de groupe récent.</p>';
+    return arr.map(function (m) {
+      var auteur = m.auteur || m.sender_name || ((m.expediteur === 'owner' || m.sender_role === 'owner') ? 'Propriétaire' : ('Vendeur N°' + (m.seller_no || '?')));
+      return '<div class="p326-msg"><div class="meta"><b>' + E(auteur) + '</b> · ' + E(dateFr(m.created_at || m.date)) + '</div>' +
+        '<div>' + E(m.body || m.message || m.texte || '') + '</div></div>';
+    }).join('');
   }
 
   function vue() {
@@ -78,19 +90,23 @@
     var etat = Rn.etat();
     if (!etat.loaded && !etat.busy) setTimeout(function () { Rn.charger(false); }, 0);
 
-    var liste = [];
-    if (Rn.rpcNamed) {
-      /* Lecture unique : les demandes, puis les messages de groupe pour l'aperçu. */
-      Rn.rpcNamed('owner_list_changes', {}).then(function (rows) {
+    var liste = window.__p326 || [];
+    var msgs = window.__p326Chat || [];
+    if (Rn.rpc) {
+      Rn.rpc('owner_list_changes', {}).then(function (rows) {
         window.__p326 = rows || [];
         var zone = document.getElementById('p326-liste');
         if (zone && S && S.view === 'p323-demandes') zone.innerHTML = listeHtml(window.__p326, filtre);
-      }, function () { /* hors ligne : on garde l'affichage */ });
-      liste = window.__p326 || [];
+      }, function () { /* hors ligne */ });
+      Rn.rpc('list_chat', { groupe: true }).then(function (rows) {
+        window.__p326Chat = Array.isArray(rows) ? rows : (rows && Array.isArray(rows.messages) ? rows.messages : []);
+        var zoneChat = document.getElementById('p326-chat');
+        if (zoneChat && S && S.view === 'p323-demandes') zoneChat.innerHTML = messagesHtml(window.__p326Chat);
+      }, function () { /* hors ligne */ });
     }
 
-    return '<div class="p323-hero"><div><p class="p323-eyebrow">Demandes & messages · N°1 ← N°2</p><h1>Ce que les vendeurs vous demandent</h1>' +
-      '<p>Une seule liste, du plus urgent au plus ancien. Répondez ici : le vendeur voit la réponse dans son écran « Demandes & messages ».</p></div>' +
+    return '<div class="p323-hero"><div><p class="p323-eyebrow">Demandes & messages · N°1 ← N°2</p><h1>Boîte de réception unifiée</h1>' +
+      '<p>Une seule liste pour arbitrer les demandes du terrain et échanger directement avec l’équipe.</p></div>' +
       '<button class="mini" data-p326="reload">Actualiser</button></div>' +
       '<div class="p323-kpis">' + kpi('À décider', liste.filter(function (x) { return x.statut === 'en_attente'; }).length, liste.filter(function (x) { return x.statut === 'en_attente'; }).length ? 'warn' : '') +
       kpi('Traitées', liste.filter(function (x) { return x.statut === 'traitee'; }).length) +
@@ -102,9 +118,13 @@
           return '<button class="' + (filtre === f[0] ? 'on' : '') + '" data-p326="filtre" data-k="' + f[0] + '">' + f[1] + '</button>';
         }).join('') + '</div><div id="p326-liste">' + listeHtml(liste, filtre) + '</div>',
         'Le vendeur garde la trace de votre décision et de votre réponse.') +
-      card('Où sont les messages ?',
-        '<p class="sub">Les conversations avec chaque vendeur vivent dans la console réseau, onglet « Messages » (canal privé + canal groupe).</p>' +
-        '<button class="mini" data-p323="go" data-view="p323-reseau">Ouvrir la console réseau</button>');
+      card('Discussion de groupe avec l’équipe',
+        '<div id="p326-chat">' + messagesHtml(msgs) + '</div>' +
+        '<div class="p326-msgform">' +
+        '<textarea id="p326-chat-txt" rows="2" maxlength="500" placeholder="Écrire un message à toute l’équipe…"></textarea>' +
+        '<div><button class="mini" data-p326="envoyer-chat">Envoyer au groupe</button> ' +
+        '<button class="mini" data-p323="go" data-view="p323-reseau">Messages privés (Console)</button></div></div>',
+        'Messages en direct avec les vendeurs connectés (canal groupe).');
   }
 
   function listeHtml(liste, filtre) {
@@ -119,32 +139,41 @@
 
   M.reg('p323-demandes', vue, 'Demandes & messages');
 
-  /* ---------- actions de l'écran ---------- */
   window.addEventListener('click', function (ev) {
     var b = ev.target && ev.target.closest ? ev.target.closest('[data-p326]') : null;
     if (!b) return;
-    var Rn = M.reseau; if (!Rn || !Rn.rpcNamed) return;
+    var Rn = M.reseau; if (!Rn || !Rn.rpc) return;
     var a = b.getAttribute('data-p326');
     ev.preventDefault();
-    if (a === 'reload') { window.__p326 = null; M.render(); return; }
+    if (a === 'reload') { window.__p326 = null; window.__p326Chat = null; M.render(); return; }
     if (a === 'filtre') { var S = M.X(); if (S) { S.demFiltre = b.getAttribute('data-k'); M.save(); M.render(); } return; }
     if (a === 'repondre') {
       var id = b.getAttribute('data-id'), dec = b.getAttribute('data-dec');
       var zone = document.getElementById('p326-rep-' + id);
       var rep = zone ? zone.value.trim() : '';
-      Rn.rpcNamed('owner_resolve_change', { id: id, decision: dec, reponse: rep }).then(function () {
+      Rn.rpc('owner_resolve_change', { id: id, decision: dec, reponse: rep }).then(function () {
         M.toast(dec === 'refusee' ? 'Demande refusée — le vendeur est prévenu.' : 'Demande traitée — le vendeur reçoit votre réponse.');
         window.__p326 = null; M.render();
       }, function (e) { M.toast('Réponse non enregistrée : ' + (e && e.message ? e.message : 'réseau indisponible'), true); });
+      return;
+    }
+    if (a === 'envoyer-chat') {
+      var champ = document.getElementById('p326-chat-txt');
+      var txt = champ ? champ.value.trim() : '';
+      if (!txt) { M.toast('Écrivez un message avant d’envoyer.', true); return; }
+      Rn.rpc('send_chat', { texte: txt, groupe: true }).then(function () {
+        if (champ) champ.value = '';
+        if (window.SOCLE_FEDERATEUR && window.SOCLE_FEDERATEUR.diffuserEvenementSync) window.SOCLE_FEDERATEUR.diffuserEvenementSync('message_envoye');
+      M.toast('Message envoyé au groupe.');
+        window.__p326Chat = null; M.render();
+      }, function (e) { M.toast('Message non envoyé : ' + (e && e.message ? e.message : 'réseau indisponible'), true); });
     }
   }, true);
 
-  /* ---------- entrée de menu « 00 · Demandes » et bulle flottante ---------- */
   function installerMenu() {
     var m = document.getElementById('menu323');
     if (!m) { setTimeout(installerMenu, 400); return; }
     if (m.querySelector('[data-g="p323-demandes"]')) return;
-    /* On se range dans le groupe 00 (Liaison), en tête : aucune numérotation à refaire. */
     var grp = m.querySelector('.menu-group');
     var lien = document.createElement('a');
     lien.setAttribute('data-g', 'p323-demandes');
@@ -171,15 +200,14 @@
   }
   installerBulle();
 
-  /* Compteur : nombre de demandes à décider, rafraîchi sans gêner la lecture. */
   function majBulle(force) {
     var b = document.getElementById('p326-bulle'); if (!b) return;
     var Rn = M.reseau;
     var S = M.X ? M.X() : null;
     var connecte = Rn && Rn.connecte && Rn.connecte();
     b.style.display = (connecte && S && S.view !== 'p323-demandes' && S.view !== 'p323-connexion') ? 'flex' : 'none';
-    if (!connecte || !Rn.rpcNamed || !force) return;
-    Rn.rpcNamed('owner_list_changes', {}).then(function (rows) {
+    if (!connecte || !Rn.rpc || !force) return;
+    Rn.rpc('owner_list_changes', {}).then(function (rows) {
       var n = (rows || []).filter(function (x) { return x.statut === 'en_attente'; }).length;
       var s = b.querySelector('span'); if (s) { s.textContent = n > 99 ? '99+' : String(n); s.style.display = n ? 'flex' : 'none'; }
       b.title = n ? n + ' demande(s) à décider' : 'Demandes des vendeurs';

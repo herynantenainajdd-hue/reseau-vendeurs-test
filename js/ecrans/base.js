@@ -60,14 +60,14 @@
     { titre: 'Produits', items: [['catalogue', 'Catalogue & stock', '📦']] },
     { titre: 'Clients & ventes', items: [['ventes', 'Ventes & factures', '🛒'], ['clients', 'Clients & créances', '👥']] },
     { titre: 'Terrain', items: [['terrain', 'Objectifs, caisse & tournée', '🎯']] },
-    { titre: 'Mon espace', items: [['compte', 'Compte & réglages', '👤']] }
+    { titre: 'Mon espace', items: [['compte', 'Paramètres & préférences', '👤']] }
   ];
   var BAS = [['accueil', 'Accueil', '🏠'], ['ventes', 'Vendre', '🛒'], ['demandes', 'Demandes', '✉️'], ['catalogue', 'Catalogue', '📦'], ['plus', 'Plus', '☰']];
   /* Les anciennes adresses (#/vente, #/creances, #/stock…) restent valables : elles ouvrent la bonne section. */
   U.ALIAS = { vente: ['ventes', 'vente'], factures: ['ventes', 'factures'], paiements: ['ventes', 'paiements'], registre: ['ventes', 'registre'], stock: ['catalogue', 'stock'],
     creances: ['clients', 'relances'], relances: ['clients', 'relances'], reglages: ['compte', 'reglages'], profil: ['compte', 'profil'], donnees: ['compte', 'donnees'], application: ['compte', 'application'], client: ['clients', null] };
   U.resoudre = function (vue, param) { var a = U.ALIAS[vue]; return a ? { vue: a[0], param: a[1] === null ? (param || null) : a[1] } : { vue: vue, param: param || null }; };
-  var TITRES = { accueil: 'Tableau de bord', lien: 'Mon lien avec le centre', catalogue: 'Catalogue & stock', ventes: 'Ventes & factures', facture: 'Facture', clients: 'Clients & créances', terrain: 'Objectifs, caisse & tournée', compte: 'Compte & réglages' };
+  var TITRES = { accueil: 'Tableau de bord', lien: 'Mon lien avec le centre', catalogue: 'Catalogue & stock', ventes: 'Ventes & factures', facture: 'Facture', clients: 'Clients & créances', terrain: 'Objectifs, caisse & tournée', compte: 'Paramètres & préférences' };
 
   U.TITRES = TITRES;
 

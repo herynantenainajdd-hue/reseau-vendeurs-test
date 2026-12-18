@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /boutique/
+Disallow: /n1/
+Disallow: /livreur/
+Disallow: /js/
+
+Sitemap: https://marketing-automatique.pages.dev/boutique/sitemap.xml

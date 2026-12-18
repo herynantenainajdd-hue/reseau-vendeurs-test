@@ -73,9 +73,14 @@
     var format = (opt && opt.format) || 'a4';
     if (format === 'ticket') return P.factureTicket(f, par, vendeur);
     var d = format === 'a5' ? new Doc('Facture ' + f.numero, 420, 595, 30) : new Doc('Facture ' + f.numero), M = d.marge, DR = d.larg - M, C1 = d.larg > 500 ? 200 : 150, C2 = d.larg > 500 ? 110 : 78, NM = d.larg > 500 ? 52 : 30;
-    d.texte(M, (par && par.entreprise_nom) || 'Entreprise', 16, true); d.bas(14);
-    d.texte(M, (par && par.entreprise_contact) || '', 9); d.bas(22);
-    d.texte(M, 'FACTURE ' + f.numero + (f.annulee ? ' — ANNULÉE' : ''), 13, true); d.bas(14);
+    var S = (typeof window !== 'undefined' && window.SOCLE_FEDERATEUR) || (typeof globalThis !== 'undefined' && globalThis.SOCLE_FEDERATEUR);
+    var cfg = S && S.lireModeleFacture ? S.lireModeleFacture(par) : {};
+    d.texte(M, cfg.name || (par && par.entreprise_nom) || 'Entreprise', 16, true); d.bas(13);
+    if (cfg.slogan) { d.texte(M, cfg.slogan, 8); d.bas(10); }
+    var idsPdf = [cfg.nif && ('NIF: ' + cfg.nif), cfg.stat && ('STAT: ' + cfg.stat), cfg.rcs && ('RCS: ' + cfg.rcs)].filter(Boolean).join(' · ');
+    var contactPdf = [cfg.addr || (par && par.entreprise_contact), cfg.phone && ('Tél: ' + cfg.phone), cfg.email, idsPdf].filter(Boolean).join(' · ');
+    if (contactPdf) { d.texte(M, contactPdf.slice(0, 96), 8); d.bas(14); } else { d.bas(8); }
+    d.texte(M, (cfg.title || 'FACTURE') + ' ' + f.numero + (f.annulee ? ' — ANNULÉE' : ''), 13, true); d.bas(14);
     d.texte(M, 'Date : ' + dateFr(f.date) + (f.echeance ? '   ·   Échéance : ' + dateFr(f.echeance) : ''), 9); d.bas(12);
     var cl = f.client || { nom: f.client_nom || '—', telephone: f.client_telephone || '' };
     d.texte(M, 'Client : ' + (cl.nom || '—') + (cl.telephone ? ' · ' + cl.telephone : ''), 9); d.bas(12);
@@ -98,8 +103,16 @@
       d.bas(8); d.saut(30); d.texte(M, 'Paiements', 10, true); d.bas(13);
       f.paiements.forEach(function (x) { d.saut(13); d.texte(M, dateFr(x.date) + ' · ' + (x.mode || '') + (x.reference ? ' · ' + x.reference : ''), 9); d.texte(DR, mga(x.montant_mga), 9, false, true); d.bas(12); });
     }
-    if (par && par.est_fictif) { d.bas(14); d.saut(20); d.texte(M, 'Document de DÉMONSTRATION — données fictives, sans valeur légale ni comptable.', 9, true); }
-    d.pied('Marketing Automatique — V3.2.4 · ' + f.numero);
+    if (cfg.showWords !== false && S && S.montantEnLettres) {
+      d.bas(8); d.saut(18);
+      d.texte(M, 'Arretee la presente facture a la somme de : ' + S.montantEnLettres(f.total_net != null ? f.total_net : f.total, 'MGA') + '.', 8, true);
+      d.bas(12);
+    }
+    if (cfg.payInfo) { d.saut(14); d.texte(M, 'Paiement : ' + String(cfg.payInfo).slice(0, 90), 8); d.bas(11); }
+    if (cfg.conditions) { d.saut(14); d.texte(M, 'Conditions : ' + String(cfg.conditions).slice(0, 90), 8); d.bas(11); }
+    if (cfg.showSign !== false) { d.bas(10); d.saut(28); d.texte(M, 'Signature du client', 8); d.texte(DR - 140, 'Cachet et signature du vendeur', 8); d.bas(16); }
+    if (par && par.est_fictif) { d.bas(10); d.saut(20); d.texte(M, 'Document de DÉMONSTRATION — données fictives, sans valeur légale ni comptable.', 9, true); }
+    d.pied((cfg.footer ? cfg.footer + ' · ' : '') + 'Marketing Automatique — V3.2.5 · ' + f.numero);
     return d.octets();
   };
 

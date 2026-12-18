@@ -33,6 +33,7 @@
   /* Met une opération en attente. Retourne l'enregistrement, ou lève file_pleine / operation_non_rejouable. */
   F.enfiler = function (jeton, nom, charge) {
     if (F.REJOUABLES.indexOf(nom) === -1 || !charge || !charge.idempotency_key) throw E('operation_non_rejouable', "Cette opération ne peut pas être mise en attente : réessayez avec une connexion.");
+    if (nom === 'validate_sale' && window.SOCLE_FEDERATEUR && window.SOCLE_FEDERATEUR.verifierIntegriteVente) { var vi = window.SOCLE_FEDERATEUR.verifierIntegriteVente(charge); if (!vi.ok) throw E('vente_invalide', vi.raison); }
     var l = F.liste();
     if (l.length >= F.MAX_FILE) throw E('file_pleine', 'La file d\'attente est pleine (' + F.MAX_FILE + '). Connectez-vous pour envoyer les opérations en attente.');
     var deja = l.filter(function (x) { return x.op_id === charge.idempotency_key; })[0];
@@ -42,9 +43,9 @@
     return op;
   };
   F.etat = function () {
-    var l = F.liste(), a = l.filter(function (x) { return x.statut === 'en_attente'; }), e = l.filter(function (x) { return x.statut === 'echec'; });
+    var l = F.liste(), a = l.filter(function (x) { return x.statut === 'en_attente'; }), e = l.filter(function (x) { return x.statut === 'echec'; }), c = l.filter(function (x) { return x.statut === 'conflit_stock'; });
     var poids = JSON.stringify(l).length;
-    return { en_attente: a.length, en_echec: e.length, poids_octets: poids, alerte: l.length >= F.ALERTE_FILE, etat: !l.length ? 'a_jour' : (a.length ? 'en_retard' : 'a_verifier'), derniere_reussite: F._dernier || null };
+    return { en_attente: a.length, en_echec: e.length, en_conflit: c.length, poids_octets: poids, alerte: l.length >= F.ALERTE_FILE, etat: !l.length ? 'a_jour' : (a.length ? 'en_retard' : 'a_verifier'), derniere_reussite: F._dernier || null };
   };
   F.pause = function (tentatives) { return PAUSES[Math.min(tentatives, PAUSES.length - 1)] * 1000; };
   /* Envoie les opérations échues, par lots de 200 au plus. appeler(jeton, nom, charge) : l'adaptateur réseau. */
@@ -59,6 +60,7 @@
           var code = (e && e.code) || 'erreur';
           op.tentatives++; op.derniere_erreur = code;
           if (code === 'reseau_indisponible') { op.prochaine = Date.now() + F.pause(op.tentatives - 1); res.reportees++; F.noter('sortant', op.nom, 1, Date.now() - t0, 'reporte', code + ' · prochaine tentative dans ' + Math.round(F.pause(op.tentatives - 1) / 1000) + ' s'); }
+          else if (/stock/i.test(code)) { op.statut = 'conflit_stock'; res.echecs++; F.noter('sortant', op.nom, 1, Date.now() - t0, 'conflit_stock', code); }
           else { op.statut = 'echec'; res.echecs++; F.noter('sortant', op.nom, 1, Date.now() - t0, 'echec', code); }
         });
       });

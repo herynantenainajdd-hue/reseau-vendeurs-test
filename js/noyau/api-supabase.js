@@ -79,6 +79,9 @@
       function () { throw E('session_expiree', 'Session expirée. Reconnectez-vous.'); });
   }
   function rpc(nom, charge, deja) {
+    if (window.SOCLE_FEDERATEUR && window.SOCLE_FEDERATEUR.estRpcInterditeTerrain && window.SOCLE_FEDERATEUR.estRpcInterditeTerrain(nom)) {
+      return Promise.reject(E('permission_refusee', 'Action réservée au centre (Logiciel N°1) : interdite depuis le terrain.'));
+    }
     return http('/rest/v1/rpc/' + nom, { jeton: ET.session.jeton, corps: { p_workspace: ET.espace, p_payload: charge || {} } }).catch(function (e) {
       if (e.code === 'session_expiree' && !deja) return rafraichir().then(function () { return rpc(nom, charge, true); });
       throw e;

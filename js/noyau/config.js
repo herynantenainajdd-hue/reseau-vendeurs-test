@@ -35,9 +35,10 @@
      Un autre réseau peut être enregistré sur l'appareil (voir plus bas),
      et il est prioritaire sur ces valeurs.
      ------------------------------------------------------------------ */
+  var _sf = (window.SOCLE_FEDERATEUR && window.SOCLE_FEDERATEUR.reseauOfficiel) || {};
   var RESEAU_PAR_DEFAUT = {
-    url: 'https://dyjnkmpqxmcdelhgtllx.supabase.co',
-    cle: 'sb_publishable_g5oBiucWle7hdUB3_SJUlw_fVgpricu'
+    url: _sf.url || 'https://dyjnkmpqxmcdelhgtllx.supabase.co',
+    cle: _sf.clePublique || 'sb_publishable_g5oBiucWle7hdUB3_SJUlw_fVgpricu'
   };
 
   /* Mode démonstration explicite : rv.demo = '1' (bouton « Essayer sans réseau »).

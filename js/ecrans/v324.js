@@ -378,12 +378,17 @@
     var lib = { en_attente: ['b-attente', 'En attente du propriétaire'], approuvee: ['b-payee', 'Approuvée'], refusee: ['b-annulee', 'Refusée'] }[r.statut] || ['b-attente', r.statut];
     return '<section class="carte"><h4>Ma demande de réinitialisation</h4><div class="ligne"><span>' + h(r.motif) + '<br><span class="petit muted">' + dateFr(r.date) + (r.reponse ? ' · Réponse : ' + h(r.reponse) : '') + '</span></span>' + badge(lib[0].replace('b-', ''), lib[1]) + '</div></section>';
   }
-  var compteVueBase = VUES.compte;
-  VUES.compte = function () {
-    return Promise.all([appliquerReinitialisations(), appel('list_my_resets').catch(function () { return []; })]).then(function (r) {
-      return Promise.resolve(compteVueBase.apply(this, arguments)).then(function (html) { return carteDemandeReinit(r[1]) + html; });
-    });
+  /* I7 : l'enveloppe est appliquée à l'écran compte, QUEL QUE SOIT l'ordre de chargement des fichiers. */
+  var enveloppeCompte = function (base) {
+    return function () {
+      var args = arguments, self = this;
+      return Promise.all([appliquerReinitialisations(), appel('list_my_resets').catch(function () { return []; })]).then(function (r) {
+        return Promise.resolve(base.apply(self, args)).then(function (html) { return carteDemandeReinit(r[1]) + html; });
+      });
+    };
   };
+  if (U.compteMonte) VUES.compte = enveloppeCompte(VUES.compte);
+  else { U.enveloppesCompte = U.enveloppesCompte || []; U.enveloppesCompte.push(enveloppeCompte); }
 
   /* Messagerie : conversation avec le propriétaire. Rafraîchie toutes les 5 s pendant que l'écran est ouvert (6 h–18 h). */
   function photoHtml(src, nom) {
@@ -430,12 +435,12 @@
   function bulles(rows) {
     if (!rows.length) return '<p class="muted petit">Aucun message pour l’instant.</p>';
     return rows.map(function (m) {
-      var moi = etat.f.chatGroupe ? (m.auteur === etat.compte.nom_affichage) : (m.expediteur === 'seller');
+      var moi = etat.f.chatGroupe ? ((etat.compte && m.auteur_numero === etat.compte.numero) || m.auteur === (etat.compte && etat.compte.nom_affichage)) : (m.expediteur === 'seller');
       var prop = m.auteur_numero === 1 && m.expediteur === 'owner';
       var badge = prop ? '<span style="background:#0b5d45;color:#fff;border-radius:6px;padding:0 6px;font-size:.75em">PROPRIÉTAIRE</span>' : '';
-      var nom = prop ? 'Propriétaire' : (m.auteur || 'Vendeur');
-      var entete = etat.f.chatGroupe ? '<div class="petit" style="display:flex;align-items:center;gap:6px;margin-bottom:2px">' + photoHtml(m.avatar, m.auteur) + '<b>' + h(nom) + '</b> ' + badge + '</div>' : '';
-      return '<div style="display:flex;justify-content:' + (moi ? 'flex-end' : 'flex-start') + ';margin:6px 0"><div style="max-width:80%;padding:8px 10px;border-radius:12px;background:' + (moi ? '#d8f0e4' : '#f1f3f2') + '">' +
+      var nom = prop ? 'Propriétaire' : (m.auteur || (m.auteur_numero ? 'Vendeur N°' + m.auteur_numero : 'Vendeur'));
+      var entete = etat.f.chatGroupe ? '<div class="petit" style="display:flex;align-items:center;gap:6px;margin-bottom:2px">' + photoHtml(m.avatar, nom) + '<b>' + h(nom) + '</b> ' + badge + '</div>' : '';
+      return '<div style="display:flex;justify-content:' + (moi ? 'flex-end' : 'flex-start') + ';margin:6px 0"><div style="max-width:80%;padding:8px 10px;border-radius:12px;color:#122019;background:' + (moi ? '#d8f0e4' : '#f1f3f2') + '">' +
         entete + h(m.texte) + '<div class="petit muted" style="text-align:right">' + dateFr(m.date).slice(-8) + '</div></div></div>';
     }).join('');
   }
@@ -475,7 +480,7 @@
   U.ACTIONS['chat-envoyer'] = function () {
     var champ = $('#chat-texte'), texte = champ ? champ.value.trim() : '';
     if (!texte) return toast('Écrivez un message avant d’envoyer.', true);
-    appel('send_chat', { texte: texte, groupe: !!etat.f.chatGroupe }).then(function () { if (champ) champ.value = ''; U.rendre(); }, function (e) { toast(msg(e), true); });
+    appel('send_chat', { texte: texte, groupe: !!etat.f.chatGroupe }).then(function () { if (champ) champ.value = ''; if (window.SOCLE_FEDERATEUR) window.SOCLE_FEDERATEUR.diffuserEvenementSync('message', { groupe: !!etat.f.chatGroupe }); U.rendre(); }, function (e) { toast(msg(e), true); });
   };
   setInterval(function () {
     if (!etat || etat.vue !== 'messages' || !etat.compte || CFG.mode !== 'supabase' || document.hidden) return;
@@ -492,8 +497,8 @@
     return '<label style="display:block;margin-top:8px">' + libelle + '<input id="' + id + '" type="' + (type || 'text') + '" value="' + h(valeur || '') + '" style="width:100%"></label>';
   }
   VUES.monprofil = function () {
-    return Promise.all([appel('get_my_profile', {}), appel('get_my_profile', {}).catch(function () { return {}; })]).then(function (r) {
-      var f = r[0] || {};
+    return appel('get_my_profile', {}).catch(function () { return {}; }).then(function (f) {
+      f = f || {};
       return appel('list_team_prenoms', {}).catch(function () { return []; }).then(function (equipe) {
       var autres = (equipe || []).filter(function (m) { return !m.moi; });
       var liste = autres.map(function (m) { return '<div class="sub"><b>' + (m.role === 'owner' ? 'Propriétaire' : 'Vendeur N°' + m.numero) + '</b> : ' + (m.prenom ? h(m.prenom) : '<span class="muted">prénom non renseigné</span>') + '</div>'; }).join('');
@@ -514,8 +519,25 @@
   /* Scan : caméra (téléphone, ordinateur, caméra USB) ou saisie. Quantité choisie AVANT ou APRÈS le scan :
      un seul scan par référence, puis ×N. Réglages mémorisés sur l'appareil. */
   var flux = null, detecteur = null, minuteur = null, dernierCode = '', dernierInstant = 0;
-  function reglageScan(cle, defaut) { var v = null; try { v = localStorage.getItem('rv.scan.' + cle); } catch (e) {} return v === null ? defaut : v === '1'; }
-  function enregistrerScan(cle, valeur) { try { localStorage.setItem('rv.scan.' + cle, valeur ? '1' : '0'); } catch (e) {} }
+  function reglageScan(cle, defaut) {
+    var S = window.SOCLE_FEDERATEUR;
+    if (S && S.lireReglagesLecture) {
+      var cfg = S.lireReglagesLecture();
+      if (cle === 'bip') return cfg.bip;
+      if (cle === 'garder') return cfg.garderQuantite;
+    }
+    var v = null; try { v = localStorage.getItem('rv.scan.' + cle); } catch (e) {} return v === null ? defaut : v === '1';
+  }
+  function enregistrerScan(cle, valeur) {
+    var S = window.SOCLE_FEDERATEUR;
+    if (S && S.sauverReglagesLecture) {
+      var patch = {};
+      if (cle === 'bip') patch.bip = !!valeur;
+      if (cle === 'garder') patch.garderQuantite = !!valeur;
+      S.sauverReglagesLecture(patch);
+    }
+    try { localStorage.setItem('rv.scan.' + cle, valeur ? '1' : '0'); } catch (e) {}
+  }
   function arreterCamera() { if (minuteur) { clearInterval(minuteur); minuteur = null; } if (flux) { flux.getTracks().forEach(function (t) { t.stop(); }); flux = null; } }
   function quantiteScan() { var q = parseInt(etat.f.scanQte || 1, 10); return q >= 1 && q <= 999 ? q : 1; }
   function codeTrouve(code) {
@@ -584,20 +606,24 @@
           return '<option value="' + d.deviceId + '">' + (d.label || 'Caméra ' + (i + 1)) + '</option>';
         }).join('');
       });
-      if (!('BarcodeDetector' in window)) { if (etat) etat.textContent = 'Lecture automatique non disponible sur ce navigateur : saisissez le code ci-dessous.'; return; }
-      detecteur = detecteur || new BarcodeDetector({ formats: ['code_128', 'qr_code'] });
-      var debut = Date.now(), dernierAvis = 0;
-      if (etat) etat.textContent = 'Recherche du code…';
-      minuteur = setInterval(function () {
-        detecteur.detect(video).then(function (r) {
-          if (r && r.length) { debut = Date.now(); codeTrouve(r[0].rawValue); return; }
-          var attente = Date.now() - debut;
-          if (attente > 4000 && etat) {
-            etat.textContent = 'Image floue ou code non visible : rapprochez le téléphone, stabilisez-le et éclairez le code.';
-            if (Date.now() - dernierAvis > 8000) { dernierAvis = Date.now(); if (R.sons) R.sons.erreur(); }
-          }
-        }, function () { /* image non prête */ });
-      }, 400);
+      var S = window.SOCLE_FEDERATEUR;
+      var prep = (S && S.creerDetecteurCodes) ? S.creerDetecteurCodes() : Promise.resolve(('BarcodeDetector' in window) ? new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code'] }) : null);
+      prep.then(function (det) {
+        if (!det) { if (etat) etat.textContent = 'Lecture automatique non disponible sur ce navigateur : saisissez le code ci-dessous.'; return; }
+        detecteur = det;
+        var debut = Date.now(), dernierAvis = 0, cfg = (S && S.lireReglagesLecture) ? S.lireReglagesLecture() : { intervalMs: 350 };
+        if (etat) etat.textContent = 'Recherche du code (EAN, Code 128/39, UPC, QR)…';
+        minuteur = setInterval(function () {
+          detecteur.detect(video).then(function (r) {
+            if (r && r.length) { debut = Date.now(); codeTrouve(r[0].rawValue); return; }
+            var attente = Date.now() - debut;
+            if (attente > 4000 && etat) {
+              etat.textContent = 'Image floue ou code non visible : rapprochez le téléphone, stabilisez-le et éclairez le code.';
+              if (Date.now() - dernierAvis > 8000) { dernierAvis = Date.now(); if (R.sons && reglageScan('bip', true)) R.sons.erreur(); }
+            }
+          }, function () { /* image non prête */ });
+        }, cfg.intervalMs || 350);
+      });
     }, function () { if (etat) etat.textContent = 'Accès à la caméra refusé : autorisez-la, ou saisissez le code.'; });
   };
   U.ACTIONS['scan-arreter'] = function () { arreterCamera(); var v = document.getElementById('scan-video'); if (v) v.style.display = 'none'; };

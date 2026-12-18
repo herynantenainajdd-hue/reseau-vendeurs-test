@@ -13,6 +13,25 @@
     'plus-liste': function (el) { etat.limite[el.dataset.k] = (etat.limite[el.dataset.k] || 30) + 30; U.rendre(); },
     'modale-oui': function () { if (etat.modale) etat.modale(true); }, 'modale-non': function () { if (etat.modale) etat.modale(false); },
     reessayer: function () { U.rendre(); },
+    rafraichir: function (el) {
+      if (el) el.disabled = true;
+      var fin = function (ok) {
+        if (el) el.disabled = false;
+        U.rendre();
+        U.toast(ok ? 'Données actualisées.' : 'Écran actualisé.', 'info');
+      };
+      if (CFG.mode === 'supabase' && navigator.onLine !== false) {
+        if (window.SOCLE_FEDERATEUR && window.SOCLE_FEDERATEUR.synchroniserParametresDepuisSupabase && R.api && R.api.rpc) {
+          var _ws = (R.etat && R.etat.workspace_id) || CFG.workspace_id || '';
+          if (_ws) window.SOCLE_FEDERATEUR.synchroniserParametresDepuisSupabase(function (n, b) { return R.api.rpc(n, b); }, _ws).catch(function () {});
+        }
+        Promise.resolve(U.traiterFile ? U.traiterFile(true) : null)
+          .then(function () { return U.chargerCatalogue ? U.chargerCatalogue().catch(function () {}) : null; })
+          .then(function () { fin(true); }, function () { fin(false); });
+      } else {
+        fin(false);
+      }
+    },
     'fermer-bandeau': function () { $('#bandeau').classList.add('cache'); try { sessionStorage.setItem('rv-bandeau-ferme', '1'); } catch (e) { /* ignoré */ } }
   });
   Object.assign(INPUTS, { f: function (el) { etat.f[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value; etat.limite = {}; clearTimeout(INPUTS.t); INPUTS.t = setTimeout(U.rendre, 220); } });
@@ -50,7 +69,30 @@
       if (!etat.token || etat.verrou) return; if (etat.modale) etat.modale(false);
       etat.hist = e.state && typeof e.state.n === 'number' ? e.state.n : 0; var d = U.lireHash(); U.aller(d ? d.vue : 'accueil', d ? d.param : null, null, { histo: false });
     });
-    var ok = window.crypto && window.crypto.subtle;
+        var ok = window.crypto && window.crypto.subtle;
+    if (!document.getElementById('rv-ptr')) {
+      var ind = document.createElement('div');
+      ind.id = 'rv-ptr'; ind.className = 'ptr-ind';
+      ind.textContent = '↓ Tirer pour actualiser';
+      document.body.appendChild(ind);
+      var y0 = 0, actif = false, pret = false;
+      window.addEventListener('touchstart', function (e) {
+        if (etat.token && !etat.verrou && window.scrollY <= 2 && e.touches && e.touches.length === 1) { y0 = e.touches[0].clientY; actif = true; pret = false; }
+      }, { passive: true });
+      window.addEventListener('touchmove', function (e) {
+        if (!actif || !e.touches || !e.touches.length) return;
+        var dy = e.touches[0].clientY - y0;
+        if (dy > 18 && window.scrollY <= 2) {
+          pret = dy > 68;
+          ind.classList.add('on');
+          ind.textContent = pret ? '↻ Relâcher pour actualiser' : '↓ Tirer pour actualiser';
+        } else { ind.classList.remove('on'); pret = false; }
+      }, { passive: true });
+      window.addEventListener('touchend', function () {
+        if (!actif) return; actif = false; ind.classList.remove('on');
+        if (pret) { pret = false; if (ACTIONS.rafraichir) ACTIONS.rafraichir(document.getElementById('b-rafraichir')); }
+      }, { passive: true });
+    }
     U.ecranComptes(ok ? null : "Ce navigateur bloque la protection par PIN (contexte non sécurisé). Ouvrez l'application depuis 127.0.0.1, localhost ou une adresse HTTPS.");
     if (U.DEV && api.dev) { var b = document.createElement('button'); b.id = 'dev-btn'; b.textContent = '🛠'; b.setAttribute('data-act', 'dev-ouvrir'); b.setAttribute('aria-label', 'Outils de simulation'); document.body.appendChild(b); }
   };

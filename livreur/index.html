@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Livreur N°6 — Logiciel N°4 · DEV-31 V3.2.5</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0a3a9c">
+<style>
+:root{--bg:#f2f5fb;--card:#fff;--tx:#0f2347;--mut:#5b6b86;--bd:#dbe4f3;--blue:#1560e8;--navy:#0a3a9c;--green:#1f9d3d;--red:#d92d20;--org:#d97706}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1426;--card:#142039;--tx:#eaf0fb;--mut:#9fb0cf;--bd:#24365a}}
+:root[data-theme="dark"]{--bg:#0b1426;--card:#142039;--tx:#eaf0fb;--mut:#9fb0cf;--bd:#24365a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:background .2s,color .2s}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0}
+.wrap{max-width:1280px;margin:0 auto;padding:0 14px}
+header{background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:40}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.badge-n4{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#0a3a9c,#1560e8);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;flex-shrink:0}
+.brand b{display:block;font-size:18px;line-height:1.1}
+.brand small{color:var(--mut);font-size:12px}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;font-weight:600;font-size:13.5px;background:var(--blue);color:#fff;transition:opacity .15s}
+.btn:hover{opacity:.93}.btn:disabled{opacity:.55;cursor:not-allowed}.btn.g{background:var(--green)}.btn.r{background:var(--red)}.btn.w{background:var(--org)}.btn.o{background:var(--card);color:var(--tx);border:1.5px solid var(--bd)}.btn.sm{padding:6px 10px;font-size:12.5px}
+.sel{padding:7px 9px;border-radius:9px;border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);font-size:13px;font-weight:600}
+.ptr{text-align:center;font-size:12px;color:var(--blue);font-weight:600;height:0;overflow:hidden;transition:height .18s;display:flex;align-items:center;justify-content:center}
+.sync-bar{background:linear-gradient(90deg,#1560e814,#1f9d3d14);border-bottom:1px solid var(--bd);font-size:12px;color:var(--mut);padding:6px 0}
+.sync-bar .wrap{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px}
+.kpi small{color:var(--mut);font-size:12px;display:block}
+.kpi b{font-size:24px;display:block;margin-top:4px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}
+.tabs button{padding:9px 14px;border-radius:10px;background:var(--card);border:1.5px solid var(--bd);color:var(--tx);font-weight:600;font-size:13.5px}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:12px}
+.row-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.pill.wait{background:#d9770622;color:var(--org)}
+.pill.prep{background:#1560e81c;color:var(--blue)}
+.pill.ready{background:#7c3aed20;color:#7c3aed}
+.pill.ok{background:#1f9d3d20;color:var(--green)}
+.pill.doubt{background:#d92d201c;color:var(--red)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:10px 0}
+.box{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;font-size:13px;line-height:1.5}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.inp{padding:8px 10px;border-radius:8px;border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);font-size:13px}
+.login-box{max-width:430px;margin:48px auto;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:24px}
+.login-box input{width:100%;padding:11px 12px;border-radius:10px;border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);margin:6px 0 12px}
+.note{font-size:12.5px;color:var(--mut);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-top:10px}
+.err-bar{background:#d92d2014;border:1px solid #d92d2044;color:var(--red);padding:10px 14px;border-radius:10px;font-size:13px;margin:12px 0}
+.proof-img{max-width:180px;max-height:120px;border-radius:8px;border:1px solid var(--bd);margin-top:6px;display:block}
+.toolbar-n4{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.toolbar-n4 .inp{flex:1;min-width:200px}
+.offline-bar{background:#b45309;color:#fff;text-align:center;font-size:12.5px;font-weight:600;padding:6px 10px;display:none}
+.offline-bar.on{display:block}
+footer{padding:20px 0;text-align:center;color:var(--mut);font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="offline-bar" id="offlineBar">⚠ Hors connexion Internet — reconnectez-vous pour valider les livraisons.</div>
+<div class="ptr" id="ptr">↻ Relâchez pour actualiser les livraisons…</div>
+<header><div class="wrap hd">
+ <div class="brand">
+  <div class="badge-n4">N°4</div>
+  <div><b id="tTitle">Livreur N°6 · Logiciel N°4</b><small id="tSub">100 % Supabase · Contrôle Mobile Money 50/50 · Audit DEV-31 (V3.2.5)</small></div>
+ </div>
+ <div class="tools">
+  <select class="sel" id="langSel" aria-label="Langue">
+   <option value="fr">FR</option>
+   <option value="mg">MG</option>
+   <option value="en">EN</option>
+  </select>
+  <button class="btn sm o" id="themeBtn" onclick="toggleTheme()">🌙</button>
+  <button class="btn sm o" onclick="actualiser(true)">↻ <span data-i18n="refresh">Actualiser</span></button>
+  <span id="userBox"></span>
+ </div>
+</div></header>
+<div class="sync-bar"><div class="wrap">
+ <span>🔗 <b data-i18n="syncTitle">Supabase Temps Réel · N°1 ⇄ N°3 ⇄ N°4</b> · <span id="syncStatus">En attente de connexion</span></span>
+ <span id="devBadge"></span>
+</div></div>
+<main class="wrap" id="app"></main>
+<footer id="n4Footer">Logiciel N°4 — Livreur N°6 · 100 % synchronisé Supabase (zéro donnée métier en local) · Sécurité &amp; Audit DEV-31 V3.2.5</footer>
+
+<script src="./socle-federateur.js"></script>
+<script>
+const CFG={
+ supabaseUrl:(window.SOCLE_FEDERATEUR&&window.SOCLE_FEDERATEUR.reseauOfficiel&&window.SOCLE_FEDERATEUR.reseauOfficiel.url)||"https://dyjnkmpqxmcdelhgtllx.supabase.co",
+ supabaseAnonKey:(window.SOCLE_FEDERATEUR&&window.SOCLE_FEDERATEUR.reseauOfficiel&&window.SOCLE_FEDERATEUR.reseauOfficiel.clePublique)||"sb_publishable_g5oBiucWle7hdUB3_SJUlw_fVgpricu"
+};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ar=n=>Number(n||0).toLocaleString("fr-FR")+" Ar";
+
+const I18N_N4={
+ fr:{
+  refresh:"Actualiser",syncTitle:"Supabase Temps Réel · N°1 ⇄ N°3 ⇄ N°4",
+  tWait:"À vérifier (50 %)",tPrep:"Préparation N°1",tReady:"Prêt à livrer",tDone:"Clôturées (OK)",tAudit:"Journal d’audit",
+  loginTitle:"Connexion Équipe / Livreur N°6",
+  loginHint:"Connectez-vous avec votre compte Supabase (membre de workspace_members). Aucune donnée métier n’est stockée dans le navigateur.",
+  loginBtn:"Se connecter via Supabase",logout:"Déconnexion"
+ },
+ mg:{
+  refresh:"Havaozy",syncTitle:"Supabase Mivantana · N°1 ⇄ N°3 ⇄ N°4",
+  tWait:"Hamarina (50 %)",tPrep:"Fanomanana N°1",tReady:"Vonona haterina",tDone:"Vita (OK)",tAudit:"Tantara sy fanaraha-maso",
+  loginTitle:"Fidirana Ekipa / Mpanatitra N°6",
+  loginHint:"Midira amin'ny kaonty Supabase (mpikambana workspace_members). Tsy misy angona voatahiry ao amin'ny navigateur.",
+  loginBtn:"Hiditra amin'ny Supabase",logout:"Hivoaka"
+ },
+ en:{
+  refresh:"Refresh",syncTitle:"Supabase Live · N°1 ⇄ N°3 ⇄ N°4",
+  tWait:"To verify (50%)",tPrep:"Prep N°1",tReady:"Ready to deliver",tDone:"Completed (OK)",tAudit:"Audit log",
+  loginTitle:"Team / Driver #6 Sign-in",
+  loginHint:"Sign in with your Supabase account (workspace_members member). No business data is stored in the browser.",
+  loginBtn:"Sign in with Supabase",logout:"Sign out"
+ }
+};
+let LANG=localStorage.getItem("n4_lang")||localStorage.getItem("socle_dev31_lang")||"fr";
+if(!I18N_N4[LANG])LANG="fr";
+const T=k=>(I18N_N4[LANG]&&I18N_N4[LANG][k])||I18N_N4.fr[k]||k;
+
+// Seule la session JWT Supabase est conservée pour rester connecté.
+// Zéro donnée métier (ni commandes, ni audit) dans localStorage.
+let TAB="wait";
+let SESSION=null;
+let ORDERS=[];
+/* Ordre de livraison : premier arrivé, premier servi ; commandes regroupées par zone (la zone la plus
+   ancienne d'abord). Les commandes terminées (livrée, annulée) restent en bas de liste. */
+function ordreDeLivraison(liste){
+  const TERMINEES=["LIVRAISON_OK","ANNULEE"];
+  const premiereArrivee={};
+  liste.forEach(o=>{const z=o.zone||"";const t=new Date(o.created_at||0).getTime();
+    if(premiereArrivee[z]===undefined||t<premiereArrivee[z]) premiereArrivee[z]=t;});
+  return liste.slice().sort((a,b)=>{
+    const ta=TERMINEES.includes(a.statutOp)?1:0, tb=TERMINEES.includes(b.statutOp)?1:0;
+    if(ta!==tb) return ta-tb;
+    const za=premiereArrivee[a.zone||""], zb=premiereArrivee[b.zone||""];
+    if(za!==zb) return za-zb;
+    return new Date(a.created_at||0)-new Date(b.created_at||0);
+  });
+}
+let AUDIT=[];
+let COMPANY=null;
+async function fetchCompanySettings(){
+ try{
+  const r=await fetch(CFG.supabaseUrl+"/rest/v1/boutique_settings?id=eq.1&select=*",{headers:{apikey:CFG.supabaseAnonKey,Authorization:"Bearer "+CFG.supabaseAnonKey}});
+  if(!r.ok)return;
+  const rows=await r.json();
+  if(Array.isArray(rows)&&rows[0]){
+   COMPANY=rows[0];
+   const nom=COMPANY.nom||"Entreprise";
+   const subParts=[COMPANY.adresse,COMPANY.tel].filter(Boolean).join(" · ");
+   if($("tTitle"))$("tTitle").textContent=nom+" · Livreur N°4";
+   if($("tSub"))$("tSub").textContent=(subParts?subParts+" · ":"")+"Contrôle Mobile Money 50/50 · 100 % Supabase";
+   if($("n4Footer")){
+    $("n4Footer").innerHTML=`<b>${esc(nom)}</b> · Logiciel N°4 (Livreur N°6)${COMPANY.nif?" · NIF : "+esc(COMPANY.nif):""}${COMPANY.stat?" · STAT : "+esc(COMPANY.stat):""}${COMPANY.rcs?" · RCS : "+esc(COMPANY.rcs):""}<br>100 % synchronisé Supabase (N°1 ⇄ N°2 ⇄ N°3 ⇄ N°4)`;
+   }
+   document.title=nom+" — Livreur N°4";
+  }
+ }catch(e){}
+}
+let LAST_ERR="";
+let BUSY=false;
+let SEARCH_Q="";
+function imprimerBonLivraison(ref){
+ const o=ORDERS.find(x=>x.ref===ref);
+ if(!o)return;
+ const comp=COMPANY||{nom:"Boutique",tel:"",adresse:"",nif:"",stat:""};
+ const w=window.open("","_blank","width=680,height=760");
+ if(!w){alert("Autorisez l’ouverture de fenêtre pour imprimer le bon de livraison.");return;}
+ const itemsHtml=(o.lignes||[]).map(l=>`<tr><td>${Number(l.qte||l.qty||0)}× ${esc(l.nom||l.name||"")}</td><td style="text-align:right">${ar(l.sousTotal||l.sous_total||0)}</td></tr>`).join("");
+ w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Bon ${esc(o.ref)}</title><style>body{font-family:system-ui,sans-serif;max-width:540px;margin:20px auto;color:#111;line-height:1.5}h1{font-size:18px;margin:0}table{width:100%;border-collapse:collapse;margin:12px 0}td{border-bottom:1px solid #ddd;padding:6px 4px;font-size:13.5px}.box{border:1px solid #bbb;border-radius:8px;padding:10px;margin:10px 0}.sig{display:flex;justify-content:space-between;margin-top:34px;font-size:13px}.sig div{width:45%;border-top:1px solid #333;padding-top:6px;text-align:center}@media print{.nopr{display:none}}</style></head><body>`+
+  `<h1>BON DE LIVRAISON — ${esc(o.ref)}</h1><div style="font-size:12.5px;color:#555">${esc(comp.nom)}${comp.tel?" · Tél : "+esc(comp.tel):""}${comp.nif?" · NIF : "+esc(comp.nif):""}<br>Date : ${esc(o.date)} · Statut : ${esc(o.statutOp)}</div>`+
+  `<div class="box"><b>Client :</b> ${esc(o.client)}<br><b>Téléphone :</b> ${esc(o.tel)}<br><b>Adresse / Repère :</b> ${esc(o.adresse)}${o.zone?" ("+esc(o.zone)+")":""}${o.noteLivreur?"<br><b>Note :</b> "+esc(o.noteLivreur):""}</div>`+
+  `<table>${itemsHtml}<tr><td>Frais de livraison</td><td style="text-align:right">${ar(o.fraisLivraison)}</td></tr><tr><td><b>TOTAL</b></td><td style="text-align:right"><b>${ar(o.total)}</b></td></tr><tr><td>Dépôt 50 %</td><td style="text-align:right">${ar(o.depot50)}</td></tr><tr><td><b>À encaisser à la livraison (50 %)</b></td><td style="text-align:right"><b>${ar(o.solde50)}</b></td></tr></table>`+
+  `<div class="sig"><div>Signature client (date)</div><div>Signature livreur N°6</div></div>`+
+  `<p class="nopr" style="text-align:center;margin-top:20px"><button onclick="window.print()" style="padding:10px 20px;font-size:14px;cursor:pointer">🖨 Imprimer</button></p>`+
+  `</body></html>`);
+ w.document.close();
+}
+function waMsgForOrder(o){
+ const comp=(COMPANY&&COMPANY.nom)||"Ma Boutique";
+ if(o.statutOp==="PRET_A_LIVRER")return `Bonjour ${o.client}, votre commande ${o.ref} (${ar(o.total)}) chez ${comp} est en cours de livraison. Solde à prévoir : ${ar(o.solde50)}.`;
+ if(o.statutOp==="LIVRAISON_OK")return `Bonjour ${o.client}, merci pour votre commande ${o.ref} chez ${comp} ! N’hésitez pas à laisser un avis sur la boutique.`;
+ return `Bonjour ${o.client}, nous confirmons la réception de votre commande ${o.ref} (${ar(o.total)}) chez ${comp}.`;
+}
+function safeTel(t){return String(t||"").replace(/[^0-9+]/g,"");}
+function csvCell(v){
+ let s=String(v==null?"":v).replace(/"/g,'""');
+ if(/^[=+\-@\t\r]/.test(s))s="'"+s;
+ return '"'+s+'"';
+}
+function exportCsvN4(){
+ if(!ORDERS.length){alert("Aucune commande à exporter.");return;}
+ const head=["Reference","Date","Statut","Client","Telephone","Adresse","Zone","SousTotal","FraisLivraison","Total","Depot50","Solde50","OperateurMM","TransID"];
+ const rows=ORDERS.map(o=>[o.ref,o.date,o.statutOp,o.client,o.tel,o.adresse,o.zone,o.sousTotal,o.fraisLivraison,o.total,o.depot50,o.solde50,o.operateurMm,o.transId].map(csvCell).join(";"));
+ const blob=new Blob(["\uFEFF"+head.join(";")+"\n"+rows.join("\n")],{type:"text/csv;charset=utf-8"});
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="livraisons-n4-"+new Date().toISOString().slice(0,10)+".csv";
+ a.click();
+ URL.revokeObjectURL(a.href);
+}
+function compresserImageN4(file,maxW,quality){
+ return new Promise((resolve,reject)=>{
+  const rd=new FileReader();
+  rd.onerror=()=>reject(new Error("Lecture photo impossible"));
+  rd.onload=()=>{
+   const img=new Image();
+   img.onerror=()=>reject(new Error("Image invalide"));
+   img.onload=()=>{
+    const scale=Math.min(1,(maxW||1000)/Math.max(1,img.width));
+    const cv=document.createElement("canvas");
+    cv.width=Math.max(1,Math.round(img.width*scale));
+    cv.height=Math.max(1,Math.round(img.height*scale));
+    cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+    resolve(cv.toDataURL("image/jpeg",quality||0.78));
+   };
+   img.src=String(rd.result||"");
+  };
+  rd.readAsDataURL(file);
+ });
+}
+let POLL_TIMER=null;
+
+function saveSession(s){
+ SESSION=s;
+ try{
+  if(s)localStorage.setItem("n4_sb_session",JSON.stringify(s));
+  else localStorage.removeItem("n4_sb_session");
+ }catch(e){}
+}
+function loadSession(){
+ try{SESSION=JSON.parse(localStorage.getItem("n4_sb_session")||"null");}catch(e){SESSION=null;}
+}
+
+async function sbFetch(path,opts={}){
+ const headers={
+  apikey:CFG.supabaseAnonKey,
+  "Content-Type":"application/json",
+  ...(opts.headers||{})
+ };
+ if(SESSION&&SESSION.access_token)headers.Authorization="Bearer "+SESSION.access_token;
+ const r=await fetch(CFG.supabaseUrl+path,{...opts,headers});
+ if(r.status===401&&SESSION&&SESSION.refresh_token&&!opts._retried){
+  const rr=await fetch(CFG.supabaseUrl+"/auth/v1/token?grant_type=refresh_token",{
+   method:"POST",
+   headers:{apikey:CFG.supabaseAnonKey,"Content-Type":"application/json"},
+   body:JSON.stringify({refresh_token:SESSION.refresh_token})
+  });
+  if(rr.ok){
+   const d=await rr.json();
+   if(d.access_token){
+    saveSession({
+     access_token:d.access_token,
+     refresh_token:d.refresh_token||SESSION.refresh_token,
+     user:d.user||SESSION.user
+    });
+    return sbFetch(path,{...opts,_retried:true});
+   }
+  }
+  saveSession(null);
+  stopPolling();
+  render();
+  throw new Error("Session expirée. Reconnectez-vous.");
+ }
+ return r;
+}
+
+function normalizeOrder(o){
+ const st=o.statut_op||"ATTENTE_VERIF_DEPOT";
+ const items=Array.isArray(o.items)?o.items:[];
+ const total=Number(o.total||0);
+ const frais=Number(o.frais_livraison||0);
+ const depot=o.depot_50!=null?Number(o.depot_50):Math.round(total*0.5);
+ const solde=o.solde_50!=null?Number(o.solde_50):(total-depot);
+ return {
+  id:o.id,
+  ref:o.ref,
+  date:o.created_at?new Date(o.created_at).toLocaleString("fr-FR"):"",
+  client:o.client_nom||"",
+  tel:o.tel||"",
+  adresse:o.adresse||"",
+  zone:o.zone||"",
+  lignes:items,
+  sousTotal:Number(o.sous_total||0),
+  fraisLivraison:frais,
+  total,
+  depot50:depot,
+  solde50:solde,
+  operateurMm:o.operateur_mm||"MVola",
+  transId:o.trans_id||"",
+  statutOp:st,
+  noteLivreur:o.note_livreur||"",
+  preuveLivraison:o.preuve_livraison_url||"",
+  updatedAt:o.updated_at?new Date(o.updated_at).toLocaleString("fr-FR"):""
+ };
+}
+
+async function fetchFromSupabase(showMsg){
+ if(!SESSION||!SESSION.access_token){render();return;}
+ LAST_ERR="";
+ try{
+  const [rOrd,rAud]=await Promise.all([
+   sbFetch("/rest/v1/boutique_orders?select=*&order=created_at.asc&limit=200"),
+   sbFetch("/rest/v1/livreur_audit_log?select=*&order=created_at.desc&limit=200")
+  ]);
+  if(!rOrd.ok){
+   const e=await rOrd.json().catch(()=>({}));
+   LAST_ERR=e.message||("Erreur lecture boutique_orders ("+rOrd.status+") — vérifiez que la migration 032 est exécutée dans Supabase.");
+  }else{
+   const data=await rOrd.json();
+   ORDERS=ordreDeLivraison((Array.isArray(data)?data:[]).map(normalizeOrder));
+  }
+  if(!rAud.ok){
+   const e=await rAud.json().catch(()=>({}));
+   if(!LAST_ERR)LAST_ERR=e.message||("Erreur lecture livreur_audit_log ("+rAud.status+").");
+  }else{
+   const a=await rAud.json();
+   AUDIT=Array.isArray(a)?a:[];
+  }
+  $("syncStatus").textContent=LAST_ERR
+   ? "⚠ Erreur synchronisation Supabase"
+   : ("Connecté Supabase · "+ORDERS.length+" commande(s) · "+(showMsg?"actualisé à "+new Date().toLocaleTimeString("fr-FR"):"live"));
+ }catch(err){
+  LAST_ERR=err&&err.message?err.message:"Impossible de joindre Supabase.";
+  $("syncStatus").textContent="⚠ Hors ligne / erreur réseau";
+ }
+ render();
+}
+
+function startPolling(){
+ stopPolling();
+ POLL_TIMER=setInterval(()=>{if(SESSION&&!document.hidden)fetchFromSupabase(false);},30000);
+}
+function stopPolling(){
+ if(POLL_TIMER){clearInterval(POLL_TIMER);POLL_TIMER=null;}
+}
+
+async function loginN4(){
+ const email=($("lEmail").value||"").trim().toLowerCase();
+ const password=($("lPass").value||"").trim();
+ if(!email||!password){$("lErr").textContent="Veuillez saisir votre E-mail et mot de passe Supabase.";return;}
+ const btn=$("lBtn");
+ if(btn){btn.disabled=true;btn.textContent="Connexion…";}
+ $("lErr").textContent="";
+ try{
+  const r=await fetch(CFG.supabaseUrl+"/auth/v1/token?grant_type=password",{
+   method:"POST",
+   headers:{apikey:CFG.supabaseAnonKey,"Content-Type":"application/json"},
+   body:JSON.stringify({email,password})
+  });
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.access_token){
+   $("lErr").textContent=d.error_description||d.msg||"E-mail ou mot de passe incorrect.";
+   return;
+  }
+  saveSession({access_token:d.access_token,refresh_token:d.refresh_token||"",user:d.user||{email}});
+  startPolling();
+  await fetchFromSupabase(true);
+ }catch(e){
+  $("lErr").textContent="Erreur réseau lors de la connexion à Supabase.";
+ }finally{
+  if(btn){btn.disabled=false;btn.textContent=T("loginBtn");}
+ }
+}
+
+async function logoutN4(){
+ try{
+  if(SESSION&&SESSION.access_token){
+   await fetch(CFG.supabaseUrl+"/auth/v1/logout",{
+    method:"POST",
+    headers:{apikey:CFG.supabaseAnonKey,Authorization:"Bearer "+SESSION.access_token}
+   });
+  }
+ }catch(e){}
+ saveSession(null);
+ stopPolling();
+ ORDERS=[];
+ AUDIT=[];
+ LAST_ERR="";
+ render();
+}
+
+async function transitionOrder(ref,newStatus,note,preuveUrl){
+ if(BUSY)return;
+ BUSY=true;
+ LAST_ERR="";
+ try{
+  const r=await sbFetch("/rest/v1/rpc/n4_transition_order",{
+   method:"POST",
+   body:JSON.stringify({
+    p_order_ref:ref,
+    p_new_status:newStatus,
+    p_note:note||"",
+    p_preuve_url:preuveUrl||""
+   })
+  });
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){
+   LAST_ERR=d.message||d.details||("Transition refusée ("+r.status+") — vérifiez que votre compte est bien membre de workspace_members.");
+   render();
+   return false;
+  }
+  if(window.SOCLE_FEDERATEUR&&window.SOCLE_FEDERATEUR.diffuserEvenementSync){
+   window.SOCLE_FEDERATEUR.diffuserEvenementSync("commande_n4",{source:"Logiciel-4",ref,statut:newStatus});
+  }
+  await fetchFromSupabase(true);
+  return true;
+ }catch(e){
+  LAST_ERR=e&&e.message?e.message:"Erreur réseau pendant la transition.";
+  render();
+  return false;
+ }finally{
+  BUSY=false;
+ }
+}
+
+async function validerDepot(ref){
+ await transitionOrder(ref,"PREPARATION_N1","Dépôt 50% vérifié humainement -> transmis à Logiciel N°1","");
+}
+async function mettreEnDoute(ref){
+ const motif=($("motif_"+ref)&&$("motif_"+ref).value||"").trim()||"Vérification manuelle requise (référence/montant)";
+ await transitionOrder(ref,"EN_DOUTE",motif,"");
+}
+async function marquerPretALivrer(ref){
+ await transitionOrder(ref,"PRET_A_LIVRER","Préparation terminée · pris en charge par Livreur N°6","");
+}
+
+const PREUVES_MEM={};
+async function joindrePreuve(ref,input){
+ const f=input.files&&input.files[0];
+ if(!f)return;
+ try{
+  PREUVES_MEM[ref]=await compresserImageN4(f,1000,0.78);
+  render();
+ }catch(e){alert("Erreur photo : "+e.message);}
+}
+async function cloturerLivraison(ref){
+ const sig=$("sig_"+ref)&&$("sig_"+ref).checked;
+ if(!sig){alert("Confirmez que les 2 exemplaires de facture ont été signés et datés et que le solde de 50 % a été collecté.");return;}
+ const o=ORDERS.find(x=>x.ref===ref);
+ const preuve=PREUVES_MEM[ref]||(o&&o.preuveLivraison)||"";
+ const ok=await transitionOrder(ref,"LIVRAISON_OK","Solde 50% encaissé + 2 factures signées & datées",preuve);
+ if(ok)delete PREUVES_MEM[ref];
+}
+
+function badgeStatut(st){
+ if(st==="ATTENTE_VERIF_DEPOT")return `<span class="pill wait">⏳ Attente contrôle 50 %</span>`;
+ if(st==="EN_DOUTE")return `<span class="pill doubt">⚠ Bloqué / Doute</span>`;
+ if(st==="DEPOT_VALIDE")return `<span class="pill prep">✓ Dépôt 50 % validé</span>`;
+ if(st==="PREPARATION_N1")return `<span class="pill prep">🏭 Préparation N°1</span>`;
+ if(st==="PRET_A_LIVRER")return `<span class="pill ready">🚚 Prêt à livrer (48h)</span>`;
+ if(st==="ANNULEE")return `<span class="pill doubt">✕ Annulée</span>`;
+ return `<span class="pill ok">✓ Livraison OK</span>`;
+}
+
+function renderOrderCard(o){
+ const preuveSrc=PREUVES_MEM[o.ref]||o.preuveLivraison||"";
+ const linesHtml=(o.lignes||[]).map(l=>`${Number(l.qte||l.qty||0)}× ${esc(l.nom||l.name||"")} (${ar(l.sousTotal||l.sous_total||0)})`).join(" · ");
+ return `<div class="card">
+  <div class="row-top">
+   <div><b>${esc(o.ref)}</b> · <small style="color:var(--mut)">${esc(o.date)}</small></div>
+   ${badgeStatut(o.statutOp)}
+  </div>
+  <div class="grid2">
+   <div class="box">
+    <b>Client &amp; Livraison</b><br>
+    ${esc(o.client)} · <a href="tel:${safeTel(o.tel)}" style="color:var(--blue);font-weight:600;text-decoration:none">📞 ${esc(o.tel)}</a> · <a href="https://wa.me/${safeTel(o.tel).replace(/^0/,"261").replace(/^\+/,"")}?text=${encodeURIComponent(waMsgForOrder(o))}" target="_blank" rel="noopener noreferrer" style="color:var(--green);font-weight:600;text-decoration:none">💬 WhatsApp</a><br>
+    📍 ${esc(o.adresse)}${o.zone?" · "+esc(o.zone):""}<br>
+    ${o.noteLivreur?`📝 ${esc(o.noteLivreur)}`:""}
+   </div>
+   <div class="box">
+    <b>Paiement 50 % / 50 % (${esc(o.operateurMm)})</b><br>
+    Produits + Livraison (${ar(o.fraisLivraison)}) = <b>${ar(o.total)}</b><br>
+    Dépôt 50 % : <b>${ar(o.depot50)}</b> · Solde 50 % : <b>${ar(o.solde50)}</b><br>
+    ${o.transId?`Trans ID : <b>${esc(o.transId)}</b>`:""}
+   </div>
+  </div>
+  <div style="font-size:13px;color:var(--mut)">Articles : ${linesHtml||"—"}</div>
+  ${preuveSrc?`<div><small style="color:var(--mut)">Preuve de livraison :</small><img class="proof-img" src="${preuveSrc}" alt="Preuve livraison"></div>`:""}
+  <div class="actions">
+   <button class="btn sm o" onclick="imprimerBonLivraison('${esc(o.ref)}')">🖨 Bon de livraison</button>
+   ${(o.statutOp==="ATTENTE_VERIF_DEPOT"||o.statutOp==="EN_DOUTE")?`
+    <button class="btn g sm" ${BUSY?"disabled":""} onclick="validerDepot('${esc(o.ref)}')">✓ Dépôt 50 % vérifié (→ N°1)</button>
+    <input class="inp" id="motif_${esc(o.ref)}" placeholder="Motif si doute / doublon...">
+    <button class="btn r sm" ${BUSY?"disabled":""} onclick="mettreEnDoute('${esc(o.ref)}')">⚠ Mettre en doute</button>
+   `:""}
+   ${(o.statutOp==="PREPARATION_N1"||o.statutOp==="DEPOT_VALIDE")?`
+    <button class="btn sm" ${BUSY?"disabled":""} onclick="marquerPretALivrer('${esc(o.ref)}')">📦 Marquer Prêt à livrer</button>
+   `:""}
+   ${o.statutOp==="PRET_A_LIVRER"?`
+    <label style="font-size:12.5px;display:flex;align-items:center;gap:6px"><input type="checkbox" id="sig_${esc(o.ref)}"> Solde ${ar(o.solde50)} encaissé + 2 factures signées &amp; datées</label>
+    <label class="btn sm o" style="cursor:pointer">📷 Preuve photo<input type="file" accept="image/*" style="display:none" onchange="joindrePreuve('${esc(o.ref)}',this)"></label>
+    <button class="btn g sm" ${BUSY?"disabled":""} onclick="cloturerLivraison('${esc(o.ref)}')">✓ Clôturer Livraison OK</button>
+   `:""}
+  </div>
+ </div>`;
+}
+
+function render(){
+ const _wasSearch=document.activeElement&&document.activeElement.id==="n4Search";
+ const _sPos=_wasSearch?document.activeElement.selectionStart:null;
+ const app=$("app");
+ document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.getAttribute("data-i18n");if(k)el.textContent=T(k);});
+ if(window.SOCLE_FEDERATEUR&&window.SOCLE_FEDERATEUR.appliquerAdaptationAppareil){
+  const prof=window.SOCLE_FEDERATEUR.appliquerAdaptationAppareil();
+  const t=(prof&&typeof prof==="object")?prof.type:prof;
+  $("devBadge").textContent=(t==="android"?"📱 Android":t==="tablette"?"📲 Tablette":"💻 Ordinateur");
+ }
+ if(!SESSION||!SESSION.access_token){
+  $("userBox").innerHTML="";
+  app.innerHTML=`<div class="login-box">
+   <h2 style="margin-top:0">${T("loginTitle")}</h2>
+   <p style="font-size:13px;color:var(--mut)">${T("loginHint")}</p>
+   <input id="lEmail" type="email" autocomplete="username" placeholder="E-mail Supabase (ex: livreur@domaine.mg)">
+   <input id="lPass" type="password" autocomplete="current-password" placeholder="Mot de passe Supabase">
+   <button id="lBtn" class="btn" style="width:100%;justify-content:center" onclick="loginN4()">${T("loginBtn")}</button>
+   <div id="lErr" style="color:var(--red);font-size:13px;margin-top:8px"></div>
+   <div class="note">Règle DEV-31 : 100 % des commandes et validations passent par Supabase (<code>boutique_orders</code>, <code>livreur_audit_log</code>, RPC <code>n4_transition_order</code>). Une référence Trans ID seule ne valide jamais un paiement.</div>
+  </div>`;
+  return;
+ }
+ const userEmail=(SESSION.user&&SESSION.user.email)||"Équipe";
+ $("userBox").innerHTML=`<span style="font-size:13px;font-weight:600">🚚 ${esc(userEmail)}</span> <button class="btn sm o" onclick="logoutN4()">${T("logout")}</button>`;
+ const q=SEARCH_Q.trim().toLowerCase();
+ const pool=q?ORDERS.filter(o=>[o.ref,o.client,o.tel,o.adresse,o.transId,o.operateurMm].some(v=>String(v||"").toLowerCase().includes(q))):ORDERS;
+ const cWait=pool.filter(o=>o.statutOp==="ATTENTE_VERIF_DEPOT"||o.statutOp==="EN_DOUTE");
+ const cPrep=pool.filter(o=>o.statutOp==="PREPARATION_N1"||o.statutOp==="DEPOT_VALIDE");
+ const cReady=pool.filter(o=>o.statutOp==="PRET_A_LIVRER");
+ const cDone=pool.filter(o=>o.statutOp==="LIVRAISON_OK");
+
+ let body="";
+ if(TAB==="wait")body=cWait.length?cWait.map(renderOrderCard).join(""):'<div class="card">Aucune commande en attente de contrôle Mobile Money sur Supabase.</div>';
+ else if(TAB==="prep")body=cPrep.length?cPrep.map(renderOrderCard).join(""):'<div class="card">Aucune commande en préparation dans Logiciel N°1.</div>';
+ else if(TAB==="ready")body=cReady.length?cReady.map(renderOrderCard).join(""):'<div class="card">Aucune livraison prête pour le moment.</div>';
+ else if(TAB==="done")body=cDone.length?cDone.map(renderOrderCard).join(""):'<div class="card">Aucune livraison clôturée pour le moment.</div>';
+ else body=AUDIT.length?AUDIT.map(a=>`<div class="card" style="padding:10px 14px"><b>${esc(a.order_ref)}</b> · <span class="pill prep">${esc(a.action)}</span> <small style="color:var(--mut)">${esc(a.created_at?new Date(a.created_at).toLocaleString("fr-FR"):"")} · ${esc(a.actor_email||"")}</small><div style="font-size:13px;margin-top:4px">${esc(a.details&&a.details.note||"")}${a.details&&a.details.has_preuve?" · 📷 Preuve jointe":""}</div></div>`).join(""):'<div class="card">Journal d’audit vide.</div>';
+
+ app.innerHTML=`
+  ${LAST_ERR?`<div class="err-bar">⚠ ${esc(LAST_ERR)}</div>`:""}
+  <div class="kpis">
+   <div class="kpi"><small>${T("tWait")}</small><b>${cWait.length}</b></div>
+   <div class="kpi"><small>${T("tPrep")}</small><b>${cPrep.length}</b></div>
+   <div class="kpi"><small>${T("tReady")}</small><b>${cReady.length}</b></div>
+   <div class="kpi"><small>${T("tDone")}</small><b>${cDone.length}</b></div>
+  </div>
+  <div class="toolbar-n4"><input class="inp" id="n4Search" value="${esc(SEARCH_Q)}" placeholder="Rechercher : réf CMD, client, tél, Trans ID Mobile Money…" oninput="SEARCH_Q=this.value;render()"><button class="btn sm o" onclick="exportCsvN4()">⬇ Export CSV</button></div>
+  <div class="tabs">
+   <button class="${TAB==="wait"?"on":""}" onclick="TAB='wait';render()">${T("tWait")} (${cWait.length})</button>
+   <button class="${TAB==="prep"?"on":""}" onclick="TAB='prep';render()">${T("tPrep")} (${cPrep.length})</button>
+   <button class="${TAB==="ready"?"on":""}" onclick="TAB='ready';render()">${T("tReady")} (${cReady.length})</button>
+   <button class="${TAB==="done"?"on":""}" onclick="TAB='done';render()">${T("tDone")} (${cDone.length})</button>
+   <button class="${TAB==="audit"?"on":""}" onclick="TAB='audit';render()">${T("tAudit")} (${AUDIT.length})</button>
+  </div>
+  ${body}
+ `;
+ if(_wasSearch){const el=$("n4Search");if(el){el.focus();try{if(_sPos!=null)el.setSelectionRange(_sPos,_sPos);}catch(e){}}}
+}
+
+function actualiser(msg){
+ fetchCompanySettings();
+ if(SESSION)fetchFromSupabase(msg);
+ else render();
+}
+function toggleTheme(){
+ const cur=document.documentElement.getAttribute("data-theme");
+ const next=cur==="dark"?"light":"dark";
+ document.documentElement.setAttribute("data-theme",next);
+ try{localStorage.setItem("n4_theme",next)}catch(e){}
+ $("themeBtn").textContent=next==="dark"?"☀️":"🌙";
+}
+$("langSel").value=LANG;
+$("langSel").addEventListener("change",e=>{LANG=e.target.value;try{localStorage.setItem("n4_lang",LANG);}catch(err){}render();});
+const stTheme=localStorage.getItem("n4_theme");
+if(stTheme){document.documentElement.setAttribute("data-theme",stTheme);$("themeBtn").textContent=stTheme==="dark"?"☀️":"🌙";}
+if(window.SOCLE_FEDERATEUR&&window.SOCLE_FEDERATEUR.surEvenementSync){
+ window.SOCLE_FEDERATEUR.surEvenementSync(()=>actualiser(false));
+}
+(function(){
+ let y0=0,pull=false;
+ window.addEventListener("touchstart",e=>{if(window.scrollY<=2&&e.touches[0]){y0=e.touches[0].clientY;pull=true;}},{passive:true});
+ window.addEventListener("touchmove",e=>{if(pull&&e.touches[0]&&e.touches[0].clientY-y0>38)$("ptr").style.height="30px";},{passive:true});
+ window.addEventListener("touchend",()=>{if(pull){pull=false;if($("ptr").style.height==="30px"){$("ptr").style.height="0px";actualiser(true);}}});
+})();
+if("serviceWorker"in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}
+function _majOnlineN4(){const b=$("offlineBar");if(b)b.classList.toggle("on",!navigator.onLine);}
+window.addEventListener("online",()=>{_majOnlineN4();actualiser(true);});
+window.addEventListener("offline",_majOnlineN4);
+_majOnlineN4();
+loadSession();
+fetchCompanySettings();
+if(SESSION){startPolling();fetchFromSupabase(false);}else{render();}
+</script>
+<script>
+/* Langue choisie dans le sélecteur -> attribut data-langue (lu par le traducteur). */
+(function(){ var s=document.getElementById('langSel');
+  function a(l){ document.documentElement.setAttribute('data-langue', l||'fr'); }
+  a((s&&s.value)||localStorage.getItem('n4_lang')||localStorage.getItem('socle_dev31_lang')||'fr');
+  if(s) s.addEventListener('change', function(){ a(s.value); }); })();
+</script>
+<script src="./messages-n34.js"></script>
+<script src="./i18n-n34.js"></script>
+<script src="./traduction.js"></script>
+</body>
+</html>

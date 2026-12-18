@@ -1,6 +1,6 @@
 {
   "version": "3.2.5",
-  "revision": 9,
-  "date": "2026-12-13",
-  "notes": "DEV-31 — Marketing Automatique V3.2.5. Espace « Liaison N°1 ⇄ N°2 » : le pont entre le centre et le terrain devient visible en un seul écran. Navigation regroupée, versions alignées entre les deux logiciels, écran « À propos » corrigé (DEV-31, migrations 001 → 030). Console réseau inchangée sur le fond : prix P1–P4, paliers et modules par vendeur, appareils et codes d’appairage."
+  "revision": 10,
+  "date": "2026-12-16",
+  "notes": "DEV-31 / DEV-32+ — Socle fédérateur unique (V3.2.5 r25/s032), boîte de réception unifiée (demandes + chat groupe), Audit Pré-Production, Règles d’or DEV-08, menu N°1 épuré (<25 entrées) et résilience hors-ligne renforcée."
 }

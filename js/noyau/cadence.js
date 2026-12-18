@@ -1,12 +1,18 @@
-/* CADENCE DE SYNCHRONISATION — décidée pour un usage gratuit.
+/* CADENCE DE SYNCHRONISATION — pilotée par le Socle Fédérateur (quota gratuit).
    - Actif de 6 h à 18 h (heure de Madagascar), application visible, Internet disponible.
-   - Toutes les 30 secondes : envoi de la file d'attente et lecture des changements.
-   - Hors de cette plage : aucune synchronisation automatique (les actions manuelles restent possibles).
+   - Lit ses paramètres dans SOCLE_FEDERATEUR.limites (ou repli 30 s / 6 h–18 h).
    - Jamais de redessin pendant une saisie (un champ en cours ne doit pas être effacé). */
 (function () {
   'use strict';
   var R = (window.RESEAU = window.RESEAU || {});
-  var C = { intervalleMs: 30000, debutHeure: 6, finHeure: 18, fuseau: 'Indian/Antananarivo' };
+  var L = (window.SOCLE_FEDERATEUR && window.SOCLE_FEDERATEUR.limites) || {};
+  var H = L.horairesSync || {};
+  var C = {
+    intervalleMs: (L.syncDonneesSec || 30) * 1000,
+    debutHeure: H.debut != null ? H.debut : 6,
+    finHeure: H.fin != null ? H.fin : 18,
+    fuseau: 'Indian/Antananarivo'
+  };
   function heure(d) {
     var s = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', hour12: false, timeZone: C.fuseau }).format(d);
     return Number(String(s).replace(/\D/g, '').slice(0, 2)) % 24;
@@ -31,7 +37,6 @@
     },
     arreter: function () { if (this.minuteur) { clearInterval(this.minuteur); this.minuteur = null; } }
   };
-  /* Au retour sur l'application, une synchronisation immédiate (si on est dans la plage). */
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && R.cadence.tache && R.cadence.dansPlage(new Date())) { try { R.cadence.tache(); } catch (e) { /* ignoré */ } }
   });

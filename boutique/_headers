@@ -1,0 +1,30 @@
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/n1/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/boutique/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/livreur/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/index.html
+  Cache-Control: no-cache, must-revalidate
+
+/n1/index.html
+  Cache-Control: no-cache, must-revalidate
+
+/boutique/index.html
+  Cache-Control: no-cache, must-revalidate
+
+/livreur/index.html
+  Cache-Control: no-cache, must-revalidate
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), geolocation=(), microphone=(), payment=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains

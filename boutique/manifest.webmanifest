@@ -1,0 +1,10 @@
+{
+  "name": "Boutique en ligne — DEV-31 V3.2.5",
+  "short_name": "Boutique",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f6fc",
+  "theme_color": "#0a3a9c",
+  "lang": "fr",
+  "description": "Boutique en ligne connectée en temps réel au stock et aux tarifs Supabase."
+}

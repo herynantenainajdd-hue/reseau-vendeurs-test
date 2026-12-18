@@ -10,7 +10,7 @@
 
   /* ---------- panier (brouillon conservé sur l'appareil) ---------- */
   function cleBrouillon() { return 'reseau-vendeurs-brouillon:' + etat.compte.id; }
-  function nouveauPanier() { return { cle: O.uuid(), lignes: [], client_id: 'cli-comptoir', creer: false, nom: '', tel: '', mode: (etat.prefs && etat.prefs.modePaiement) || 'Espèces', devise: 'MGA', recu: null, reference: '', echeance: '' }; }
+  function nouveauPanier() { return { cle: O.uuid(), lignes: [], client_id: 'cli-comptoir', creer: false, nom: '', tel: '', mode: (etat.prefs && etat.prefs.modePaiement) || 'Espèces', devise: 'MGA', recu: null, reference: '', echeance: '', note: '' }; }
   function chargerPanier() { try { var s = localStorage.getItem(cleBrouillon()); etat.panier = s ? Object.assign(nouveauPanier(), JSON.parse(s)) : nouveauPanier(); } catch (e) { etat.panier = nouveauPanier(); } }
   function sauverPanier() { try { if (etat.panier.lignes.length) localStorage.setItem(cleBrouillon(), JSON.stringify(etat.panier)); else localStorage.removeItem(cleBrouillon()); } catch (e) { /* ignoré */ } }
   function nbPanier() { return etat.panier ? etat.panier.lignes.length : 0; }
@@ -100,6 +100,7 @@
     var ch = { idempotency_key: p.cle, total_attendu: t.total, paiement: pay.payload, lignes: p.lignes.map(function (l) { return { variante_id: l.variante_id, quantite: l.quantite, remise: l.remise || 0 }; }) };
     if (p.creer) ch.nouveau_client = { nom: p.nom, telephone: p.tel }; else ch.client_id = p.client_id;
     if (t.total - pay.mga > 0 && p.echeance) ch.echeance = p.echeance;
+    if (p.note && p.note.trim()) ch.note = p.note.trim();
     appel('validate_sale', ch).then(function (r) {
       etat.conf = r; etat.panier = nouveauPanier(); sauverPanier(); etat.enCours = false; toast(r.rejoue ? 'Cette vente était déjà enregistrée.' : 'Vente validée.');
       if (imprimer) { etat.imprimerApres = true; aller('facture', r.facture_id); } else rendre();
@@ -123,34 +124,51 @@
   }
   function sectionVente(cat, par, clients) {
     var p = etat.panier, today = O.dateLocale(R.horloge.maintenant());
+    var echDefDate = O.dateLocale(new Date(R.horloge.maintenant().getTime() + (Number(par.echeance_defaut_jours) || 15) * 86400000));
     var opts = clients.map(function (c) { return '<option value="' + c.id + '"' + (!p.creer && p.client_id === c.id ? ' selected' : '') + '>' + h(c.nom) + (c.partage ? ' (commun)' : '') + '</option>'; }).join('');
     if (!p.creer && !clients.some(function (c) { return c.id === p.client_id; })) p.client_id = 'cli-comptoir';
     var vars = cat.map(function (pr) { return '<optgroup label="' + h(pr.nom) + '">' + pr.variantes.map(function (v) { return '<option value="' + v.id + '"' + (v.statut === 'epuise' ? ' disabled' : '') + '>' + h(v.libelle) + ' — ' + mga(v.prix) + (v.stock_disponible != null ? ' — stock ' + O.nombreFr(v.stock_disponible) + ' ' + h(pr.unite) : '') + '</option>'; }).join('') + '</optgroup>'; }).join('');
     var rapides = cat.slice(0, 4).map(function (pr) { var v = pr.variantes.filter(function (x) { return x.statut !== 'epuise'; })[0]; return v ? '<button class="fant petit-b" data-act="ajout-rapide" data-vid="' + v.id + '">+ ' + h(pr.nom) + '</button>' : ''; }).join('');
+    var palier = (etat.compte && etat.compte.palier_prix) || 'P1';
     var lignes = p.lignes.length ? p.lignes.map(function (l) {
       var x = etat.index[l.variante_id], v = x.v, pr = x.p, tot = C.totalLigne(l.quantite, v.prix, l.remise || 0), plaf = C.plafondRemise(l.quantite, v.prix, v.remise_max_pct), sur = pr.type === 'produit' && l.quantite > v.stock_disponible;
-      return '<div class="ligne" style="align-items:flex-start"><div style="flex:1"><b>' + h(pr.nom) + '</b> <span class="muted">' + h(v.libelle) + '</span><div class="petit muted">Prix officiel : ' + nb(v.prix) + ' / ' + h(pr.unite) + '</div>' +
-        '<div class="qte" style="margin-top:8px"><button class="sec" data-act="qte-moins" data-vid="' + v.id + '">−</button><input id="ql-' + v.id + '" inputmode="decimal" value="' + l.quantite + '" data-ch="qte" data-vid="' + v.id + '" aria-label="Quantité"><button class="sec" data-act="qte-plus" data-vid="' + v.id + '">+</button></div>' +
-        (v.remise_max_pct > 0 ? '<label for="rm-' + v.id + '" class="petit">Remise en Ar (maximum ' + O.nombreFr(plaf) + ')</label><input id="rm-' + v.id + '" inputmode="numeric" placeholder="0" value="' + (l.remise || '') + '" data-ch="rem" data-vid="' + v.id + '">' : '') +
-        (sur ? '<div class="alerte rouge">Stock insuffisant : ' + O.nombreFr(v.stock_disponible) + ' ' + h(pr.unite) + ' disponible(s).</div>' : '') + '</div><div class="droite">' + nb(tot) + '<br><button class="danger petit-b" data-act="retirer" data-vid="' + v.id + '">🗑</button></div></div>';
+      return '<div class="ln-n2">' +
+        '<div class="ln-n2-grid">' +
+          '<div class="ln-n2-prod"><label>Produit / service</label><div class="ln-n2-val"><b>' + h(pr.nom) + '</b> <span class="muted">· ' + h(v.libelle) + '</span></div></div>' +
+          '<div><label for="ql-' + v.id + '">Quantité (' + h(pr.unite || 'u') + ')</label><div class="qte"><button class="sec" data-act="qte-moins" data-vid="' + v.id + '">−</button><input id="ql-' + v.id + '" inputmode="decimal" value="' + l.quantite + '" data-ch="qte" data-vid="' + v.id + '" aria-label="Quantité"><button class="sec" data-act="qte-plus" data-vid="' + v.id + '">+</button></div></div>' +
+          '<div><label>Prix unitaire (' + h(palier) + ')</label><input value="' + h(mga(v.prix)) + '" disabled title="Tarif officiel fixé par le centre"></div>' +
+          '<div><label for="rm-' + v.id + '">Remise Ar' + (v.remise_max_pct > 0 ? ' (max ' + O.nombreFr(plaf) + ')' : '') + '</label>' +
+            (v.remise_max_pct > 0 ? '<input id="rm-' + v.id + '" inputmode="numeric" placeholder="0" value="' + (l.remise || '') + '" data-ch="rem" data-vid="' + v.id + '">' : '<input value="0" disabled>') + '</div>' +
+          '<div class="ln-n2-tot"><label>Montant</label><div class="ln-n2-amt">' + nb(tot) + '</div></div>' +
+          '<div class="ln-n2-del"><label>&nbsp;</label><button class="danger petit-b" data-act="retirer" data-vid="' + v.id + '" aria-label="Retirer la ligne">🗑</button></div>' +
+        '</div>' +
+        '<div class="ln-n2-info"><span>' + (pr.type === 'service' ? 'Service' : 'Stock : <b>' + O.nombreFr(v.stock_disponible) + ' ' + h(pr.unite) + '</b>') + '</span><span>Tarif appliqué : <b>' + h(palier) + ' · ' + mga(v.prix) + '</b></span></div>' +
+        (sur ? '<div class="alerte rouge" style="margin-top:6px">Stock insuffisant : ' + O.nombreFr(v.stock_disponible) + ' ' + h(pr.unite) + ' disponible(s).</div>' : '') +
+      '</div>';
     }).join('') : '<div class="centre muted petit" style="padding:14px">Le panier est vide : ajoutez un article ci-dessus, depuis le catalogue ou en scannant un code.</div>';
-    return '<section class="carte" id="sec-vente"><div class="entete-sec"><h2>🛒 Nouvelle vente · facture client</h2><span class="pastille-n">N° attribué à la validation</span>' + (p.lignes.length ? '<button class="fant petit-b" data-act="vider-panier">Vider</button>' : '') + '</div>' +
-      '<p class="muted petit">Entrez tout ici : le stock, les clients, le tableau de bord et les créances se mettent à jour automatiquement.</p>' +
-      '<div class="grille g4 m1"><div><label for="sel-client">Client</label><select id="sel-client" data-ch="pv" data-k="client_id">' + opts + '<option value="__nouveau"' + (p.creer ? ' selected' : '') + '>➕ Nouveau client…</option></select></div>' +
-      (p.creer ? '<div><label for="nc-nom">Nom (si nouveau)</label><input id="nc-nom" data-in="pv" data-k="nom" value="' + h(p.nom) + '" placeholder="ex : Mme Rasoa"></div><div><label for="nc-tel">Téléphone</label><input id="nc-tel" inputmode="tel" data-in="pv" data-k="tel" value="' + h(p.tel) + '" placeholder="034 …"></div>' : '') +
-      '<div><label>Date</label><input value="' + O.dateFr(R.horloge.maintenant()) + '" disabled></div></div>' +
-      '<div class="ajout-ligne"><div style="flex:1"><label for="al-var">Produit / service</label><select id="al-var">' + vars + '</select></div><div><label for="al-qte">Quantité</label><input id="al-qte" inputmode="decimal" value="1"></div><button data-act="ajouter-ligne">+ Ajouter une ligne</button></div>' +
-      '<div class="petit muted" style="margin:8px 0">Ajout rapide : ' + rapides + '</div>' +
+    return '<section class="carte pos-n2" id="sec-vente"><div class="entete-sec"><div><h2 style="margin:0">🛒 Nouvelle vente · facture client</h2><p class="muted petit" style="margin:4px 0 0">Entrez tout ici : le stock, les clients, le tableau de bord et les créances se mettent à jour automatiquement.</p></div><div class="rang"><span class="pastille-n">N° attribué à la validation</span>' + (p.lignes.length ? '<button class="fant petit-b" data-act="vider-panier">Vider</button>' : '') + '</div></div>' +
+      '<div class="grille g4 m1" style="margin-top:10px">' +
+        '<div><label for="sel-client">Client</label><select id="sel-client" data-ch="pv" data-k="client_id">' + opts + '<option value="__nouveau"' + (p.creer ? ' selected' : '') + '>➕ Nouveau client…</option></select></div>' +
+        '<div><label for="nc-nom">Nom (si nouveau)</label><input id="nc-nom" data-in="pv" data-k="nom" value="' + h(p.nom) + '" placeholder="ex : Mme Rasoa" ' + (p.creer ? '' : 'disabled') + '></div>' +
+        '<div><label for="nc-tel">Téléphone / adresse</label><input id="nc-tel" inputmode="tel" data-in="pv" data-k="tel" value="' + h(p.tel) + '" placeholder="034 …" ' + (p.creer ? '' : 'disabled') + '></div>' +
+        '<div><label>Date</label><input value="' + O.dateFr(R.horloge.maintenant()) + '" disabled></div>' +
+      '</div>' +
+      '<div id="cartLinesN2" style="margin-top:10px">' + lignes + '</div>' +
+      '<div class="ajout-ligne" style="margin-top:10px"><div style="flex:1"><label for="al-var">Produit / service</label><select id="al-var">' + vars + '</select></div><div><label for="al-qte">Quantité</label><input id="al-qte" inputmode="decimal" value="1"></div><button data-act="ajouter-ligne">+ Ajouter une ligne</button></div>' +
+      '<div class="petit muted" style="margin:8px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span>Ajout rapide :</span>' + rapides + '</div>' +
       '<div class="code-barres"><input id="code" placeholder="Scanner ou saisir le code…" data-kp="code" aria-label="Code-barres"><button class="sec" data-act="valider-code">OK</button>' + (('BarcodeDetector' in window && navigator.mediaDevices) ? '<button class="sec" data-act="camera">📷 Caméra</button>' : '') + '</div>' +
-      '<div class="petit muted" style="margin:6px 0 12px">Un lecteur USB ou Bluetooth saisit le code dans ce champ.</div>' + lignes +
-      '<div class="vente-grille"><div class="encart"><h3>Paiement</h3><div class="grille g2 m1"><div><label for="pv-mode">Mode de paiement</label><select id="pv-mode" data-ch="pv" data-k="mode">' + par.modes.map(function (m) { return '<option' + (m === p.mode ? ' selected' : '') + '>' + h(m) + '</option>'; }).join('') + '</select></div>' +
-      '<div><label for="pv-recu">Montant reçu</label><input id="pv-recu" inputmode="decimal" data-in="pv" data-k="recu" value="' + h(p.recu === null || p.recu === undefined ? (p.devise === 'MGA' && p.lignes.length ? totauxPanier().total : '') : p.recu) + '" placeholder="0"></div>' +
-      '<div><label for="pv-dev">Devise reçue</label><select id="pv-dev" data-ch="pv" data-k="devise">' + par.devises.map(function (d) { return '<option' + (d === p.devise ? ' selected' : '') + '>' + d + '</option>'; }).join('') + '</select></div>' +
-      '<div><label for="pv-ref">Référence (facultatif)</label><input id="pv-ref" data-in="pv" data-k="reference" value="' + h(p.reference) + '" placeholder="N° de transaction"></div></div>' +
-      '<div class="rang" style="margin:10px 0 0"><button class="sec petit-b" data-act="recu-exact">Montant exact</button><button class="sec petit-b" data-act="recu-credit">À crédit</button></div>' +
-      (p.devise !== 'MGA' ? '<div class="petit muted" style="margin-top:6px">Taux enregistré : 1 ' + p.devise + ' = ' + mga(par.taux[p.devise]) + (par.est_fictif ? " (valeur d'exemple)" : '') + '</div>' : '') +
-      '<label for="pv-ech">Échéance du reste à payer</label><input id="pv-ech" type="date" min="' + today + '" data-ch="pv" data-k="echeance" value="' + h(p.echeance) + '"><div class="petit muted">Si vide : ' + par.echeance_defaut_jours + ' jours.</div></div>' +
-      '<div class="encart" id="recap"></div></div></section>';
+      '<div class="vente-grille"><div class="encart">' +
+        '<div class="grille g2 m1"><div><label for="pv-mode">Mode de paiement</label><select id="pv-mode" data-ch="pv" data-k="mode">' + par.modes.map(function (m) { return '<option' + (m === p.mode ? ' selected' : '') + '>' + h(m) + '</option>'; }).join('') + '</select></div>' +
+        '<div><label for="pv-recu">Montant Reçu</label><input id="pv-recu" inputmode="decimal" data-in="pv" data-k="recu" value="' + h(p.recu === null || p.recu === undefined ? (p.devise === 'MGA' && p.lignes.length ? totauxPanier().total : '') : p.recu) + '" placeholder="0"></div></div>' +
+        '<div class="grille g2 m1" style="margin-top:8px"><div><label for="pv-dev">Devise reçue</label><select id="pv-dev" data-ch="pv" data-k="devise">' + par.devises.map(function (d) { return '<option' + (d === p.devise ? ' selected' : '') + '>' + d + '</option>'; }).join('') + '</select></div>' +
+        '<div><label for="pv-ref">Référence (facultatif)</label><input id="pv-ref" data-in="pv" data-k="reference" value="' + h(p.reference) + '" placeholder="N° de transaction"></div></div>' +
+        '<div class="grille g2 m1" style="margin-top:8px"><div><label>Monnaie de la facture</label><input value="Ariary (MGA)" disabled></div>' +
+        '<div><label>Frais de livraison / service</label><input value="' + h(mga(par.frais_defaut || 0)) + '" disabled title="Fixé par le centre"></div></div>' +
+        '<div class="rang" style="margin:10px 0 0"><button class="sec petit-b" data-act="recu-exact">Montant exact</button><button class="sec petit-b" data-act="recu-credit">À crédit</button></div>' +
+        (p.devise !== 'MGA' ? '<div class="petit muted" style="margin-top:6px">Taux enregistré : 1 ' + p.devise + ' = ' + mga(par.taux[p.devise]) + (par.est_fictif ? " (valeur d'exemple)" : '') + '</div>' : '') +
+        '<div style="margin-top:8px"><label for="pv-ech">Échéance du reste à payer</label><input id="pv-ech" type="date" min="' + today + '" data-ch="pv" data-k="echeance" value="' + h(p.echeance || echDefDate) + '"></div>' +
+        '<div style="margin-top:8px"><label for="pv-note">Note sur la facture (facultatif)</label><input id="pv-note" data-in="pv" data-k="note" value="' + h(p.note || '') + '" placeholder="ex : livraison prévue samedi"></div>' +
+      '</div><div class="encart" id="recap"></div></div></section>';
   }
 
   /* ---------- factures & tickets ---------- */
@@ -210,19 +228,62 @@
     return t + 'Total : ' + mga(f.total_net) + '\nPayé : ' + mga(f.encaisse) + '\nReste dû : ' + mga(f.solde) + '\nStatut : ' + f.statut_libelle + '\n(Document de démonstration)';
   }
   function htmlFacture(f, par) {
-    var tr = f.lignes.map(function (l) {
-      return '<tr><td>' + h(l.produit_nom) + (l.variante_libelle ? '<br><span class="muted">' + h(l.variante_libelle) + '</span>' : '') + (l.retourne_qte ? '<br><span class="muted">dont ' + O.nombreFr(l.retourne_qte) + ' retourné(s)</span>' : '') + '</td><td class="num">' + O.nombreFr(l.quantite) + ' ' + h(l.unite) + '</td><td class="num">' + mga(l.prix_unitaire) + '</td><td class="num">' + (l.remise ? '−' + mga(l.remise) : '—') + '</td><td class="num">' + mga(l.total_ligne) + '</td></tr>';
+    var S = window.SOCLE_FEDERATEUR;
+    var cfg = S && S.lireModeleFacture ? S.lireModeleFacture(par) : {
+      name: (par && par.entreprise_nom) || 'Entreprise',
+      addr: (par && par.entreprise_contact) || '',
+      color: '#0D6B4F', format: 'A4', title: 'FACTURE',
+      showTva: true, showRemise: true, showStamp: true, showPayments: true, showWords: true, showSign: true,
+      payInfo: '', conditions: '', footer: ''
+    };
+    var fmtPref = (etat.prefs && etat.prefs.impression) ? String(etat.prefs.impression).toLowerCase() : '';
+    var fmt = fmtPref === 'ticket' ? 'ticket' : String(cfg.format || 'A4').toLowerCase();
+    var initNom = String(cfg.logo || cfg.name || 'ME').replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase() || 'ME';
+    var logo = cfg.logoImg ? '<img src="' + h(cfg.logoImg) + '" alt="Logo">' : h(initNom);
+    var ids = [cfg.nif && ('NIF : ' + cfg.nif), cfg.stat && ('STAT : ' + cfg.stat), cfg.rcs && ('RCS : ' + cfg.rcs)].filter(Boolean).join(' · ');
+    var coord = [cfg.addr || (par && par.entreprise_contact), [cfg.phone && ('Tél. ' + cfg.phone), cfg.email].filter(Boolean).join(' · '), ids].filter(Boolean).join('\n');
+    var showR = cfg.showRemise !== false && f.lignes.some(function (l) { return +l.remise > 0; });
+    var rows = f.lignes.map(function (l, i) {
+      return '<tr><td class="l">' + (i + 1) + '</td><td class="l"><b>' + h(l.produit_nom) + '</b>' + (l.variante_libelle ? '<br><small style="color:#5b6762">' + h(l.variante_libelle) + '</small>' : '') + (l.retourne_qte ? '<br><small style="color:#A93A2E">dont ' + O.nombreFr(l.retourne_qte) + ' retourné(s)</small>' : '') + '</td>' +
+        '<td>' + O.nombreFr(l.quantite) + '</td><td class="l col-u">' + h(l.unite || '') + '</td><td>' + mga(l.prix_unitaire) + '</td>' +
+        (showR ? '<td class="col-r">' + (l.remise ? '−' + mga(l.remise) : '—') + '</td>' : '') + '<td><b>' + mga(l.total_ligne) + '</b></td></tr>';
     }).join('');
-    var pays = f.paiements.length ? f.paiements.map(function (p) {
-      return '<div class="ligne" style="padding:6px 0"><span>' + O.dateHeureFr(p.date) + ' · ' + h(p.mode) + (p.devise !== 'MGA' ? ' (' + O.nombreFr(p.montant) + ' ' + p.devise + ')' : '') + (p.reference ? ' · ' + h(p.reference) : '') + '</span><b>' + (p.type === 'remboursement' ? '' : '') + mga(p.montant_mga) + '</b></div>';
-    }).join('') : '<div class="muted petit">Aucun paiement enregistré.</div>';
-    return '<article class="facture" id="zone-facture"><div class="entete-facture"><div><h2>' + h(par.entreprise_nom) + '</h2><div class="petit muted">' + h(par.entreprise_contact) + '</div></div><div class="droite"><h2>FACTURE</h2><b>' + h(f.numero) + '</b><div class="petit muted">Date : ' + O.dateFr(f.date) + (f.echeance && f.solde > 0 ? '<br>Échéance : ' + O.dateFr(f.echeance) : '') + '</div></div></div>' +
-      '<div class="petit" style="margin-top:10px">Votre vendeur : ' + h(U.nomDe(etat.compte.id, f.vendeur_nom) || 'Espace ' + f.seller_no) + '<br>Client : <b>' + h(f.client.nom) + '</b>' + (f.client.telephone ? ' · ' + h(f.client.telephone) : '') + '</div>' +
-      '<div class="scroll-x"><table><thead><tr><th>Article</th><th class="num">Qté</th><th class="num">Prix unit.</th><th class="num">Remise</th><th class="num">Total</th></tr></thead><tbody>' + tr + '</tbody></table></div>' +
-      '<div class="tab-total"><div class="ligne"><span>Sous-total</span><b>' + mga(f.sous_total_brut) + '</b></div>' + (f.remises ? '<div class="ligne"><span>Remises</span><b>− ' + mga(f.remises) + '</b></div>' : '') + (f.frais ? '<div class="ligne"><span>Frais</span><b>' + mga(f.frais) + '</b></div>' : '') + (f.taxes ? '<div class="ligne"><span>Taxes (' + f.taxe_pct + ' %)</span><b>' + mga(f.taxes) + '</b></div>' : '') +
-      (f.retourne_mga ? '<div class="ligne"><span>Avoir (retours)</span><b>− ' + mga(f.retourne_mga) + '</b></div>' : '') + '<div class="ligne grand"><span>Total</span><b>' + mga(f.total_net) + '</b></div><div class="ligne"><span>Payé</span><b>' + mga(f.encaisse) + '</b></div><div class="ligne"><span>Solde restant</span><b>' + mga(f.solde) + '</b></div></div>' +
-      '<h4 style="margin:12px 0 4px">Paiements</h4>' + pays + '<div style="margin-top:10px">' + badge(f.statut, f.statut_libelle, f.en_retard) + (f.annulee && f.motif_annulation ? ' <span class="petit muted">Motif : ' + h(f.motif_annulation) + '</span>' : '') + '</div>' +
-      (etat.prefs && etat.prefs.piedFacture ? '<div class="pied-facture">' + h(etat.prefs.piedFacture) + '</div>' : '') + (par.est_fictif ? '<div class="filigrane">Document de DÉMONSTRATION — données fictives, sans valeur légale ni comptable.</div>' : '') + '</article>';
+    function L(a, b, c) { return '<div' + (c ? ' class="' + c + '"' : '') + '><span>' + a + '</span><b>' + b + '</b></div>'; }
+    var tot = L('Sous-total', mga(f.sous_total_brut)) +
+      (f.remises ? L('Remises', '−' + mga(f.remises)) : '') +
+      (f.frais ? L('Frais de livraison / service', mga(f.frais)) : '') +
+      ((f.taxes || cfg.showTva) ? L(h(cfg.tvaLabel || 'TVA') + ' (' + (f.taxe_pct || 0) + ' %)', mga(f.taxes || 0)) : '') +
+      (f.retourne_mga ? L('Avoir (retours)', '−' + mga(f.retourne_mga)) : '') +
+      L('MONTANT TOTAL', mga(f.total_net), 'gt') +
+      L('Montant Reçu', mga(f.encaisse)) +
+      L(f.solde > 0 ? 'Reste à payer' : 'Solde restant', mga(f.solde), 'rest' + (f.solde <= 0 ? ' z' : ''));
+    var pays = (cfg.showPayments !== false && f.paiements.length) ? '<div class="ipay"><b style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ia)">Paiements</b><table><tbody>' +
+      f.paiements.map(function (p) {
+        return '<tr><td class="l">' + O.dateHeureFr(p.date) + ' · ' + h(p.mode) + (p.devise !== 'MGA' ? ' (' + O.nombreFr(p.montant) + ' ' + p.devise + ')' : '') + (p.reference ? ' · ' + h(p.reference) : '') + '</td><td><b>' + mga(p.montant_mga) + '</b></td></tr>';
+      }).join('') + '</tbody></table></div>' : '';
+    var stKey = f.annulee ? 'impayee' : f.solde <= 0 ? 'payee' : f.encaisse > 0 ? 'partielle' : 'impayee';
+    var stLbl = f.annulee ? 'ANNULÉE' : (f.statut_libelle || (stKey === 'payee' ? 'PAYÉE' : stKey === 'partielle' ? 'PARTIELLE' : 'IMPAYÉE')).toUpperCase();
+    var mots = (cfg.showWords !== false && S && S.montantEnLettres) ? '<div class="iwords">Arrêtée la présente facture à la somme de : <b>' + h(S.montantEnLettres(f.total_net, 'MGA')) + '</b>.</div>' : '';
+    var vendeurNom = U.nomDe(etat.compte.id, f.vendeur_nom) || ('Vendeur N°' + (f.seller_no || etat.compte.seller_no || 2));
+    var piedCustom = (etat.prefs && etat.prefs.piedFacture) ? etat.prefs.piedFacture : cfg.footer;
+    return '<article class="facture inv ' + (fmt === 'a4' ? '' : fmt) + '" id="zone-facture" style="--ia:' + h(cfg.color || '#0D6B4F') + '"><div class="ibar"></div>' +
+      (cfg.showStamp !== false ? '<div class="istamp ' + stKey + '">' + h(stLbl) + '</div>' : '') +
+      '<div class="itop"><div class="ico"><div class="ilogo">' + logo + '</div><div><p class="iname">' + h(cfg.name || par.entreprise_nom) + '</p>' +
+      (cfg.slogan ? '<div class="islog">' + h(cfg.slogan) + '</div>' : '') +
+      (coord ? '<div class="iadr">' + h(coord) + '</div>' : '') + '</div></div>' +
+      '<div class="ititle"><h2>' + h(fmt === 'ticket' ? 'TICKET DE CAISSE' : (cfg.title || 'FACTURE')) + '</h2><div class="imeta"><span>N°</span><b>' + h(f.numero) + '</b><span>Date</span><b>' + O.dateFr(f.date) + '</b>' +
+      (f.echeance && f.solde > 0 ? '<span>Échéance</span><b>' + O.dateFr(f.echeance) + '</b>' : '') + '</div></div></div>' +
+      '<div class="iparties"><div class="ibox"><h4>Facturé à</h4><p><b>' + h(f.client.nom) + '</b>' + (f.client.telephone ? '\n' + h(f.client.telephone) : '') + '</p></div>' +
+      '<div class="ibox"><h4>Émis par</h4><p><b>' + h(vendeurNom) + '</b>\nStatut : ' + h(f.statut_libelle || stLbl) + (f.annulee && f.motif_annulation ? '\nMotif : ' + h(f.motif_annulation) : '') + '</p></div></div>' +
+      '<div class="scroll-x"><table><thead><tr><th class="l" style="width:34px">N°</th><th class="l">Désignation</th><th>Qté</th><th class="l col-u">Unité</th><th>Prix unitaire</th>' +
+      (showR ? '<th class="col-r">Remise</th>' : '') + '<th>Montant</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="ibot"><div>' + mots + pays +
+      (cfg.payInfo ? '<div class="icond"><b>Moyens de paiement :</b> ' + h(cfg.payInfo) + '</div>' : '') +
+      (cfg.conditions ? '<div class="icond"><b>Conditions :</b> ' + h(cfg.conditions) + '</div>' : '') +
+      '</div><div class="itot">' + tot + '</div></div>' +
+      (cfg.showSign !== false ? '<div class="isign"><div>Signature du client</div><div>Cachet et signature du vendeur</div></div>' : '') +
+      '<div class="ifoot">' + h(piedCustom || '') + (piedCustom ? ' · ' : '') + h(cfg.name || par.entreprise_nom || '') + '</div>' +
+      (par.est_fictif ? '<div class="filigrane">Document de DÉMONSTRATION — données fictives, sans valeur légale ni comptable.</div>' : '') + '</article>';
   }
   VUES.facture = function () {
     return Promise.all([appel('get_invoice', { facture_id: etat.param }), appel('get_parametres_vente')]).then(function (r) {

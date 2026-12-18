@@ -14,7 +14,7 @@
   var ACTIONS_JOURNAL = { 'vente.valider': 'Vente validée', 'paiement.enregistrer': 'Paiement enregistré', 'paiement.client': 'Encaissement client', 'client.creer': 'Client créé', 'client.modifier': 'Client modifié', 'annulation.demander': "Demande d'annulation",
     'retour.demander': 'Demande de retour', 'remboursement.enregistrer': 'Remboursement', 'annulation.approuver': 'Annulation approuvée', 'retour.approuver': 'Retour approuvé' };
   var LIB = {
-    theme: { auto: "Automatique (selon l'appareil)", light: 'Clair', dark: 'Sombre' }, taille: { normal: 'Normale', grand: 'Grande', 'tres-grand': 'Très grande' },
+    theme: { auto: "Automatique (selon l'appareil)", light: 'Clair', dark: 'Sombre' }, langue: { fr: 'Français', mg: 'Malagasy', en: 'English' }, taille: { normal: 'Normale', grand: 'Grande', 'tres-grand': 'Très grande' },
     verrouillage: { 60: '1 minute', 180: '3 minutes', 300: '5 minutes', 900: '15 minutes', 1800: '30 minutes' },
     accueil: { accueil: 'Tableau de bord', catalogue: 'Catalogue & stock', ventes: 'Ventes & factures', clients: 'Clients & créances', vente: 'Nouvelle vente' }, impression: { a4: 'Facture A4', ticket: 'Ticket de caisse 80 mm' }
   };
@@ -34,7 +34,8 @@
   }
   function preferences() {
     var p = etat.prefs, P_ = P.choix;
-    return '<div class="carte"><h3>Apparence</h3>' + reglage('Thème', 'Clair, sombre ou selon l\'appareil.', sel('theme', P_.theme, function (v) { return LIB.theme[v]; })) +
+    return '<div class="carte"><h3>Apparence</h3>' + reglage('Langue / Fiteny / Language', 'Français, Malagasy ou English.', sel('langue', P_.langue || ['fr', 'mg', 'en'], function (v) { return (LIB.langue && LIB.langue[v]) || v; })) +
+      reglage('Thème', 'Clair, sombre ou selon l\'appareil.', sel('theme', P_.theme, function (v) { return LIB.theme[v]; })) +
       reglage('Taille du texte', 'Plus lisible en plein soleil.', sel('taille', P_.taille, function (v) { return LIB.taille[v]; })) + reglage('Affichage compact', 'Réduit les marges pour voir plus de lignes.', interr('compact')) + '</div>' +
       '<div class="carte"><h3>Fonctionnement</h3>' + reglage('Page de démarrage', 'Affichée à chaque connexion.', sel('accueil', P_.accueil, function (v) { return LIB.accueil[v]; })) +
       reglage('Période du tableau de bord', 'Période affichée par défaut.', sel('periode', P_.periode, periodeLib)) + reglage('Confirmer avant de valider une vente', 'Évite les validations par erreur.', interr('confirmer')) +
@@ -88,7 +89,7 @@
   Object.assign(CHANGES, {
     pref: function (el) {
       var k = el.dataset.k, v = el.type === 'checkbox' ? el.checked : el.value; if (k === 'verrouillage') v = Number(v);
-      enregistrerPref(k, v); toast('Préférence enregistrée.'); if (k === 'theme' || k === 'taille' || k === 'compact' || k === 'impression') rendre();
+      enregistrerPref(k, v); toast('Préférence enregistrée.'); if (k === 'theme' || k === 'langue' || k === 'taille' || k === 'compact' || k === 'impression') rendre();
     },
     restaure: function (el) {
       var f = el.files && el.files[0]; if (!f) return;
@@ -102,4 +103,9 @@
       }, function () { toast('Lecture du fichier impossible.', true); });
     }
   });
+  /* I7 : enveloppes déposées par d'autres modules (v324), appliquées ici, dans n'importe quel ordre. */
+  U.enveloppesCompte = U.enveloppesCompte || [];
+  U.compteMonte = true;
+  U.enveloppesCompte.forEach(function (f) { VUES.compte = f(VUES.compte); });
+  U.enveloppesCompte = [];
 })();

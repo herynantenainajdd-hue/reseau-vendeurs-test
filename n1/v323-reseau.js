@@ -39,12 +39,13 @@
 
   /* Réseau officiel : adresse du projet + clé PUBLIQUE. Pré-remplis pour que la console
      s'ouvre déjà sur le bon projet ; un autre réseau enregistré reste prioritaire. */
-  var DEFAUT = { url: 'https://dyjnkmpqxmcdelhgtllx.supabase.co', anon: 'sb_publishable_g5oBiucWle7hdUB3_SJUlw_fVgpricu' };
+  var _sf = (window.SOCLE_FEDERATEUR && window.SOCLE_FEDERATEUR.reseauOfficiel) || {};
+  var DEFAUT = { url: _sf.url || 'https://dyjnkmpqxmcdelhgtllx.supabase.co', anon: _sf.clePublique || 'sb_publishable_g5oBiucWle7hdUB3_SJUlw_fVgpricu' };
   function cfg() {
     var c = {};
     try { c = JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); } catch (e) { c = {}; }
     if (!c.url) c.url = DEFAUT.url;
-    if (!c.anon) c.anon = DEFAUT.anon;
+    if (!c.anon || (window.SOCLE_FEDERATEUR && window.SOCLE_FEDERATEUR.estCleSecrete(c.anon))) c.anon = DEFAUT.anon;
     return c;
   }
   function setCfg(o) { localStorage.setItem(CFG_KEY, JSON.stringify(o)); }
@@ -136,6 +137,10 @@
     if (!/^(https:\/\/[a-z0-9-]+\.supabase\.co|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/i.test(url)) { R.err = 'Adresse du projet invalide : elle doit ressembler à https://xxxx.supabase.co'; render(); return; }
     if (!anon) { R.err = 'Clé publique (anon) requise.'; render(); return; }
     if (!email || !pass) { R.err = 'E-mail et mot de passe requis.'; render(); return; }
+    if (window.SOCLE_FEDERATEUR && window.SOCLE_FEDERATEUR.validerConfigReseau) {
+      var v = window.SOCLE_FEDERATEUR.validerConfigReseau(url, anon);
+      if (!v.ok) { R.err = v.erreur; render(); return; }
+    }
     R.busy = true; R.err = ''; render();
     fetch(url.replace(/\/+$/, '') + '/auth/v1/token?grant_type=password', {
       method: 'POST', headers: { apikey: anon, 'Content-Type': 'application/json' },
@@ -176,7 +181,7 @@
     var since = new Date(); since.setHours(0, 0, 0, 0);
     var p = Promise.all([
       table('products', 'select=*&order=name.asc'),
-      table('product_variants', 'select=id,product_id,label,sku,cost_price,max_discount_pct,active&order=label.asc'),
+      table('product_variants', 'select=id,product_id,label,sku,cost_price,max_discount_pct,active,code_barre&order=label.asc'),
       table('variant_prices', 'select=*&order=effective_at.desc'),
       table('variant_stock_on_hand', 'select=variant_id,quantity_on_hand'),
       table('sales', 'select=id,sale_number,sold_at,seller_no,status,total,returned_amount,customer_label,due_at,created_by&order=sold_at.desc&limit=100'),
@@ -190,8 +195,11 @@
       rpc('owner_list_changes', {}).catch(function () { return null; }),
       rpc('owner_list_resets', {}).catch(function () { return null; }),
       rpc('list_profiles', {}).catch(function () { return null; }),
+      rpc('owner_list_delivery_zones', {}).catch(function () { return null; }),
       /* Contrat annoncé par le serveur : schéma + version. Sert au diagnostic « serveur à jour ». */
-      rpc('get_sync_contract', {}).catch(function (e) { return { _erreur: e }; })
+      rpc('get_sync_contract', {}).catch(function (e) { return { _erreur: e }; }),
+      rpc('get_my_profile', {}).catch(function () { return null; }),
+      rpc('list_team_prenoms', {}).catch(function () { return null; })
     ]).then(function (a) {
       var prices = {};
       var tiers = {};
@@ -204,14 +212,22 @@
       (a[3] || []).forEach(function (s) { stocks[s.variant_id] = N(s.quantity_on_hand); });
       var byVar = {};
       (a[1] || []).forEach(function (v) { byVar[v.id] = v; });
+      var profilsMerged = (Array.isArray(a[13]) ? a[13] : []).map(function (f) { return Object.assign({}, f); });
+      var myProf = a[15] && typeof a[15] === 'object' ? a[15] : null;
+      var teamPrenoms = Array.isArray(a[16]) ? a[16] : [];
+      profilsMerged.forEach(function (f) {
+        if (f.role === 'owner' && myProf && myProf.prenom && !f.prenom) f.prenom = myProf.prenom;
+        var mp = teamPrenoms.filter(function (m) { return m.role === f.role && Number(m.numero) === Number(f.numero); })[0];
+        if (mp && mp.prenom && !f.prenom) f.prenom = mp.prenom;
+      });
       R.data = {
         produits: a[0] || [], variantes: a[1] || [], prix: prices, prixT: tiers, stocks: stocks, variantesParId: byVar,
-        appareils: a[10] || [], v324: a[10] !== null, corrections: a[11] || [], reinits: a[12] || [], profils: a[13] || [],
+        appareils: a[10] || [], v324: a[10] !== null, corrections: a[11] || [], reinits: a[12] || [], profils: profilsMerged, zones: Array.isArray(a[14]) ? a[14] : [],
         ventes: a[4] || [], comptes: a[5] || [], demandes: (a[6] || []).filter(function (d) { return d.status === 'pending'; }),
         reglages: (a[7] || [])[0] || null, objectifs: a[8] || [], frais: a[9] || [], since: since.toISOString(),
-        contrat: a[14] || null
+        contrat: a[14] || null, monProfil: myProf
       };
-      R.loaded = true; R.last = Date.now(); R.busy = false;
+      R.loaded = true; R.last = Date.now(); R.busy = false; if (window.SOCLE_FEDERATEUR && window.SOCLE_FEDERATEUR.synchroniserParametresDepuisSupabase && c && c.workspace) { window.SOCLE_FEDERATEUR.synchroniserParametresDepuisSupabase(rpcNamed, c.workspace).catch(function () {}); }
       if (!silencieux || (window.RESEAU && window.RESEAU.cadence && window.RESEAU.cadence.peutRedessiner())) render();
     }).catch(function (e) {
       R.busy = false; R.err = e.status === 401 ? 'Session expirée : reconnectez-vous.' : (e.message || String(e));
@@ -329,16 +345,17 @@
     return card('Catalogue et prix par palier (P1 à P4)',
       '<p class="sub">P1 est le prix de référence. P2 à P4 sont des tarifs réservés : un vendeur ne peut vendre qu\u2019aux paliers que vous lui accordez (onglet Vendeurs). Un palier sans prix retombe sur P1. Un prix saisi par un vendeur est ignoré ; le total est recalculé côté serveur.</p>' +
       (v324 ? '' : '<div class="p323-alert">La migration 016 (V3.2.4) n\u2019est pas encore appliquée : seul le palier P1 est modifiable.</div>') +
-      (rows.length ? '<div class="p323-table"><table><thead><tr><th>Produit</th><th>Variante</th>' + pal.map(function (k) { return '<th>P' + k + '</th>'; }).join('') + '<th>Remise max %</th><th></th></tr></thead><tbody>' +
+      (rows.length ? '<div class="p323-actions" style="margin-bottom:8px">' + pal.map(function (k) { return '<label style="display:inline-flex;align-items:center;gap:4px;font-size:.86em;margin-right:8px"><input type="checkbox" class="chk-pal-all" data-r323="cocher-palier" data-pal="' + k + '"' + (k > 1 && !v324 ? ' disabled' : '') + '> Cocher P' + k + '</label>'; }).join('') + '<button class="mini" data-r323="publier-prix-coches">Publier les prix cochés</button></div><div class="p323-table"><table><thead><tr><th>Produit</th><th>Variante</th>' + pal.map(function (k) { return '<th>☑ P' + k + '</th>'; }).join('') + '<th>Remise max %</th><th></th></tr></thead><tbody>' +
         rows.map(function (r) {
           return '<tr><td>' + E(r.p.name) + '</td><td>' + E(r.v.label) + '</td>' + pal.map(function (k) {
             var cur = r.t[k] ? N(r.t[k].price) : '';
-            return '<td><input id="pr' + k + '-' + r.v.id + '" type="number" min="0" step="1" value="' + cur + '" style="width:90px"' + (k > 1 && !v324 ? ' disabled' : '') + (k > 1 ? ' placeholder="= P1"' : '') + '></td>';
+            return '<td><div style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="chk-pr' + k + '-' + r.v.id + '" class="chk-prix-cell" data-pal="' + k + '" data-id="' + r.v.id + '"' + (k > 1 && !v324 ? ' disabled' : '') + ' title="Cocher pour publier P' + k + '"><input id="pr' + k + '-' + r.v.id + '" type="number" min="0" step="1" value="' + cur + '" oninput="var c=document.getElementById(\'chk-pr' + k + '-' + r.v.id + '\');if(c&&!c.disabled)c.checked=this.value!==\'\';" style="width:84px"' + (k > 1 && !v324 ? ' disabled' : '') + (k > 1 ? ' placeholder="= P1"' : '') + '></div></td>';
           }).join('') +
             '<td><input id="rm-' + r.v.id + '" type="number" min="0" max="100" step="0.5" value="' + E(r.v.max_discount_pct) + '" style="width:70px"></td>' +
             '<td><button class="mini" data-r323="prix" data-id="' + r.v.id + '">Publier</button></td></tr>';
         }).join('') + '</tbody></table></div>' : empty('Aucune variante.')) +
-      '<p class="sub">Publier crée une ligne d\u2019historique par palier modifié : les ventes déjà validées conservent leur prix.</p>') +
+      '<p class="sub">Publier crée une ligne d\u2019historique par palier modifié et applique immédiatement les prix P1–P4 sur le réseau dès le Vendeur N°1 jusqu’au Vendeur N°5 (les ventes déjà validées conservent leur prix).</p>') +
+      zonesCard() +
       codesBarresCard() +
       card('Publier le catalogue vers le réseau',
         '<p class="sub">Envoie vos produits de la console vers l\u2019application des vendeurs : nom, unité, prix de vente le plus récent et stock réel. Un produit sans prix est publié mais reste invisible pour les vendeurs.</p>' +
@@ -424,7 +441,7 @@
   }
   function vProfils() {
     if (!R.data.v324) return card('Profils', empty('Disponible après la mise à jour de la base (024).'));
-    var moiFiche = (R.data.profils || []).filter(function (f) { return f.role === 'owner'; })[0];
+    var moiFiche = (R.data.profils || []).filter(function (f) { return f.role === 'owner'; })[0] || R.data.monProfil;
     return formulaireProprietaire(moiFiche) + vProfilsListe();
   }
   function vProfilsListe() {
@@ -481,11 +498,11 @@
       var nom = moi ? 'Propriétaire' : (m.auteur || 'Vendeur');
       var badge = moi ? ' <span style="background:#0b5d45;color:#fff;border-radius:6px;padding:0 6px;font-size:.75em">PROPRIÉTAIRE</span>' : '';
       var auteur = (R.chatSel === 0) ? '<div class="sub">' + photoP(m.avatar, m.auteur) + ' <b>' + E(nom) + '</b>' + badge + '</div>' : '';
-      return '<div style="text-align:' + (moi ? 'right' : 'left') + ';margin:6px 0">' + auteur + '<span style="display:inline-block;max-width:80%;padding:8px 10px;border-radius:12px;background:' + (moi ? '#d8f0e4' : '#f1f3f2') + '">' + E(m.texte) + '</span><div class="sub">' + E(String(m.date || '').slice(11, 16)) + '</div></div>';
+      return '<div style="text-align:' + (moi ? 'right' : 'left') + ';margin:6px 0">' + auteur + '<span style="display:inline-block;max-width:80%;padding:8px 10px;border-radius:12px;background:' + (moi ? '#d8f0e4' : '#f1f3f2') + ';color:' + (moi ? '#0d2818' : '#14221b') + ';font-weight:500;word-break:break-word;box-shadow:0 1px 2px rgba(0,0,0,.08)">' + E(m.texte) + '</span><div class="sub">' + E(String(m.date || '').slice(11, 16)) + '</div></div>';
     }).join('');
   }
   function chargerChat(seller) {
-    if (!connected() || !seller) return Promise.resolve();
+    if (!connected() || seller == null) return Promise.resolve();
     var args = seller === 0 ? { groupe: true } : { vendeur: seller };
     return rpc('list_chat', args).then(function (rows) {
       CHAT[seller] = rows || [];
@@ -499,15 +516,38 @@
     if (!vend.length) return card('Messages', empty('Aucun vendeur pour le moment.'));
     if (R.chatSel == null) R.chatSel = vend[0].seller_no;   /* 0 = groupe : valeur valide */
     if (!CHAT[R.chatSel]) setTimeout(function () { chargerChat(R.chatSel); }, 0);
-    return carteProfilP() + card('Messages',
+    return carteProfilP() + card('Messagerie d’équipe (style Messenger)', '<p class="sub">Bandeau d’avatars en ligne, fils privés et groupe en temps réel, réponses rapides.</p><button class="btn" data-p323="go" data-view="p323-messages">💬 Ouvrir la Messagerie Messenger</button>') + card('Messages (vue rapide)',
       '<div>' + ('<button class="mini' + (R.chatSel === 0 ? ' on' : '') + '" data-r323="chat-choisir" data-id="0">👥 Groupe</button> ') + vend.map(function (c) { return '<button class="mini' + (c.seller_no === R.chatSel ? ' on' : '') + '" data-r323="chat-choisir" data-id="' + c.seller_no + '">N°' + c.seller_no + ' ' + E(c.display_name) + '</button>'; }).join(' ') + '</div>' +
       '<div id="p323-fil" style="max-height:50vh;overflow:auto;margin:8px 0">' + bullesP(CHAT[R.chatSel] || []) + '</div>' +
       '<textarea id="p323-chat" rows="2" maxlength="2000" placeholder="Votre message au vendeur…" style="width:100%"></textarea>' +
       '<button class="btn" data-r323="chat-envoyer" style="margin-top:6px">Envoyer</button> <button class="mini" data-r323="chat-partager" style="margin-top:6px">Partager ce texte</button><div id="p323-partage"></div>');
   }
   setInterval(function () {
-    if (connected() && R.tab === 'messages' && R.chatSel && window.RESEAU && window.RESEAU.cadence && window.RESEAU.cadence.dansPlage(new Date()) && !document.hidden) chargerChat(R.chatSel);
+    if (connected() && R.tab === 'messages' && R.chatSel != null && window.RESEAU && window.RESEAU.cadence && window.RESEAU.cadence.dansPlage(new Date()) && !document.hidden) chargerChat(R.chatSel);
   }, 5000);
+  /* Zones de livraison (038/039) : créer, modifier, supprimer. Utilisées par la boutique et le calcul des frais. */
+  function zonesCard() {
+    if (!R.data.v324) return card('Zones de livraison', empty('Disponible après la mise à jour de la base (038-039).'));
+    var liste = R.data.zones || [];
+    var lignes = liste.length ? liste.map(function (z) {
+      var frais = (Number(z.frais) || 0).toLocaleString('fr-FR') + ' Ar';
+      var gratuit = z.gratuit_a != null ? ' · gratuit dès ' + Number(z.gratuit_a).toLocaleString('fr-FR') + ' Ar' : '';
+      var article = Number(z.frais_par_article) ? ' · +' + Number(z.frais_par_article).toLocaleString('fr-FR') + ' Ar par article' : '';
+      return '<div class="p323-row"><div><b>' + E(z.nom) + '</b><span class="sub">' + E(z.type) + ' · ' + frais + gratuit + article + (z.delai ? ' · ' + E(z.delai) : '') + (z.actif ? '' : ' · inactive') + '</span></div>' +
+        '<div><button class="mini" data-r323="zone-supprimer" data-id="' + E(z.id) + '">Supprimer</button></div></div>';
+    }).join('') : empty('Aucune zone. Ajoutez la première ci-dessous.');
+    var form = '<div style="margin-top:12px">' +
+      '<label>Nom de la zone<input id="z-nom" type="text" maxlength="80" style="width:100%"></label>' +
+      '<label>Type<select id="z-type" style="width:100%"><option value="quartier">Quartier</option><option value="ville">Ville</option><option value="region">Région</option><option value="pays">Pays</option><option value="reste_du_monde">Reste du monde</option></select></label>' +
+      '<label>Frais de base (Ar)<input id="z-frais" type="number" min="0" style="width:100%"></label>' +
+      '<label>Livraison gratuite à partir de (Ar, facultatif)<input id="z-gratuit" type="number" min="0" style="width:100%"></label>' +
+      '<label>Frais par article (Ar)<input id="z-article" type="number" min="0" value="0" style="width:100%"></label>' +
+      '<label>Délai<input id="z-delai" type="text" maxlength="60" placeholder="ex. 24 h" style="width:100%"></label>' +
+      '<label><input id="z-retrait" type="checkbox"> Retrait gratuit sur place</label>' +
+      '<button class="btn" data-r323="zone-enregistrer" style="margin-top:10px">Enregistrer la zone</button></div>';
+    return card('Zones de livraison (boutique en ligne)', lignes + form,
+      'Ces frais s’affichent au client avant qu’il paie. Une zone inactive n’apparaît pas dans la boutique.');
+  }
   /* Codes-barres par référence (027) : un code unique par référence, lisible hors ligne par les vendeurs. */
   function codesBarresCard() {
     var refs = (R.data.variantes || []).slice(0, 60);
@@ -519,7 +559,7 @@
       var etiquette = v.code_barre && window.RESEAU && window.RESEAU.codebarre ? '<div style="background:#fff;padding:4px;border-radius:6px;margin-top:4px;display:flex;gap:8px;align-items:center">' + window.RESEAU.codebarre.svg(v.code_barre, { hauteur: 40 }) + (window.RESEAU.qrcode ? '<div style="width:90px">' + window.RESEAU.qrcode.svg(v.code_barre, 2) + '</div>' : '') + '</div><button class="mini" data-r323="barre-imprimer" data-id="' + E(v.code_barre) + '">Imprimer l’étiquette</button>' : '';
       return '<div class="p323-row"><div><b>' + E(nom || 'Référence') + '</b><span class="sub">' + (v.code_barre ? 'Code : ' + E(v.code_barre) : 'Pas encore de code') + '</span>' + etiquette + '</div><div>' + bouton + '</div></div>';
     }).join('');
-    return card('Codes-barres (une référence = un code)', lignes,
+    return card('Codes-barres &amp; QR Codes (une référence = un code)', '<div style="margin-bottom:10px"><button class="btn" data-p323="go" data-view="p323-codes">✨ Ouvrir le Studio QR &amp; Codes-barres</button></div>' + lignes,
       'Le code identifie la référence (fabricant, nom, poids). Les lots d’achat n’en changent pas le code.');
   }
   function vCorrections() {
@@ -667,6 +707,25 @@
       var v = function (id) { var e = document.getElementById(id); return e ? e.value : ''; };
       apres(rpc('set_my_profile', { prenom: v('pp-prenom'), nom_complet: v('pp-nom'), adresse: v('pp-adresse'), ville: v('pp-ville'), telephone: v('pp-tel'), date_naissance: v('pp-naiss'), lieu_naissance: v('pp-lieu') }), 'Profil enregistré');
     },
+    'zone-enregistrer': function () {
+      var v = function (id) { var e = document.getElementById(id); return e ? e.value : ''; };
+      var nom = v('z-nom').trim();
+      if (nom.length < 2) return toast('Nom de zone trop court.');
+      var frais = v('z-frais');
+      if (frais === '' || Number(frais) < 0) return toast('Frais de base invalides.');
+      var payload = { nom: nom, type: v('z-type'), frais: Number(frais),
+        gratuit_a: v('z-gratuit') === '' ? null : Number(v('z-gratuit')),
+        frais_par_article: Number(v('z-article') || 0), delai: v('z-delai').trim(),
+        retrait_gratuit: !!(document.getElementById('z-retrait') || {}).checked, actif: true };
+      apres(rpc('owner_upsert_delivery_zone', payload).then(function () { return load(true); }), 'Zone enregistrée');
+    },
+    'zone-supprimer': function (b) {
+      var id = b.getAttribute('data-id');
+      confirmApp('Supprimer cette zone de livraison ?', 'Supprimer').then(function (ok) {
+        if (!ok) return;
+        apres(rpc('owner_delete_delivery_zone', { id: id }).then(function () { return load(true); }), 'Zone supprimée');
+      });
+    },
     'barre-creer': function (b) {
       var id = b.getAttribute('data-id');
       apres(rpc('owner_set_barcode', { variante_id: id }).then(function () { return load(true); }), 'Code créé');
@@ -729,10 +788,11 @@
       var id = b.getAttribute('data-id'), rm = N(val('rm-' + id)), jobs = [], bad = false;
       [1, 2, 3, 4].forEach(function (k) {
         var el = document.getElementById('pr' + k + '-' + id);
+        var chk = document.getElementById('chk-pr' + k + '-' + id);
         if (!el || el.disabled || el.value === '') return;
         var p = N(el.value), cur = (R.data.prixT[id] || {})[k];
         if (!isFinite(p) || p < 0 || (k === 1 && !p)) { bad = true; return; }
-        if (cur && N(cur.price) === p) return;
+        if (cur && N(cur.price) === p && !(chk && chk.checked)) return;
         jobs.push({ k: k, p: p });
       });
       if (bad) return toast('Prix invalide');
@@ -743,6 +803,33 @@
       apres(chaine.then(function () {
         return rpc('owner_upsert_variant', { variante_id: id, produit_id: (R.data.variantesParId[id] || {}).product_id, libelle: (R.data.variantesParId[id] || {}).label, remise_max_pct: rm });
       }), jobs.length ? 'Prix publié (' + jobs.map(function (j) { return 'P' + j.k; }).join(', ') + ')' : 'Remise enregistrée');
+    },
+    'publier-prix-coches': function (b) {
+      var chks = Array.prototype.slice.call(document.querySelectorAll('.chk-prix-cell:checked'));
+      if (!chks.length) { toast('Cochez au moins un prix (P1–P4) avant de publier.', true); return; }
+      var jobs = [];
+      chks.forEach(function (c) {
+        var id = c.getAttribute('data-id');
+        var k = Number(c.getAttribute('data-pal') || 1);
+        var inp = document.getElementById('pr' + k + '-' + id);
+        var val = inp ? Number(String(inp.value || '').replace(',', '.')) : NaN;
+        if (id && isFinite(val) && val > 0) jobs.push({ id: id, k: k, p: val });
+      });
+      if (!jobs.length) { toast('Aucun prix valide (> 0) parmi les cases cochées.', true); return; }
+      if (b) b.disabled = true;
+      var chaine = jobs.reduce(function (pr, j) {
+        return pr.then(function () {
+          var ch = { variante_id: j.id, prix: j.p };
+          if (R.data && R.data.v324) ch.palier = j.k;
+          return rpc('owner_set_price', ch);
+        });
+      }, Promise.resolve());
+      apres(chaine.then(function () {
+        if (b) b.disabled = false;
+      }, function (err) {
+        if (b) b.disabled = false;
+        throw err;
+      }), jobs.length + ' prix publié(s) sur le réseau.');
     },
     corr: function (b) {
       var id = b.getAttribute('data-id'), d = b.getAttribute('data-do'), rep = window.prompt(d === 'refusee' ? 'Motif du refus (visible du vendeur) :' : 'Réponse au vendeur (facultative) :', '');
@@ -828,8 +915,31 @@
     if (a === 'login') { ev.preventDefault(); return login(ev); }
     if (ACT[a]) { ev.preventDefault(); ACT[a](b); }
   });
+  function majCompteurPrixCoches() {
+    var nb = document.querySelectorAll('.chk-prix-cell:checked').length;
+    var btn = document.querySelector('[data-r323="publier-prix-coches"]');
+    if (btn) btn.textContent = nb > 0 ? ('Publier les prix cochés (' + nb + ')') : 'Publier les prix cochés';
+  }
   document.addEventListener('change', function (ev) {
-    var f = ev.target && ev.target.getAttribute ? ev.target.getAttribute('data-r323-photo') : null;
+    var el = ev.target;
+    if (el && el.getAttribute && el.getAttribute('data-r323') === 'cocher-palier') {
+      var k = el.getAttribute('data-pal');
+      var checked = !!el.checked;
+      document.querySelectorAll('.chk-prix-cell[data-pal="' + k + '"]:not(:disabled)').forEach(function (c) {
+        c.checked = checked;
+      });
+      majCompteurPrixCoches();
+      return;
+    }
+    if (el && el.classList && el.classList.contains('chk-prix-cell')) {
+      var kp = el.getAttribute('data-pal');
+      var allP = Array.prototype.slice.call(document.querySelectorAll('.chk-prix-cell[data-pal="' + kp + '"]:not(:disabled)'));
+      var hdrP = document.querySelector('.chk-pal-all[data-pal="' + kp + '"]');
+      if (hdrP && allP.length) hdrP.checked = allP.every(function (x) { return x.checked; });
+      majCompteurPrixCoches();
+      return;
+    }
+    var f = el && el.getAttribute ? el.getAttribute('data-r323-photo') : null;
     if (!f || !ev.target.files || !ev.target.files[0]) return;
     lireImage(ev.target.files[0]).then(function (u) { R.photoTmp = R.photoTmp || {}; R.photoTmp[f] = u; toast('Photo prête : cliquez sur Enregistrer.'); }, function (e) { toast(e.message); });
   });
@@ -852,7 +962,11 @@
     /* Passerelle de lecture/écriture ouverte au module « Demandes & messages » (DEV-32) :
        mêmes appels que la console (p_workspace ajouté, jeton renouvelé si besoin). */
     rpc: function (nom, charge) { return rpc(nom, charge); },
-    rpcNamed: function (nom, corps) { return rpcNamed(nom, corps); }
+    rpcNamed: function (nom, corps) { return rpcNamed(nom, corps); },
+    publierParametres: function (payload) {
+      if (!window.SOCLE_FEDERATEUR || !window.SOCLE_FEDERATEUR.publierParametresVersSupabase) return Promise.resolve(null);
+      return window.SOCLE_FEDERATEUR.publierParametresVersSupabase(rpcNamed, cfg().workspace, payload);
+    }
   };
 
   M.reg('p323-reseau', viewReseau, 'Réseau vendeurs');

@@ -15,6 +15,8 @@
   /* 0. Accès au noyau existant                                          */
   /* ------------------------------------------------------------------ */
   var VERSION = '3.2.5';
+  /* Objet partagé avec les modules 8.1 à 8.6 : déclaré AVANT init() (corrige « M is not defined »). */
+  var M = window.MA323 = window.MA323 || {};
   function q(s, r) { return (r || document).querySelector(s); }
   function qa(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function E(v) { return (typeof esc === 'function') ? esc(v) : String(v == null ? '' : v).replace(/[&<>"']/g, function (m) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]; }); }
@@ -77,7 +79,7 @@
   var DIC = {
     accueil: { fr: 'Accueil', mg: 'Fandraisana', en: 'Home' },
     liaison: { fr: 'Liaison', mg: 'Fifandraisana', en: 'Link' },
-    marketing: { fr: 'Marketing', mg: 'Marketing', en: 'Marketing' },
+    marketing: { fr: 'Marketing', mg: 'Varotra sy dokambarotra', en: 'Marketing' },
     commerce: { fr: 'Commerce et gestion', mg: 'Varotra sy fitantanana', en: 'Commerce & management' },
     apprendre: { fr: 'Apprendre', mg: 'Fianarana', en: 'Learn' },
     reglages: { fr: 'Réglages', mg: 'Fandrindrana', en: 'Settings' },
@@ -92,7 +94,7 @@
     aujourdhui: { fr: 'Aujourd’hui', mg: 'Androany', en: 'Today' },
     bonjour: { fr: 'Bonjour', mg: 'Manao ahoana', en: 'Hello' },
     rechercher: { fr: 'Rechercher partout', mg: 'Hikaroka amin’ny rehetra', en: 'Search everywhere' },
-    modules: { fr: 'Modules', mg: 'Modules', en: 'Modules' },
+    modules: { fr: 'Modules', mg: 'Singa fiasa', en: 'Modules' },
     langue: { fr: 'Langue', mg: 'Fiteny', en: 'Language' },
     sauvegarde: { fr: 'Sauvegarde', mg: 'Fitahirizana', en: 'Backup' },
     restaurer: { fr: 'Restaurer', mg: 'Avereno', en: 'Restore' },
@@ -103,8 +105,8 @@
     boutique: { fr: 'Boutique et caisse', mg: 'Fivarotana sy vola', en: 'Shop & till' },
     gestion: { fr: 'Gestion claire', mg: 'Fitantanana mazava', en: 'Clear accounting' },
     champ: { fr: 'Champ connecté', mg: 'Saha mifandray', en: 'Connected field' },
-    pilote: { fr: 'Pilote automatique', mg: 'Pilote automatique', en: 'Autopilot' },
-    pouls: { fr: 'Pouls', mg: 'Pouls', en: 'Pulse' },
+    pilote: { fr: 'Pilote automatique', mg: 'Mpanampy mandeha ho azy', en: 'Autopilot' },
+    pouls: { fr: 'Pouls', mg: 'Fitempon’ny asa', en: 'Pulse' },
     rapport: { fr: 'Rapport hebdomadaire', mg: 'Tatitra isan-kerinandro', en: 'Weekly report' },
     historique: { fr: 'Machine à remonter le temps', mg: 'Milina mamerina ny lasa', en: 'Time machine' },
     versions: { fr: 'Journal des versions', mg: 'Diary ny kinova', en: 'Version log' },
@@ -144,12 +146,33 @@
     fermer: { fr: 'Fermer', mg: 'Hidio', en: 'Close' },
     retour: { fr: 'Retour', mg: 'Hiverina', en: 'Back' },
     oui: { fr: 'Oui', mg: 'Eny', en: 'Yes' },
-    non: { fr: 'Non', mg: 'Tsia', en: 'No' }
+    non: { fr: 'Non', mg: 'Tsia', en: 'No' },
+    pont: { fr: 'Liaison réseau N°1 ⇄ N°2', mg: 'Fifandraisana tambajotra N°1 ⇄ N°2', en: 'Network Link #1 ⇄ #2' },
+    codes: { fr: 'Studio QR Code & Codes-barres', mg: 'Studio Kaody QR & Kaody bara', en: 'QR Code & Barcode Studio' },
+    messages: { fr: 'Messagerie Équipe Pro', mg: 'Hafatra Ekipa Matihanina', en: 'Pro Team Messaging' },
+    demandes: { fr: 'Demandes & messages', mg: 'Fangatahana & hafatra', en: 'Requests & Messages' },
+    actualiser: { fr: 'Actualiser', mg: 'Havaozina', en: 'Refresh' },
+    rafraichirPull: { fr: 'Tirer vers le bas pour actualiser', mg: 'Tariho midina hanavao', en: 'Pull down to refresh' },
+    profils: { fr: 'Profils équipe', mg: 'Mombamomba ny ekipa', en: 'Team Profiles' },
+    vendeurs: { fr: 'Vendeurs N°1–N°5', mg: 'Mpivarotra N°1–N°5', en: 'Sellers #1–#5' },
+    appareils: { fr: 'Appareils', mg: 'Fitaovana', en: 'Devices' },
+    prixP1P4: { fr: 'Prix P1–P4', mg: 'Vidiny P1–P4', en: 'Prices P1–P4' },
+    groupe: { fr: 'Groupe équipe', mg: 'Vondrona ekipa', en: 'Team Group' },
+    nonLus: { fr: 'Non lus', mg: 'Tsy mbola voavaky', en: 'Unread' },
+    enLigne: { fr: 'En ligne', mg: 'Mavitrika', en: 'Online' },
+    tous: { fr: 'Tous', mg: 'Rehetra', en: 'All' },
+    modeJour: { fr: 'Mode Jour', mg: 'Maody Atoandro', en: 'Day Mode' },
+    modeNuit: { fr: 'Mode Nuit', mg: 'Maody Alina', en: 'Night Mode' }
   };
   function t(k, d) {
     var x = X(); var lg = (x && x.lang) || 'fr'; var r = DIC[k];
-    if (!r) return d || k;
-    return r[lg] || r.fr || d || k;
+    if (r) return r[lg] || r.fr || d || k;
+    var S = window.SOCLE_FEDERATEUR;
+    if (S && typeof S.tr === 'function') {
+      var ts = S.tr(k, lg);
+      if (ts && ts !== k) return ts;
+    }
+    return d || k;
   }
   function lang() { var x = X(); return (x && x.lang) || 'fr'; }
 
@@ -446,7 +469,7 @@
     if (m.querySelector('a[data-g="p323-accueil"]')) return;
     m.innerHTML =
       menuGroup('00 · Liaison réseau (N°1 ⇄ N°2)', [
-        ['p323-pont', 'Liaison N°1 ⇄ N°2 — vue d’ensemble', 'link'],
+        ['p323-pont', 'Liaison N°1 ⇄ N°2 & Audit', 'link'],
         ['p323-reseau', 'Console réseau vendeurs', 'gear']
       ]) +
       menuGroup('01 · ' + t('accueil'), [
@@ -459,38 +482,28 @@
         ['p323-marketing', 'Marketing — vue d’ensemble', 'spark'],
         ['p323-auto', t('pilote'), 'spark'],
         ['outils', 'Outils & rapports', 'search'],
-        ['intelligence', 'Intelligence opérationnelle', 'bulb'],
         ['strategie2030', 'Stratégie & objectifs', 'clock']
       ]) +
       menuGroup('03 · ' + t('commerce'), [
         ['p323-commerce', 'Commerce — vue d’ensemble', 'cart'],
-        ['p323-shop', t('boutique'), 'cart'],
         ['ventes', t('ventes') + ' & factures', 'cart'],
-        ['produits', t('produits') + ' & services', 'box'],
-        ['achats', 'Achats & fournisseurs', 'box'],
+        ['produits', t('produits') + ', prix & stock', 'box'],
+        ['achats', 'Achats & lots fournisseurs', 'box'],
         ['clients', t('clients') + ' & créances', 'users'],
         ['p323-money', t('gestion'), 'wallet'],
-        ['p323-farm', t('champ'), 'leaf'],
-        ['saisie', 'Cycle & clôture', 'clock'],
-        ['projets', 'Projets & quotidien', 'check']
+        ['p323-farm', t('champ'), 'leaf']
       ]) +
       menuGroup('04 · ' + t('apprendre'), [
         ['p323-apprendre', 'Apprendre — vue d’ensemble', 'book'],
         ['p323-academy', t('academie'), 'book'],
-        ['v32', 'Continuité & projets', 'check'],
-        ['univers', 'Plateforme & domaines', 'box'],
         ['p323-help', t('aide'), 'shield']
       ]) +
       menuGroup('05 · ' + t('reglages'), [
         ['p323-reglages', 'Réglages — vue d’ensemble', 'gear'],
-        ['param', 'Paramètres & compte', 'gear'],
-        ['entreprises', 'Entreprises & synchronisation', 'shield'],
-        ['p323-pouls', t('pouls'), 'clock'],
-        ['p323-backup', t('sauvegarde'), 'shield'],
+        ['param', 'Paramètres, compte & réseau', 'gear'],
         ['p323-team', t('equipe'), 'users'],
-        ['p323-history', t('historique'), 'clock'],
-        ['p323-versions', t('versions'), 'book'],
-        ['p323-decisions', t('journal'), 'book']
+        ['p323-backup', t('sauvegarde') + ' & export', 'shield'],
+        ['p323-versions', t('versions') + ' & journal', 'book']
       ]) +
       menuGroup('06 · Modules historiques (conservés, stables)', [
         ['home', 'Pilotage classique (module historique)', 'clock'],
@@ -544,7 +557,8 @@
       '<div><p class="p323-eyebrow">' + E(new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })) + '</p>' +
       '<h1>' + t('bonjour') + (u ? ', ' + E(u.name) : '') + '</h1>' +
       '<p>' + E((s.inv && s.inv.name) || 'Mon entreprise') + ' · ' + E(monthLabel()) + '</p></div>' +
-      '<div class="p323-heroacts"><button class="btn" data-p323="search">' + icon('search') + ' ' + t('rechercher') + '</button>' +
+      '<div class="p323-heroacts"><button class="btn" data-p323="go" data-view="p323-pont">' + icon('link') + ' Liaison N°1 ⇄ N°2</button>' +
+      '<button class="btn s" data-p323="search">' + icon('search') + ' ' + t('rechercher') + '</button>' +
       '<button class="btn s" data-p323="go" data-view="p323-report">' + icon('clock') + ' ' + t('rapport') + '</button></div></div>';
 
     h += '<div class="p323-kpis">' + kpi('Chiffre d’affaires du mois', C(a.ca)) + kpi('Encaissé', C(a.paid)) + kpi('Créances totales', C(a.due), a.due > 0 ? 'warn' : '') + kpi('Tâches à traiter', dayTasks().length, dayTasks().length ? 'warn' : '') + '</div>';
@@ -556,7 +570,13 @@
 
     if (onb && !onb.done) h += '<div class="card p323-onb"><h2>Bienvenue dans la V3.2.5</h2><p class="sub">Trois questions suffisent pour adapter les menus, les modules et les modèles à votre activité.</p><button class="btn" data-p323="onboard">Démarrer l’assistant (2 min)</button> <button class="btn s" data-p323="onboard-skip">Plus tard</button></div>';
 
-    h += '<div class="p323-tiles">' +
+    h += '<div class="p323-sec">⚡ Liaison & Réseau Vendeurs (N°1 ⇄ N°2)</div><div class="p323-tiles">' +
+      tile('p323-pont', 'Liaison N°1 ⇄ N°2', 'Diagnostic, matrice vendeurs, verrous S1–S6 & audit') +
+      tile('p323-reseau', 'Console réseau vendeurs', 'État, ventes, stock, prix P1–P4, appareils, équipe') +
+      tile('p323-demandes', 'Boîte unifiée Demandes & Messages', 'Arbitrer les demandes et répondre au groupe') +
+      '</div>';
+
+    h += '<div class="p323-sec">🧩 Espaces de travail & Modules</div><div class="p323-tiles">' +
       tile('p323-shop', t('boutique'), 'Catalogue, encaissement, stock, reçu WhatsApp', X().modules.shop ? '' : 'désactivé') +
       tile('p323-daily', t('quotidien'), 'Budget familial, épargne, rappels, courses') +
       tile('p323-auto', t('pilote'), 'Règles « si… alors… » et campagnes') +
@@ -969,7 +989,7 @@
   }
   function setLang(code) {
     var x = X(); if (!x) return;
-    x.lang = code || 'fr';
+    x.lang = code || 'fr'; try { localStorage.setItem('socle_lang', x.lang); } catch (e) {}
     var nav = q('#nav323'), m = q('#menu323');
     if (nav) nav.innerHTML = '';
     if (m) m.innerHTML = '';
@@ -1126,6 +1146,46 @@
     };
     // recherche universelle : remplace la palette d'écrans
     if (q('#pb')) q('#pb').onclick = function () { searchOpen(); };
+    M.rafraichir = function () {
+      var b = q('#rb323'); if (b) b.disabled = true;
+      window.__p326 = null; window.__p326Chat = null;
+      var p = (M.reseau && M.reseau.connecte && M.reseau.connecte() && M.reseau.charger) ? M.reseau.charger(true) : Promise.resolve();
+      return Promise.resolve(p).then(function () {
+        if (b) b.disabled = false;
+        render();
+        toast('Données actualisées.');
+      }, function () {
+        if (b) b.disabled = false;
+        render();
+        toast('Écran actualisé.');
+      });
+    };
+    if (q('#rb323')) q('#rb323').onclick = function () { M.rafraichir(); };
+    (function initPTR() {
+      if (q('#p323-ptr')) return;
+      var ind = document.createElement('div');
+      ind.id = 'p323-ptr';
+      ind.className = 'p323-ptr';
+      ind.textContent = '↻ Balayer vers le bas pour actualiser';
+      document.body.appendChild(ind);
+      var y0 = 0, actif = false, pret = false;
+      window.addEventListener('touchstart', function (e) {
+        if (window.scrollY <= 2 && e.touches && e.touches.length === 1) { y0 = e.touches[0].clientY; actif = true; pret = false; }
+      }, { passive: true });
+      window.addEventListener('touchmove', function (e) {
+        if (!actif || !e.touches || !e.touches.length) return;
+        var dy = e.touches[0].clientY - y0;
+        if (dy > 18 && window.scrollY <= 2) {
+          pret = dy > 68;
+          ind.classList.add('on');
+          ind.textContent = pret ? '↻ Relâcher pour actualiser' : '↓ Tirer pour actualiser';
+        } else { ind.classList.remove('on'); pret = false; }
+      }, { passive: true });
+      window.addEventListener('touchend', function () {
+        if (!actif) return; actif = false; ind.classList.remove('on');
+        if (pret) { pret = false; M.rafraichir(); }
+      }, { passive: true });
+    })();
     window.openPalette = searchOpen;
     document.addEventListener('keydown', function (e) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); searchOpen(); }
@@ -1181,7 +1241,11 @@
       '#nav323{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}',
       '#nav323::-webkit-scrollbar{display:none}',
       '#nav323 .badge{font-size:9px;line-height:1;color:var(--warn);font-weight:700;min-height:9px}',
-      '#nav323 button.on{color:var(--ac);font-weight:600}',
+      '#nav323 button.on{color:var(--ac);font-weight:700;border-bottom:2px solid var(--ac)}',
+      '.p323-sec{font-size:.74em;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:16px 2px 6px}',
+      '.p323-tile:hover{box-shadow:0 6px 18px rgba(4,12,9,.08)}',
+      '.p323-kpi{transition:border-color .15s,box-shadow .15s}',
+      '.p323-kpi:hover{border-color:var(--ac)}',
       '#menu323{display:none;position:absolute;right:10px;top:calc(100% + 6px);min-width:260px;max-width:min(340px,calc(100vw - 16px));background:var(--sf);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px rgba(4,12,9,.22);overflow-y:auto;max-height:calc(100dvh - 130px);overscroll-behavior:contain;z-index:60}',
       '#menu323.open{display:block}',
       '#menu323 a{display:flex;align-items:center;gap:9px;min-height:42px;padding:11px 14px;color:var(--ink);text-decoration:none;font-size:.9em;cursor:pointer;border-bottom:1px solid var(--line2)}',
@@ -1243,6 +1307,8 @@
       '.p323-choice{text-align:left;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--sf2);color:var(--ink);font:inherit;cursor:pointer}',
       '.p323-choice.on{border-color:var(--ac);background:var(--ac-soft);font-weight:600}',
       '.p323-mfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;font-size:.78em;color:var(--mut)}',
+      '.p323-ptr{position:fixed;left:50%;top:10px;transform:translate(-50%,-160%);z-index:80;background:var(--ac);color:#fff;padding:7px 14px;border-radius:999px;font-size:.82em;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.22);transition:transform .18s ease;pointer-events:none}',
+      '.p323-ptr.on{transform:translate(-50%,0)}',
       '.p323-netbadge{position:fixed;left:12px;bottom:84px;z-index:40;background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn);border-radius:999px;padding:6px 10px;font-size:.72em;cursor:pointer}',
       '.p323-weak .p323-thumb{display:none}.p323-weak img{content-visibility:auto}',
       '.p323-onb{border-color:var(--ac)}',
@@ -1267,10 +1333,10 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();
 
   // API exposée aux modules 8.1 à 8.6
-  window.MA323 = {
+  Object.assign(M, {
     version: VERSION, X: X, t: t, lang: lang, E: E, C: C, N: N, U: U, arr: arr, sum: sum, today: today, fmtDate: fmtDate, fmtDT: fmtDT, daysBetween: daysBetween,
     card: card, kpi: kpi, tile: tile, empty: empty, icon: icon, go: go, save: saveApp, render: renderApp, toast: toastApp, confirm: confirmApp, ask: promptApp, log: logApp,
     setLang: setLang, hist: hist, trash: trash, pathGet: pathGet, bus: bus, qpush: qpush, user: user, canManage: canManageRole, roleLabel: roleLabel, prefs: prefs, searchOpen: searchOpen,
     reg: reg, prompt: promptApp
-  };
+  });
 })();

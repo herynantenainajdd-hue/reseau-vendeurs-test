@@ -11,6 +11,7 @@
 
   if (!etat.f) etat.f = {};
   if (!etat.f.dem) etat.f.dem = 'tout';
+  var dernierNbAttente = 0;
 
   /* ---------- feuille de style de l'écran ---------- */
   (function () {
@@ -51,6 +52,12 @@
     return '<span class="dem-etat no">Refusée</span>';
   }
 
+  function verifierQuota() {
+    var S = window.SOCLE_FEDERATEUR;
+    if (S && S.peutEnvoyerDemande) return S.peutEnvoyerDemande(dernierNbAttente);
+    return { ok: dernierNbAttente < 5, raison: dernierNbAttente >= 5 ? 'Quota atteint (5 demandes en attente max).' : '' };
+  }
+
   function carteDemandes(liste) {
     var filtre = etat.f.dem;
     var vues = liste.filter(function (x) {
@@ -59,12 +66,14 @@
       return true;
     });
     var attente = liste.filter(function (x) { return x.statut === 'en_attente'; }).length;
+    dernierNbAttente = attente;
     var repondues = liste.length - attente;
+    var q = verifierQuota();
 
     var puces = '<div class="dem-tete" style="margin:6px 0 4px">' +
       [['tout', 'Tout (' + liste.length + ')'], ['attente', 'En attente (' + attente + ')'], ['traitee', 'Répondues (' + repondues + ')']]
         .map(function (p) { return '<button class="dem-puce' + (filtre === p[0] ? ' on' : '') + '" data-act="dem-filtre" data-k="' + p[0] + '">' + h(p[1]) + '</button>'; }).join('') +
-      '<button class="dem-puce" data-act="dem-nouvelle">＋ Nouvelle demande</button></div>';
+      '<button class="dem-puce" data-act="dem-nouvelle"' + (q.ok ? '' : ' disabled title="' + h(q.raison) + '"') + '>＋ Nouvelle demande</button></div>';
 
     var corps = vues.length ? vues.map(function (x) {
       return '<div class="dem-item"><div style="flex:1 1 240px"><b>' + h(LIBELLE[x.sujet] || x.sujet || 'Demande') + '</b> ' + etatDe(x) +
@@ -75,6 +84,7 @@
 
     return '<section class="carte"><h2>✉️ Demandes au centre</h2>' +
       '<p class="petit muted">Vous ne modifiez pas les prix ni le catalogue : vous demandez, le propriétaire décide, la réponse arrive ici. Cinq demandes en attente au maximum.</p>' +
+      (!q.ok ? '<div class="alerte">🔒 ' + h(q.raison) + '</div>' : '') +
       puces + corps +
       '<div class="dem-note">Le centre voit vos demandes dans le Logiciel N°1, onglet « Demandes ». Il peut aussi vous répondre par message.</div>' +
       '</section>';
@@ -138,16 +148,23 @@
   }
 
   ACTIONS['dem-filtre'] = function (el) { etat.f.dem = el.dataset.k; U.rendre(); };
-  ACTIONS['dem-nouvelle'] = function () { etat.f.demForm = true; U.rendre(); };
+  ACTIONS['dem-nouvelle'] = function () {
+    var q = verifierQuota();
+    if (!q.ok) return U.toast(q.raison, true);
+    etat.f.demForm = true; U.rendre();
+  };
   ACTIONS['dem-annuler'] = function () { etat.f.demForm = false; U.rendre(); };
   ACTIONS['dem-actualiser'] = function () { U.toast('Lecture du centre…', 'info'); U.rendre(); };
   ACTIONS['dem-groupe'] = function () { etat.f.chatGroupe = true; U.aller('messages'); };
   ACTIONS['dem-envoyer'] = function () {
+    var q = verifierQuota();
+    if (!q.ok) return U.toast(q.raison, true);
     var sujet = $('#dem-sujet') ? $('#dem-sujet').value : 'autre';
     var msg = $('#dem-msg') ? $('#dem-msg').value.trim() : '';
     if (msg.length < 5) return U.toast('Écrivez au moins quelques mots (5 caractères).', true);
     U.appel('request_change', { sujet: sujet, message: msg }).then(function () {
       etat.f.demForm = false;
+      if (window.SOCLE_FEDERATEUR && window.SOCLE_FEDERATEUR.diffuserEvenementSync) window.SOCLE_FEDERATEUR.diffuserEvenementSync('demande_envoyee');
       U.toast('Demande envoyée au centre.');
       U.rendre();
     }, function (e) { U.toast(U.msg(e), true); });
@@ -157,6 +174,7 @@
     if (!texte) return U.toast('Écrivez un message avant d’envoyer.', true);
     U.appel('send_chat', { texte: texte, groupe: false }).then(function () {
       if (champ) champ.value = '';
+      if (window.SOCLE_FEDERATEUR && window.SOCLE_FEDERATEUR.diffuserEvenementSync) window.SOCLE_FEDERATEUR.diffuserEvenementSync('message_envoye');
       U.rendre();
     }, function (e) { U.toast(U.msg(e), true); });
   };

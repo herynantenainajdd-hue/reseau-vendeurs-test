@@ -1,0 +1,10 @@
+{
+  "name": "Livreur N°6 — Logiciel N°4 DEV-31 V3.2.5",
+  "short_name": "Livreur N°4",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1426",
+  "theme_color": "#0a3a9c",
+  "lang": "fr",
+  "description": "Logiciel N°4 — Vérification Mobile Money 50/50, préparation et clôture des livraisons DEV-31."
+}

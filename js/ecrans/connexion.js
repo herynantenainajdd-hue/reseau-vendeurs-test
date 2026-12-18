@@ -64,9 +64,11 @@
     }
 
     function ecranComptes(message) {
+    var ctxCrypto = (window.SOCLE_FEDERATEUR && window.SOCLE_FEDERATEUR.verifierContexteCrypto) ? window.SOCLE_FEDERATEUR.verifierContexteCrypto() : { ok: true };
+    var msgCrypto = (!ctxCrypto.ok && !message) ? (ctxCrypto.raison + ' ' + ctxCrypto.conseil) : message;
     if (api.typeConnexion === 'email') {
       $('#connexion').innerHTML = '<div class="carte"><span class="pill">LOGICIEL N°2</span><h2 style="margin-top:8px">Cerveau &amp; Réseau Vendeurs</h2><p class="muted petit">Connectez-vous avec le compte créé pour vous par le propriétaire. Un PIN de 6 chiffres protégera ensuite cet appareil.</p>' +
-        (message ? '<div class="alerte">' + h(message) + '</div>' : '') + '<label for="cl-email">Adresse e-mail</label><input id="cl-email" type="email" autocomplete="username" inputmode="email"><label for="cl-mdp">Mot de passe</label><input id="cl-mdp" type="password" autocomplete="current-password">' +
+        (msgCrypto ? '<div class="alerte">' + h(msgCrypto) + '</div>' : '') + '<label for="cl-email">Adresse e-mail</label><input id="cl-email" type="email" autocomplete="username" inputmode="email"><label for="cl-mdp">Mot de passe</label><input id="cl-mdp" type="password" autocomplete="current-password">' +
         '<button style="width:100%;margin-top:14px" id="btn-cl" data-act="connexion-cloud">Se connecter</button>' +
         '<p style="margin-top:10px"><button class="fant petit-b" data-act="reseau-config">Changer de réseau</button>' +
         '<button class="fant petit-b" data-act="reseau-demo">Essayer sans réseau (démonstration)</button></p>' +

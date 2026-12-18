@@ -18,7 +18,7 @@
 <div class="bandeau cache" id="bandeau"><span id="bandeau-txt"></span><button type="button" data-act="fermer-bandeau" aria-label="Masquer ce message">×</button></div>
 <div id="connexion" class="ecran"><div class="carte centre"><span class="squelette court" style="margin:0 auto"></span><p class="muted petit">Chargement de l'application…</p></div></div>
 <div id="app" class="cache">
-  <header class="haut"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19v-6M10 19V9M15 19v-8M20 19V5"/></svg></div><div class="titre"><h1>Réseau Vendeurs</h1><small id="sous-titre">Espace partenaire</small></div><button type="button" class="outil" id="b-theme" aria-label="Mode clair ou sombre">🌙</button><button type="button" class="outil" id="b-menu" aria-label="Menu">☰</button><div class="qui" id="qui"></div></header>
+  <header class="haut"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19v-6M10 19V9M15 19v-8M20 19V5"/></svg></div><div class="titre"><h1>Réseau Vendeurs</h1><small id="sous-titre">Espace partenaire</small></div><button type="button" class="outil" id="b-rafraichir" data-act="rafraichir" aria-label="Actualiser les données" title="Actualiser">🔄</button><button type="button" class="outil" id="b-theme" aria-label="Mode clair ou sombre">🌙</button><button type="button" class="outil" id="b-menu" aria-label="Menu">☰</button><div class="qui" id="qui"></div></header>
   <aside class="barre-laterale" id="laterale"></aside>
   <main class="page" id="contenu" aria-live="polite"></main>
   <nav class="nav-bas" id="nav-bas" aria-label="Navigation principale"></nav>
@@ -27,6 +27,7 @@
 <div id="modale" class="modale cache" role="dialog" aria-modal="true"><div id="modale-contenu"></div></div>
 <div id="toast" class="cache" role="status" aria-live="polite"></div>
 <script src="js/noyau/outils.js"></script>
+<script src="js/noyau/socle-federateur.js"></script>
 <script src="js/noyau/config.js"></script>
 <script src="js/config-locale.js"></script>
 <script src="js/noyau/calculs.js"></script>
@@ -46,6 +47,9 @@
 <script src="js/noyau/codebarre.js"></script>
 <script src="js/noyau/sons.js"></script>
 <script src="js/noyau/qrcode.js"></script>
+<script src="js/noyau/i18n-n34.js"></script>
+<script src="js/noyau/messages-n2.js"></script>
+<script src="js/noyau/traduction.js"></script>
 <script src="js/ecrans/base.js"></script>
 <script src="js/ecrans/connexion.js"></script>
 <script src="js/ecrans/accueil.js"></script>
