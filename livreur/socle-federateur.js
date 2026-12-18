@@ -798,3 +798,1485 @@
     forcerMiseAJourPWA: forcerMiseAJourPWA
   });
 })(typeof window !== 'undefined' ? window : globalThis);
+
+/* === DEV-56 : Connecteur Cloud Sync 041 (app_cloud_kv, fx_rates_live, cloud_sync_devices) === */
+(function () {
+  var SF = window.SOCLE_FEDERATEUR = window.SOCLE_FEDERATEUR || {};
+  if (SF.__cloud041) return;
+  SF.__cloud041 = true;
+
+  function detectType() {
+    var w = window.innerWidth || 1024;
+    var ua = (navigator.userAgent || '').toLowerCase();
+    if (/android/.test(ua)) return w >= 768 ? 'tablette' : 'android';
+    if (/iphone|ipad|ipod/.test(ua)) return /ipad/.test(ua) ? 'tablette' : 'ios';
+    if (w < 680) return 'android';
+    if (w < 1024) return 'tablette';
+    return 'ordinateur';
+  }
+
+  SF.cloudKvGet = function (rpcFn, workspace, app, key, scope) {
+    if (typeof rpcFn !== 'function' || !workspace) return Promise.resolve({ found: false, value: null });
+    return rpcFn('cloud_kv_get', { p_workspace: workspace, p_app: app || 'SHARED', p_key: key, p_scope: scope || 'USER' })
+      .catch(function () { return { found: false, value: null }; });
+  };
+
+  SF.cloudKvSet = function (rpcFn, workspace, app, key, value, scope) {
+    if (typeof rpcFn !== 'function' || !workspace) return Promise.resolve({ ok: false });
+    return rpcFn('cloud_kv_set', { p_workspace: workspace, p_app: app || 'SHARED', p_key: key, p_value: value, p_scope: scope || 'USER' })
+      .catch(function () { return { ok: false }; });
+  };
+
+  SF.cloudKvList = function (rpcFn, workspace, app, scope) {
+    if (typeof rpcFn !== 'function' || !workspace) return Promise.resolve({});
+    return rpcFn('cloud_kv_list', { p_workspace: workspace, p_app: app || 'SHARED', p_scope: scope || 'USER' })
+      .catch(function () { return {}; });
+  };
+
+  SF.cloudPublishFx = function (rpcFn, workspace, mgaRates, slotKey, slotLabel, source) {
+    if (typeof rpcFn !== 'function' || !workspace || !mgaRates) return Promise.resolve({ ok: false });
+    if (!(Number(mgaRates.EUR) > 0) || !(Number(mgaRates.USD) > 0)) return Promise.resolve({ ok: false });
+    return rpcFn('owner_fx_rates_set', {
+      p_workspace: workspace,
+      p_mga_per_eur: Number(mgaRates.EUR),
+      p_mga_per_usd: Number(mgaRates.USD),
+      p_mga_per_cny: Number(mgaRates.CNY || 0),
+      p_slot_key: String(slotKey || ''),
+      p_slot_label: String(slotLabel || ''),
+      p_source: String(source || 'open.er-api.com')
+    }).catch(function () { return { ok: false }; });
+  };
+
+  SF.cloudFetchFxPublic = function (supabaseUrl, anonKey, workspace) {
+    if (!supabaseUrl || !anonKey) return Promise.resolve({ found: false });
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 6000) : null;
+    var body = workspace ? { p_workspace: workspace } : {};
+    return fetch(String(supabaseUrl).replace(/\/+$/, '') + '/rest/v1/rpc/public_fx_rates_get', {
+      method: 'POST',
+      headers: { 'apikey': anonKey, 'Authorization': 'Bearer ' + anonKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      if (timer) clearTimeout(timer);
+      return r.ok ? r.json() : { found: false };
+    }).catch(function () {
+      if (timer) clearTimeout(timer);
+      return { found: false };
+    });
+  };
+
+  SF.cloudHeartbeat = function (rpcFn, workspace, app, appVersion) {
+    if (typeof rpcFn !== 'function' || !workspace) return Promise.resolve({ ok: false });
+    var label = (detectType() + ' · ' + (navigator.platform || 'web')).slice(0, 120);
+    return rpcFn('cloud_sync_heartbeat', {
+      p_workspace: workspace,
+      p_app: app || 'N1',
+      p_device_label: label,
+      p_device_type: detectType(),
+      p_app_version: String(appVersion || 'DEV-56')
+    }).catch(function () { return { ok: false }; });
+  };
+})();
+
+/* === DEV-58 : Connecteur Bloc de Béton 043 (Outbox, Migration Lot Cloud, Registre & Audit) === */
+(function () {
+  var SF = window.SOCLE_FEDERATEUR = window.SOCLE_FEDERATEUR || {};
+  if (SF.__cloud043) return;
+  SF.__cloud043 = true;
+
+  SF.cloudBulkMigrate = function (rpcFn, workspace, app, entries, scope) {
+    if (typeof rpcFn !== 'function' || !workspace || !entries || typeof entries !== 'object') {
+      return Promise.resolve({ ok: false, migrated: 0, skipped: 0 });
+    }
+    return rpcFn('cloud_kv_bulk_migrate', {
+      p_workspace: workspace,
+      p_app: app || 'SHARED',
+      p_entries: entries,
+      p_scope: scope || 'USER'
+    }).catch(function () { return { ok: false, migrated: 0, skipped: 0 }; });
+  };
+
+  SF.cloudSyncOutboxPush = function (rpcFn, workspace, app, eventType, idempotencyKey, payload) {
+    if (typeof rpcFn !== 'function' || !workspace || !eventType || !idempotencyKey) {
+      return Promise.resolve({ ok: false });
+    }
+    return rpcFn('sync_outbox_push', {
+      p_workspace: workspace,
+      p_app: app || 'SHARED',
+      p_event_type: String(eventType),
+      p_idempotency_key: String(idempotencyKey),
+      p_payload: payload && typeof payload === 'object' ? payload : {}
+    }).catch(function () { return { ok: false }; });
+  };
+
+  SF.cloudRegistryGet = function (rpcFn, workspace) {
+    if (typeof rpcFn !== 'function' || !workspace) return Promise.resolve({ modules: [] });
+    return rpcFn('sync_registry_get', { p_workspace: workspace })
+      .catch(function () { return { modules: [] }; });
+  };
+
+  SF.cloudBlocBetonCheck = function (rpcFn, workspace) {
+    if (typeof rpcFn !== 'function' || !workspace) return Promise.resolve({ status: 'A_VERIFIER' });
+    return rpcFn('owner_bloc_beton_check_043', { p_workspace: workspace, p_payload: {} })
+      .catch(function () { return { status: 'A_VERIFIER' }; });
+  };
+})();
+
+/* === DEV-59 : Traductions indispensables (FR/MG/EN) + Migration auto localStorage → Cloud === */
+(function () {
+  var SF = window.SOCLE_FEDERATEUR = window.SOCLE_FEDERATEUR || {};
+  if (SF.__dev59) return;
+  SF.__dev59 = true;
+
+  var EXT = Object.freeze({
+  "fr": {
+    "liaisonUnifiee": "Liaison unifiée",
+    "liaisonN1N2": "N°1 ⇄ N°2 · Vendeurs",
+    "liaisonN1N3": "N°1 ⇄ N°3 · Boutique",
+    "liaisonN1N4": "N°1 ⇄ N°4 · Livreur",
+    "boutiqueFil": "Communauté",
+    "boutiqueCatalogue": "Catalogue",
+    "boutiquePanier": "Panier",
+    "boutiqueAvis": "Avis",
+    "boutiqueApropos": "À propos",
+    "commentaires": "Commentaires",
+    "reactions": "Réactions",
+    "reagir": "Réagir",
+    "commenter": "Commenter",
+    "ecrireCommentaire": "Écrire un commentaire…",
+    "repondre": "Répondre",
+    "voirPlus": "Voir plus",
+    "ajouterAuPanier": "Ajouter au panier",
+    "ruptureStock": "Rupture de stock",
+    "enStock": "En stock",
+    "vendus": "vendus",
+    "populaire": "Populaire",
+    "aucunCommentaire": "Aucun commentaire pour le moment",
+    "aucuneReaction": "Aucune réaction pour le moment",
+    "reglagesBoutique": "Réglages de la Boutique N°3",
+    "mentionsLegales": "Mentions légales (NIF / STAT / RCS)",
+    "zonesLivraison": "Zones de livraison",
+    "ajouterZone": "Ajouter une zone",
+    "supprimerZone": "Supprimer la zone",
+    "fraisLivraison": "Frais de livraison",
+    "paiementNote": "Instructions de paiement",
+    "sauvegarderReglages": "Enregistrer les réglages",
+    "reglagesEnregistres": "Réglages synchronisés sur les 4 logiciels",
+    "livreurStatut": "Statut de livraison",
+    "depot5050": "Dépôt 50/50",
+    "acompte": "Acompte (50 %)",
+    "soldeRestant": "Solde restant",
+    "livraisonEnCours": "Livraison en cours",
+    "livraisonEffectuee": "Livraison effectuée",
+    "livraisonAnnulee": "Livraison annulée",
+    "auditImmuable": "Journal d’audit immuable",
+    "verifierPaiement": "Vérifier le paiement",
+    "confirmerRemise": "Confirmer la remise",
+    "transIdDuplique": "Référence Mobile Money déjà utilisée",
+    "motifObligatoire": "Motif obligatoire",
+    "syncDevisesAuto": "Synchro devises auto (08h00 & 16h00)",
+    "prochaineSyncDevises": "Prochaine mise à jour des taux",
+    "tauxMisAJour": "Taux de change mis à jour",
+    "syncEnCours": "Synchronisation en cours…",
+    "syncReussie": "Synchronisation réussie",
+    "horsLigneFileAttente": "Hors ligne — mis en file sécurisée",
+    "cloudSynchroOk": "Cloud synchronisé",
+    "cloudMigrationLot": "Migration locale → Cloud",
+    "cloudMigrationTerminee": "Migration cloud terminée",
+    "cloudMigrerMaintenant": "Migrer vers le cloud",
+    "blocBetonAudit": "Audit Bloc de Béton (043)",
+    "blocBetonOk": "Bloc de béton : INTÈGRE & OK",
+    "blocBetonVerifier": "Audit : éléments à vérifier",
+    "tablesRls": "Tables protégées RLS",
+    "journauxImmuables": "Journaux immuables",
+    "chaineSha256": "Chaîne d’intégrité SHA-256",
+    "chaineIntegre": "Chaîne intacte",
+    "chaineBrisee": "Alerte : rupture détectée",
+    "outboxEnAttente": "Événements en attente (outbox)",
+    "appareilsConnectes": "Appareils synchronisés",
+    "cleInvalide": "Clé de configuration invalide",
+    "tailleMaxDepassee": "Taille maximale dépassée (64 Ko)",
+    "quotaAtteint": "Quota de clés atteint (200)",
+    "tropDeRequetes": "Trop de requêtes — réessayez plus tard",
+    "versionObsolete": "Mise à jour requise pour ce logiciel",
+    "securiteActive": "Sécurité renforcée active",
+    "donneeCloudPrioritaire": "Les données du cloud sont prioritaires",
+    "modeSombre": "Mode sombre"
+  },
+  "mg": {
+    "liaisonUnifiee": "Fifandraisana mitambatra",
+    "liaisonN1N2": "N°1 ⇄ N°2 · Mpivarotra",
+    "liaisonN1N3": "N°1 ⇄ N°3 · Tranombarotra",
+    "liaisonN1N4": "N°1 ⇄ N°4 · Mpanatitra",
+    "boutiqueFil": "Fiaraha-monina",
+    "boutiqueCatalogue": "Katalaogy",
+    "boutiquePanier": "Harona",
+    "boutiqueAvis": "Hevitra",
+    "boutiqueApropos": "Momba anay",
+    "commentaires": "Fanamarihana",
+    "reactions": "Fihetseham-po",
+    "reagir": "Hampiseho hevitra",
+    "commenter": "Hanome fanamarihana",
+    "ecrireCommentaire": "Manorata fanamarihana…",
+    "repondre": "Mamaly",
+    "voirPlus": "Hijery misimisy kokoa",
+    "ajouterAuPanier": "Ampidirina ao anaty harona",
+    "ruptureStock": "Lany tahiry",
+    "enStock": "Misy tahiry",
+    "vendus": "lafo",
+    "populaire": "Malaza",
+    "aucunCommentaire": "Tsy misy fanamarihana aloha",
+    "aucuneReaction": "Tsy misy fihetseham-po aloha",
+    "reglagesBoutique": "Fanamboarana Tranombarotra N°3",
+    "mentionsLegales": "Antontan-taratasy ara-dalàna (NIF / STAT / RCS)",
+    "zonesLivraison": "Faritra fanaterana",
+    "ajouterZone": "Hanampy faritra",
+    "supprimerZone": "Hamafa faritra",
+    "fraisLivraison": "Saram-panaterana",
+    "paiementNote": "Toromarika fandoavam-bola",
+    "sauvegarderReglages": "Tehirizo ny fanamboarana",
+    "reglagesEnregistres": "Voa-sync amin’ny rindranasa 4 ny fanamboarana",
+    "livreurStatut": "Toetran’ny fanaterana",
+    "depot5050": "Fandoavana 50/50",
+    "acompte": "Volan-tsoroka (50 %)",
+    "soldeRestant": "Sisa aloa",
+    "livraisonEnCours": "Eo am-panaterana",
+    "livraisonEffectuee": "Voatitra soa aman-tsara",
+    "livraisonAnnulee": "Nofoanana ny fanaterana",
+    "auditImmuable": "Diary fanamarinana tsy azo ovaina",
+    "verifierPaiement": "Hamarino ny fandoavam-bola",
+    "confirmerRemise": "Hamafiso ny fanolorana",
+    "transIdDuplique": "Efa nampiasaina io kaody Mobile Money io",
+    "motifObligatoire": "Antony tsy maintsy ampidirina",
+    "syncDevisesAuto": "Fanavaozana sandam-bola (08h00 & 16h00)",
+    "prochaineSyncDevises": "Fanavaozana sandam-bola manaraka",
+    "tauxMisAJour": "Voaova ny sandam-bola",
+    "syncEnCours": "Eo am-pampifanarahana…",
+    "syncReussie": "Tontosa ny fampifanarahana",
+    "horsLigneFileAttente": "Tsy misy internet — voatahiry anaty laharana azo antoka",
+    "cloudSynchroOk": "Voa-sync amin’ny cloud",
+    "cloudMigrationLot": "Famindrana eto an-toerana → Cloud",
+    "cloudMigrationTerminee": "Vita ny famindrana amin’ny cloud",
+    "cloudMigrerMaintenant": "Afindrao amin’ny cloud",
+    "blocBetonAudit": "Fanamarinana Bloc de Béton (043)",
+    "blocBetonOk": "Bloc de béton : MATANJAKA & OK",
+    "blocBetonVerifier": "Fanamarinana : misy tokony hojerena",
+    "tablesRls": "Tabilao voaaro RLS",
+    "journauxImmuables": "Diary tsy azo ovaina",
+    "chaineSha256": "Rohy fanamarinana SHA-256",
+    "chaineIntegre": "Rohy tsy vaky",
+    "chaineBrisee": "Fampitandremana : misy fahasimbana",
+    "outboxEnAttente": "Hetsika miandry (outbox)",
+    "appareilsConnectes": "Fitaovana mifandray",
+    "cleInvalide": "Lakile fanamboarana tsy mety",
+    "tailleMaxDepassee": "Nihoatra ny habe farany ambony (64 Ko)",
+    "quotaAtteint": "Feno ny fetran’ny lakile (200)",
+    "tropDeRequetes": "Be loatra ny fangatahana — andramo afaka kelikely",
+    "versionObsolete": "Mila fanavaozana ity rindranasa ity",
+    "securiteActive": "Fiarovana matanjaka mandeha",
+    "donneeCloudPrioritaire": "Ny angona amin’ny cloud no lohalaharana",
+    "modeSombre": "Maody maizina"
+  },
+  "en": {
+    "liaisonUnifiee": "Unified Link",
+    "liaisonN1N2": "N°1 ⇄ N°2 · Sellers",
+    "liaisonN1N3": "N°1 ⇄ N°3 · Store",
+    "liaisonN1N4": "N°1 ⇄ N°4 · Delivery",
+    "boutiqueFil": "Community",
+    "boutiqueCatalogue": "Catalog",
+    "boutiquePanier": "Cart",
+    "boutiqueAvis": "Reviews",
+    "boutiqueApropos": "About",
+    "commentaires": "Comments",
+    "reactions": "Reactions",
+    "reagir": "React",
+    "commenter": "Comment",
+    "ecrireCommentaire": "Write a comment…",
+    "repondre": "Reply",
+    "voirPlus": "See more",
+    "ajouterAuPanier": "Add to cart",
+    "ruptureStock": "Out of stock",
+    "enStock": "In stock",
+    "vendus": "sold",
+    "populaire": "Popular",
+    "aucunCommentaire": "No comments yet",
+    "aucuneReaction": "No reactions yet",
+    "reglagesBoutique": "Store N°3 Settings",
+    "mentionsLegales": "Legal details (NIF / STAT / RCS)",
+    "zonesLivraison": "Delivery zones",
+    "ajouterZone": "Add zone",
+    "supprimerZone": "Delete zone",
+    "fraisLivraison": "Delivery fee",
+    "paiementNote": "Payment instructions",
+    "sauvegarderReglages": "Save settings",
+    "reglagesEnregistres": "Settings synced across all 4 apps",
+    "livreurStatut": "Delivery status",
+    "depot5050": "50/50 Deposit",
+    "acompte": "Deposit (50%)",
+    "soldeRestant": "Remaining balance",
+    "livraisonEnCours": "Out for delivery",
+    "livraisonEffectuee": "Delivered",
+    "livraisonAnnulee": "Delivery cancelled",
+    "auditImmuable": "Immutable audit log",
+    "verifierPaiement": "Verify payment",
+    "confirmerRemise": "Confirm handover",
+    "transIdDuplique": "Mobile Money reference already used",
+    "motifObligatoire": "Reason required",
+    "syncDevisesAuto": "Auto FX sync (08:00 & 16:00)",
+    "prochaineSyncDevises": "Next exchange rate update",
+    "tauxMisAJour": "Exchange rates updated",
+    "syncEnCours": "Syncing…",
+    "syncReussie": "Sync complete",
+    "horsLigneFileAttente": "Offline — queued safely",
+    "cloudSynchroOk": "Cloud synced",
+    "cloudMigrationLot": "Local → Cloud migration",
+    "cloudMigrationTerminee": "Cloud migration complete",
+    "cloudMigrerMaintenant": "Migrate to cloud",
+    "blocBetonAudit": "Bloc de Béton Audit (043)",
+    "blocBetonOk": "Bloc de béton: INTACT & OK",
+    "blocBetonVerifier": "Audit: items to review",
+    "tablesRls": "RLS-protected tables",
+    "journauxImmuables": "Immutable logs",
+    "chaineSha256": "SHA-256 integrity chain",
+    "chaineIntegre": "Chain intact",
+    "chaineBrisee": "Alert: chain break detected",
+    "outboxEnAttente": "Pending events (outbox)",
+    "appareilsConnectes": "Synced devices",
+    "cleInvalide": "Invalid configuration key",
+    "tailleMaxDepassee": "Maximum size exceeded (64 KB)",
+    "quotaAtteint": "Key quota reached (200)",
+    "tropDeRequetes": "Too many requests — try again later",
+    "versionObsolete": "Update required for this app",
+    "securiteActive": "Enhanced security active",
+    "donneeCloudPrioritaire": "Cloud data takes priority",
+    "modeSombre": "Dark mode"
+  }
+});
+  SF.i18nExt = EXT;
+
+  SF.tr = function (cle, langue) {
+    var l = (langue || (typeof localStorage !== 'undefined' && localStorage.getItem('langue')) || 'fr').toLowerCase().slice(0, 2);
+    if (!EXT[l] && !(SF.i18n && SF.i18n[l])) l = 'fr';
+    return (EXT[l] && EXT[l][cle])
+      || (SF.i18n && SF.i18n[l] && SF.i18n[l][cle])
+      || (EXT.fr && EXT.fr[cle])
+      || (SF.i18n && SF.i18n.fr && SF.i18n.fr[cle])
+      || cle;
+  };
+
+  // Collecte sécurisée des clés localStorage non sensibles pour migration en lot vers app_cloud_kv
+  var RE_SENSITIVE = /(^sb-|supabase|token|secret|password|passwd|auth|session|jwt|apikey|api_key|service_role|private)/i;
+  var RE_VALID_KEY = /^[a-zA-Z0-9_.:-]{1,120}$/;
+
+  SF.cloudCollectSafeLocal = function (maxKeys) {
+    var entries = {};
+    var count = 0;
+    var limit = Math.min(Number(maxKeys) || 150, 180);
+    if (typeof localStorage === 'undefined') return entries;
+    try {
+      for (var i = 0; i < localStorage.length && count < limit; i++) {
+        var k = localStorage.key(i);
+        if (!k || !RE_VALID_KEY.test(k) || RE_SENSITIVE.test(k)) continue;
+        var raw = localStorage.getItem(k);
+        if (raw == null || raw === '') continue;
+        if (raw.length > 60000) continue; // Respect strict du plafond 64 Ko serveur (042)
+        try {
+          entries[k] = JSON.parse(raw);
+        } catch (_) {
+          entries[k] = raw;
+        }
+        count++;
+      }
+    } catch (_) {}
+    return entries;
+  };
+
+  SF.cloudAutoMigrateLocal = function (rpcFn, workspace, app, opts) {
+    opts = opts || {};
+    if (typeof rpcFn !== 'function' || !workspace || typeof SF.cloudBulkMigrate !== 'function') {
+      return Promise.resolve({ ok: false, skipped: true });
+    }
+    var flagKey = '__dev59_migrated_' + String(app || 'SHARED') + '_' + String(workspace).slice(0, 8);
+    try {
+      if (!opts.force && typeof sessionStorage !== 'undefined' && sessionStorage.getItem(flagKey) === '1') {
+        return Promise.resolve({ ok: true, alreadyDone: true, migrated: 0, skipped: 0 });
+      }
+    } catch (_) {}
+    var entries = SF.cloudCollectSafeLocal(opts.maxKeys || 150);
+    var keys = Object.keys(entries);
+    if (!keys.length) return Promise.resolve({ ok: true, migrated: 0, skipped: 0 });
+    return SF.cloudBulkMigrate(rpcFn, workspace, app || 'SHARED', entries, opts.scope || 'USER')
+      .then(function (res) {
+        if (res && res.ok && typeof sessionStorage !== 'undefined') {
+          try { sessionStorage.setItem(flagKey, '1'); } catch (_) {}
+        }
+        return res;
+      });
+  };
+})();
+
+/* === DEV-60 : Dictionnaire complémentaire FR/MG/EN (48 clés) & liaison unifiée SF.tr === */
+(function () {
+  var SF = window.SOCLE_FEDERATEUR = window.SOCLE_FEDERATEUR || {};
+  if (SF.__dev60) return;
+  SF.__dev60 = true;
+
+  var D60 = Object.freeze({
+  "fr": {
+    "payerMobileMoney": "Payer par Mobile Money",
+    "mvola": "MVola",
+    "orangeMoney": "Orange Money",
+    "airtelMoney": "Airtel Money",
+    "especes": "Espèces à la livraison",
+    "referenceTransaction": "Référence de transaction",
+    "validerCommande": "Valider la commande",
+    "commandeConfirmee": "Commande confirmée",
+    "commandeAnnulee": "Commande annulée",
+    "votreNom": "Votre nom complet",
+    "votreTelephone": "Votre numéro de téléphone",
+    "votreAdresse": "Votre adresse de livraison",
+    "numeroLivreur": "Numéro du livreur",
+    "totalAPayer": "Total à payer",
+    "sousTotal": "Sous-total",
+    "frais": "Frais",
+    "remise": "Remise",
+    "tva": "TVA",
+    "quantite": "Quantité",
+    "prixUnitaire": "Prix unitaire",
+    "copier": "Copier",
+    "copie": "Copié",
+    "telecharger": "Télécharger",
+    "exporter": "Exporter",
+    "importer": "Importer",
+    "imprimer": "Imprimer",
+    "partager": "Partager",
+    "supprimer": "Supprimer",
+    "modifier": "Modifier",
+    "confirmer": "Confirmer",
+    "oui": "Oui",
+    "non": "Non",
+    "retour": "Retour",
+    "suivant": "Suivant",
+    "precedent": "Précédent",
+    "chargement": "Chargement…",
+    "aucunResultat": "Aucun résultat",
+    "erreurReseau": "Erreur réseau — vérifiez votre connexion",
+    "reessayer": "Réessayer",
+    "obligatoire": "Obligatoire",
+    "optionnel": "Optionnel",
+    "aujourdHui": "Aujourd’hui",
+    "hier": "Hier",
+    "demain": "Demain",
+    "semaine": "Semaine",
+    "mois": "Mois",
+    "annee": "Année",
+    "toutVoir": "Tout voir"
+  },
+  "mg": {
+    "payerMobileMoney": "Aloavy amin’ny Mobile Money",
+    "mvola": "MVola",
+    "orangeMoney": "Orange Money",
+    "airtelMoney": "Airtel Money",
+    "especes": "Volavola rehefa tonga ny entana",
+    "referenceTransaction": "Kaody fanamarinana fandoavam-bola",
+    "validerCommande": "Hamafiso ny kaomandy",
+    "commandeConfirmee": "Voaamarina ny kaomandy",
+    "commandeAnnulee": "Nofoanana ny kaomandy",
+    "votreNom": "Ny anaranao feno",
+    "votreTelephone": "Ny laharana findainao",
+    "votreAdresse": "Ny adiresy fanaterana",
+    "numeroLivreur": "Laharan’ny mpanatitra",
+    "totalAPayer": "Totaly aloa",
+    "sousTotal": "Totaly vonjimaika",
+    "frais": "Sara",
+    "remise": "Fihenam-bidy",
+    "tva": "TVA",
+    "quantite": "Isa",
+    "prixUnitaire": "Vidiny iray",
+    "copier": "Adika",
+    "copie": "Voadika",
+    "telecharger": "Alaina",
+    "exporter": "Avoaka",
+    "importer": "Ampidirina",
+    "imprimer": "Atonta",
+    "partager": "Zaraina",
+    "supprimer": "Fafana",
+    "modifier": "Ovaina",
+    "confirmer": "Hamafisina",
+    "oui": "Eny",
+    "non": "Tsia",
+    "retour": "Miverina",
+    "suivant": "Manaraka",
+    "precedent": "Teo aloha",
+    "chargement": "Eo am-pamakiana…",
+    "aucunResultat": "Tsy misy vokatra",
+    "erreurReseau": "Olana tambajotra — jereo ny internet-nao",
+    "reessayer": "Andramo indray",
+    "obligatoire": "Tsy maintsy fenoina",
+    "optionnel": "Tsy voatery",
+    "aujourdHui": "Anio",
+    "hier": "Omaly",
+    "demain": "Rahampitso",
+    "semaine": "Herinandro",
+    "mois": "Volana",
+    "annee": "Taona",
+    "toutVoir": "Jereo daholo"
+  },
+  "en": {
+    "payerMobileMoney": "Pay with Mobile Money",
+    "mvola": "MVola",
+    "orangeMoney": "Orange Money",
+    "airtelMoney": "Airtel Money",
+    "especes": "Cash on delivery",
+    "referenceTransaction": "Transaction reference",
+    "validerCommande": "Place order",
+    "commandeConfirmee": "Order confirmed",
+    "commandeAnnulee": "Order cancelled",
+    "votreNom": "Your full name",
+    "votreTelephone": "Your phone number",
+    "votreAdresse": "Your delivery address",
+    "numeroLivreur": "Driver phone number",
+    "totalAPayer": "Total due",
+    "sousTotal": "Subtotal",
+    "frais": "Fee",
+    "remise": "Discount",
+    "tva": "VAT",
+    "quantite": "Quantity",
+    "prixUnitaire": "Unit price",
+    "copier": "Copy",
+    "copie": "Copied",
+    "telecharger": "Download",
+    "exporter": "Export",
+    "importer": "Import",
+    "imprimer": "Print",
+    "partager": "Share",
+    "supprimer": "Delete",
+    "modifier": "Edit",
+    "confirmer": "Confirm",
+    "oui": "Yes",
+    "non": "No",
+    "retour": "Back",
+    "suivant": "Next",
+    "precedent": "Previous",
+    "chargement": "Loading…",
+    "aucunResultat": "No results",
+    "erreurReseau": "Network error — check your connection",
+    "reessayer": "Try again",
+    "obligatoire": "Required",
+    "optionnel": "Optional",
+    "aujourdHui": "Today",
+    "hier": "Yesterday",
+    "demain": "Tomorrow",
+    "semaine": "Week",
+    "mois": "Month",
+    "annee": "Year",
+    "toutVoir": "See all"
+  }
+});
+  SF.i18nDev60 = D60;
+
+  SF.tr = function (cle, langue) {
+    var l = (langue || (typeof localStorage !== 'undefined' && localStorage.getItem('langue')) || 'fr').toLowerCase().slice(0, 2);
+    if (!D60[l] && !(SF.i18nExt && SF.i18nExt[l]) && !(SF.i18n && SF.i18n[l])) l = 'fr';
+    return (D60[l] && D60[l][cle])
+      || (SF.i18nExt && SF.i18nExt[l] && SF.i18nExt[l][cle])
+      || (SF.i18n && SF.i18n[l] && SF.i18n[l][cle])
+      || (D60.fr && D60.fr[cle])
+      || (SF.i18nExt && SF.i18nExt.fr && SF.i18nExt.fr[cle])
+      || (SF.i18n && SF.i18n.fr && SF.i18n.fr[cle])
+      || cle;
+  };
+})();
+
+/* === DEV-61 : 64 clés exactes Boutique N°3 & Livreur N°4 (FR/MG/EN = 192 traductions) === */
+(function () {
+  var SF = window.SOCLE_FEDERATEUR = window.SOCLE_FEDERATEUR || {};
+  if (SF.__dev61) return;
+  SF.__dev61 = true;
+
+  var D61 = Object.freeze({
+  "fr": {
+    "n3Connexion": "Connexion",
+    "n3SeConnecter": "Se connecter",
+    "n3Sinscrire": "S’inscrire",
+    "n3MonCompte": "Mon compte",
+    "n3MonPanier": "Mon panier",
+    "n3Continuer": "Continuer",
+    "n3Email": "Adresse e-mail",
+    "n3EmailVerrouille": "Adresse e-mail (verrouillée)",
+    "n3MotDePasse": "Mot de passe",
+    "n3Prenom": "Prénom",
+    "n3NomCompletOblig": "Nom complet *",
+    "n3TelOblig": "Téléphone (ex: 034 00 000 00) *",
+    "n3FokontanyOblig": "Ville / Quartier (Fokontany) *",
+    "n3Emplacement": "Emplacement / Ville",
+    "n3Coordonnees": "Coordonnées",
+    "n3Presentation": "Présentation",
+    "n3RechercherProduit": "Rechercher un produit…",
+    "n3ActualiserStock": "Actualiser le stock et les prix",
+    "n3ModeJourNuit": "Mode Jour / Nuit",
+    "n3NavBoutique": "Navigation boutique",
+    "n3AccueilBoutique": "Accueil Ma Boutique",
+    "n3AdminCentral": "Administration centralisée",
+    "n3SyncN1N2": "Synchronisation avec Logiciel N°1 & N°2",
+    "n3PaiementLivraison": "Paiement & Livraison",
+    "n3Mvola5050": "MVola (50 % / 50 %)",
+    "n3Orange5050": "Orange Money (50 % / 50 %)",
+    "n3Airtel5050": "Airtel Money (50 % / 50 %)",
+    "n3NomExpMM": "Nom expéditeur Mobile Money",
+    "n3NumExpMM": "Numéro expéditeur Mobile Money",
+    "n3NoteLivreur": "Note pour le livreur (facultatif)",
+    "n3FermerRecu": "Fermer le reçu",
+    "n3ContacterWA": "Contacter sur WhatsApp",
+    "n3ModifierCouverture": "Modifier la photo de couverture",
+    "n3ModifierProfil": "Modifier la photo de profil",
+    "n3PartagerBoutique": "Que souhaitez-vous partager avec la boutique ?",
+    "n3RepondreA": "Répondre à",
+    "n3CGV": "Conditions Générales de Vente (CGV)",
+    "n3Confidentialite": "Politique de Confidentialité",
+    "n3PolLivraison": "Politique de Livraison",
+    "n3PolRetour": "Politique de Retour & Remboursement",
+    "n3Remboursement": "Remboursement",
+    "n3ColisEndommage": "Colis endommagé",
+    "n3Exclusions": "Exclusions",
+    "n3SecuriteProtection": "Sécurité & Protection",
+    "n3DelaiConditions": "Délai & Conditions",
+    "n3PreparationDelais": "Préparation & Délais",
+    "n3ResponsableFinalites": "Responsable & Finalités",
+    "n3InternationalDouanes": "International & Douanes",
+    "n3Legal1": "1. Éditeur & Identité légale",
+    "n3Legal2": "2. Prix & Devise",
+    "n3Legal3": "3. Commande & Paiement",
+    "n3Legal4": "4. Droit de retour & Garanties",
+    "n3Legal5": "5. Droit applicable",
+    "n4EmailSupabase": "E-mail Supabase (ex: livreur@domaine.mg)",
+    "n4MdpSupabase": "Mot de passe Supabase",
+    "n4MotifDoute": "Motif si doute / doublon...",
+    "n4MettreEnDoute": "⚠ Mettre en doute",
+    "n4CloturerOk": "✓ Clôturer Livraison OK",
+    "n4Depot50Verifie": "✓ Dépôt 50 % vérifié (→ N°1)",
+    "n4ExportCsv": "⬇ Export CSV",
+    "n4PretALivrer": "📦 Marquer Prêt à livrer",
+    "n4BonLivraison": "🖨 Bon de livraison",
+    "n4Imprimer": "🖨 Imprimer",
+    "n4Synchronise": "Données synchronisées"
+  },
+  "mg": {
+    "n3Connexion": "Fidirana",
+    "n3SeConnecter": "Hiditra",
+    "n3Sinscrire": "Hisoratra anarana",
+    "n3MonCompte": "Ny kaontiko",
+    "n3MonPanier": "Ny haronako",
+    "n3Continuer": "Hanohy",
+    "n3Email": "Adiresy mailaka",
+    "n3EmailVerrouille": "Adiresy mailaka (voahidy)",
+    "n3MotDePasse": "Teny miafina",
+    "n3Prenom": "Fanampin’anarana",
+    "n3NomCompletOblig": "Anarana feno *",
+    "n3TelOblig": "Finday (ohatra: 034 00 000 00) *",
+    "n3FokontanyOblig": "Tanàna / Fokontany *",
+    "n3Emplacement": "Toerana / Tanàna",
+    "n3Coordonnees": "Fifandraisana",
+    "n3Presentation": "Fampahafantarana",
+    "n3RechercherProduit": "Hitady vokatra…",
+    "n3ActualiserStock": "Havaozy ny tahiry sy ny vidiny",
+    "n3ModeJourNuit": "Maody Andro / Alina",
+    "n3NavBoutique": "Fitetezana tranombarotra",
+    "n3AccueilBoutique": "Fandraisana Tranombarotra",
+    "n3AdminCentral": "Fitantanana foibe",
+    "n3SyncN1N2": "Fampifanarahana amin’ny Rindranasa N°1 & N°2",
+    "n3PaiementLivraison": "Fandoavam-bola & Fanaterana",
+    "n3Mvola5050": "MVola (50 % / 50 %)",
+    "n3Orange5050": "Orange Money (50 % / 50 %)",
+    "n3Airtel5050": "Airtel Money (50 % / 50 %)",
+    "n3NomExpMM": "Anaran’ny mpandefa Mobile Money",
+    "n3NumExpMM": "Laharan’ny mpandefa Mobile Money",
+    "n3NoteLivreur": "Fanamarihana ho an’ny mpanatitra (tsy voatery)",
+    "n3FermerRecu": "Hidio ny rosia",
+    "n3ContacterWA": "Hifandray amin’ny WhatsApp",
+    "n3ModifierCouverture": "Hanova sarin’ny fonony",
+    "n3ModifierProfil": "Hanova sarin’ny mombamomba",
+    "n3PartagerBoutique": "Inona no tianao hozaraina amin’ny tranombarotra ?",
+    "n3RepondreA": "Mamaly an’i",
+    "n3CGV": "Fepetra Ankapoben’ny Fivarotana (CGV)",
+    "n3Confidentialite": "Politikan’ny Tsiambaratelo",
+    "n3PolLivraison": "Politikan’ny Fanaterana",
+    "n3PolRetour": "Politikan’ny Famerenana & Fampodiam-bola",
+    "n3Remboursement": "Fampodiam-bola",
+    "n3ColisEndommage": "Entana simba",
+    "n3Exclusions": "Tsy tafiditra",
+    "n3SecuriteProtection": "Fiarovana & Fanomezan-toky",
+    "n3DelaiConditions": "Fe-potoana & Fepetra",
+    "n3PreparationDelais": "Fanomanana & Fe-potoana",
+    "n3ResponsableFinalites": "Tompon’andraikitra & Tanjona",
+    "n3InternationalDouanes": "Iraisam-pirenena & Fadin-tseranana",
+    "n3Legal1": "1. Mpamoaka & Momba ny lalàna",
+    "n3Legal2": "2. Vidiny & Sandam-bola",
+    "n3Legal3": "3. Kaomandy & Fandoavam-bola",
+    "n3Legal4": "4. Zon’ny famerenana & Fiantohana",
+    "n3Legal5": "5. Lalàna ampiharina",
+    "n4EmailSupabase": "Mailaka Supabase (ohatra: livreur@domaine.mg)",
+    "n4MdpSupabase": "Teny miafina Supabase",
+    "n4MotifDoute": "Antony raha misy fisalasalana / dika mitovy...",
+    "n4MettreEnDoute": "⚠ Ataovy misy fisalasalana",
+    "n4CloturerOk": "✓ Farano Fanaterana OK",
+    "n4Depot50Verifie": "✓ Voaamarina petra-bola 50 % (→ N°1)",
+    "n4ExportCsv": "⬇ Avoaka CSV",
+    "n4PretALivrer": "📦 Vonona hatitra",
+    "n4BonLivraison": "🖨 Taratasy fanaterana",
+    "n4Imprimer": "🖨 Atonta",
+    "n4Synchronise": "Voa-sync ny angona"
+  },
+  "en": {
+    "n3Connexion": "Sign in",
+    "n3SeConnecter": "Log in",
+    "n3Sinscrire": "Sign up",
+    "n3MonCompte": "My account",
+    "n3MonPanier": "My cart",
+    "n3Continuer": "Continue",
+    "n3Email": "Email address",
+    "n3EmailVerrouille": "Email address (locked)",
+    "n3MotDePasse": "Password",
+    "n3Prenom": "First name",
+    "n3NomCompletOblig": "Full name *",
+    "n3TelOblig": "Phone (e.g. 034 00 000 00) *",
+    "n3FokontanyOblig": "City / District (Fokontany) *",
+    "n3Emplacement": "Location / City",
+    "n3Coordonnees": "Contact details",
+    "n3Presentation": "About",
+    "n3RechercherProduit": "Search a product…",
+    "n3ActualiserStock": "Refresh stock and prices",
+    "n3ModeJourNuit": "Light / Dark Mode",
+    "n3NavBoutique": "Store navigation",
+    "n3AccueilBoutique": "My Store Home",
+    "n3AdminCentral": "Centralized administration",
+    "n3SyncN1N2": "Sync with Software N°1 & N°2",
+    "n3PaiementLivraison": "Payment & Delivery",
+    "n3Mvola5050": "MVola (50% / 50%)",
+    "n3Orange5050": "Orange Money (50% / 50%)",
+    "n3Airtel5050": "Airtel Money (50% / 50%)",
+    "n3NomExpMM": "Mobile Money sender name",
+    "n3NumExpMM": "Mobile Money sender number",
+    "n3NoteLivreur": "Note for the driver (optional)",
+    "n3FermerRecu": "Close receipt",
+    "n3ContacterWA": "Contact on WhatsApp",
+    "n3ModifierCouverture": "Edit cover photo",
+    "n3ModifierProfil": "Edit profile photo",
+    "n3PartagerBoutique": "What would you like to share with the store?",
+    "n3RepondreA": "Reply to",
+    "n3CGV": "Terms of Sale",
+    "n3Confidentialite": "Privacy Policy",
+    "n3PolLivraison": "Shipping Policy",
+    "n3PolRetour": "Return & Refund Policy",
+    "n3Remboursement": "Refund",
+    "n3ColisEndommage": "Damaged package",
+    "n3Exclusions": "Exclusions",
+    "n3SecuriteProtection": "Security & Protection",
+    "n3DelaiConditions": "Timeframe & Conditions",
+    "n3PreparationDelais": "Preparation & Lead times",
+    "n3ResponsableFinalites": "Controller & Purposes",
+    "n3InternationalDouanes": "International & Customs",
+    "n3Legal1": "1. Publisher & Legal identity",
+    "n3Legal2": "2. Pricing & Currency",
+    "n3Legal3": "3. Orders & Payment",
+    "n3Legal4": "4. Right of return & Warranties",
+    "n3Legal5": "5. Governing law",
+    "n4EmailSupabase": "Supabase email (e.g. driver@domain.mg)",
+    "n4MdpSupabase": "Supabase password",
+    "n4MotifDoute": "Reason if flagged / duplicate...",
+    "n4MettreEnDoute": "⚠ Flag order",
+    "n4CloturerOk": "✓ Close Delivery OK",
+    "n4Depot50Verifie": "✓ 50% Deposit verified (→ N°1)",
+    "n4ExportCsv": "⬇ Export CSV",
+    "n4PretALivrer": "📦 Mark Ready to deliver",
+    "n4BonLivraison": "🖨 Delivery slip",
+    "n4Imprimer": "🖨 Print",
+    "n4Synchronise": "Data synced"
+  }
+});
+  SF.i18nDev61 = D61;
+
+  SF.tr = function (cle, langue) {
+    var l = (langue || (typeof localStorage !== 'undefined' && localStorage.getItem('langue')) || 'fr').toLowerCase().slice(0, 2);
+    if (!D61[l] && !(SF.i18nDev60 && SF.i18nDev60[l]) && !(SF.i18nExt && SF.i18nExt[l]) && !(SF.i18n && SF.i18n[l])) l = 'fr';
+    return (D61[l] && D61[l][cle])
+      || (SF.i18nDev60 && SF.i18nDev60[l] && SF.i18nDev60[l][cle])
+      || (SF.i18nExt && SF.i18nExt[l] && SF.i18nExt[l][cle])
+      || (SF.i18n && SF.i18n[l] && SF.i18n[l][cle])
+      || (D61.fr && D61.fr[cle])
+      || (SF.i18nDev60 && SF.i18nDev60.fr && SF.i18nDev60.fr[cle])
+      || (SF.i18nExt && SF.i18nExt.fr && SF.i18nExt.fr[cle])
+      || (SF.i18n && SF.i18n.fr && SF.i18n.fr[cle])
+      || cle;
+  };
+})();
+
+/* === DEV-62 : 36 clés N°1 (FR/MG/EN) + Connecteurs Catalogue 800 & Santé Maître (044) === */
+(function () {
+  var SF = window.SOCLE_FEDERATEUR = window.SOCLE_FEDERATEUR || {};
+  if (SF.__dev62) return;
+  SF.__dev62 = true;
+
+  var D62 = Object.freeze({
+  "fr": {
+    "n1AjouterZone": "+ Ajouter la zone",
+    "n1Acteur": "Acteur",
+    "n1Action": "Action",
+    "n1Actions": "Actions",
+    "n1Actif": "Actif",
+    "n1Inactif": "Inactif",
+    "n1Active": "Active",
+    "n1Inactive": "Inactive",
+    "n1Activer": "Activer",
+    "n1Desactiver": "Désactiver",
+    "n1ActualiserN3": "Actualiser N°3",
+    "n1ActualiserN4": "Actualiser N°4",
+    "n1AdresseSiege": "Adresse / Siège social",
+    "n1Auteur": "Auteur",
+    "n1BoutiqueEnLigne": "Boutique en ligne",
+    "n1BoiteUnifiee": "Boîte unifiée",
+    "n1BoiteRecepUnifiee": "Boîte de réception unifiée",
+    "n1Canal": "Canal",
+    "n1ConsoleReseau": "Console réseau complète",
+    "n1ControleMM5050": "Contrôle Mobile Money 50/50",
+    "n1ControlerStock": "Contrôler le Stock",
+    "n1CopierDiag": "Copier le diagnostic",
+    "n1DevisePrincipale": "Devise principale",
+    "n1DelaiEstime": "Délai estimé",
+    "n1Depot50": "Dépôt 50%",
+    "n1EmailContact": "E-mail de contact",
+    "n1EnregControle040": "Enregistrer un contrôle (040)",
+    "n1ForcerMajAppli": "Forcer mise à jour appli",
+    "n1FraisAr": "Frais (Ar)",
+    "n1GererPrix": "Gérer Prix P1–P4",
+    "n1Likes": "Likes",
+    "n1Livreur5050": "Livreur & 50/50",
+    "n1NomBoutique": "Nom de la boutique",
+    "n1NomZone": "Nom de la zone",
+    "n1OuvrirN1N3": "Ouvrir N°1 ⇄ N°3",
+    "n1OuvrirN1N4": "Ouvrir N°1 ⇄ N°4"
+  },
+  "mg": {
+    "n1AjouterZone": "+ Hanampy faritra",
+    "n1Acteur": "Mpanao",
+    "n1Action": "Hetsika",
+    "n1Actions": "Hetsika",
+    "n1Actif": "Mandeha",
+    "n1Inactif": "Mikatona",
+    "n1Active": "Mandeha",
+    "n1Inactive": "Mikatona",
+    "n1Activer": "Alefaso",
+    "n1Desactiver": "Akatony",
+    "n1ActualiserN3": "Havaozy N°3",
+    "n1ActualiserN4": "Havaozy N°4",
+    "n1AdresseSiege": "Adiresy / Foibe",
+    "n1Auteur": "Mpanoratra",
+    "n1BoutiqueEnLigne": "Tranombarotra an-tserasera",
+    "n1BoiteUnifiee": "Boaty mitambatra",
+    "n1BoiteRecepUnifiee": "Boaty fandraisana mitambatra",
+    "n1Canal": "Fantsona",
+    "n1ConsoleReseau": "Console tambajotra feno",
+    "n1ControleMM5050": "Fanamarinana Mobile Money 50/50",
+    "n1ControlerStock": "Hamarino ny Tahiry",
+    "n1CopierDiag": "Adika ny tatitra fitiliana",
+    "n1DevisePrincipale": "Sandam-bola fototra",
+    "n1DelaiEstime": "Fe-potoana vinavinaina",
+    "n1Depot50": "Petra-bola 50%",
+    "n1EmailContact": "Mailaka fifandraisana",
+    "n1EnregControle040": "Tehirizo ny fanamarinana (040)",
+    "n1ForcerMajAppli": "Manery fanavaozana appli",
+    "n1FraisAr": "Sara (Ar)",
+    "n1GererPrix": "Fitantanana Vidiny P1–P4",
+    "n1Likes": "Tiako",
+    "n1Livreur5050": "Mpanatitra & 50/50",
+    "n1NomBoutique": "Anaran’ny tranombarotra",
+    "n1NomZone": "Anaran’ny faritra",
+    "n1OuvrirN1N3": "Sokafy N°1 ⇄ N°3",
+    "n1OuvrirN1N4": "Sokafy N°1 ⇄ N°4"
+  },
+  "en": {
+    "n1AjouterZone": "+ Add zone",
+    "n1Acteur": "Actor",
+    "n1Action": "Action",
+    "n1Actions": "Actions",
+    "n1Actif": "Active",
+    "n1Inactif": "Inactive",
+    "n1Active": "Active",
+    "n1Inactive": "Inactive",
+    "n1Activer": "Enable",
+    "n1Desactiver": "Disable",
+    "n1ActualiserN3": "Refresh N°3",
+    "n1ActualiserN4": "Refresh N°4",
+    "n1AdresseSiege": "Address / Head office",
+    "n1Auteur": "Author",
+    "n1BoutiqueEnLigne": "Online store",
+    "n1BoiteUnifiee": "Unified inbox",
+    "n1BoiteRecepUnifiee": "Unified inbox",
+    "n1Canal": "Channel",
+    "n1ConsoleReseau": "Full network console",
+    "n1ControleMM5050": "Mobile Money 50/50 check",
+    "n1ControlerStock": "Check Stock",
+    "n1CopierDiag": "Copy diagnostics",
+    "n1DevisePrincipale": "Primary currency",
+    "n1DelaiEstime": "Estimated lead time",
+    "n1Depot50": "50% Deposit",
+    "n1EmailContact": "Contact email",
+    "n1EnregControle040": "Save check (040)",
+    "n1ForcerMajAppli": "Force app update",
+    "n1FraisAr": "Fee (Ar)",
+    "n1GererPrix": "Manage Prices P1–P4",
+    "n1Likes": "Likes",
+    "n1Livreur5050": "Delivery & 50/50",
+    "n1NomBoutique": "Store name",
+    "n1NomZone": "Zone name",
+    "n1OuvrirN1N3": "Open N°1 ⇄ N°3",
+    "n1OuvrirN1N4": "Open N°1 ⇄ N°4"
+  }
+});
+  SF.i18nDev62 = D62;
+
+  SF.tr = function (cle, langue) {
+    var l = (langue || (typeof localStorage !== 'undefined' && localStorage.getItem('langue')) || 'fr').toLowerCase().slice(0, 2);
+    if (!D62[l] && !(SF.i18nDev61 && SF.i18nDev61[l]) && !(SF.i18nDev60 && SF.i18nDev60[l]) && !(SF.i18nExt && SF.i18nExt[l]) && !(SF.i18n && SF.i18n[l])) l = 'fr';
+    return (D62[l] && D62[l][cle])
+      || (SF.i18nDev61 && SF.i18nDev61[l] && SF.i18nDev61[l][cle])
+      || (SF.i18nDev60 && SF.i18nDev60[l] && SF.i18nDev60[l][cle])
+      || (SF.i18nExt && SF.i18nExt[l] && SF.i18nExt[l][cle])
+      || (SF.i18n && SF.i18n[l] && SF.i18n[l][cle])
+      || (D62.fr && D62.fr[cle])
+      || (SF.i18nDev61 && SF.i18nDev61.fr && SF.i18nDev61.fr[cle])
+      || (SF.i18nDev60 && SF.i18nDev60.fr && SF.i18nDev60.fr[cle])
+      || (SF.i18nExt && SF.i18nExt.fr && SF.i18nExt.fr[cle])
+      || (SF.i18n && SF.i18n.fr && SF.i18n.fr[cle])
+      || cle;
+  };
+
+  SF.cloudPrefSetBatch = function (rpcFn, workspace, app, entries, scope) {
+    if (typeof rpcFn !== 'function' || !workspace || !entries || typeof entries !== 'object') {
+      return Promise.resolve({ ok: false, saved: 0, skipped: 0 });
+    }
+    return rpcFn('cloud_pref_set_batch', {
+      p_workspace: workspace,
+      p_app: app || 'SHARED',
+      p_entries: entries,
+      p_scope: scope || 'USER'
+    }).catch(function () { return { ok: false, saved: 0, skipped: 0 }; });
+  };
+
+  SF.ownerFeatureCatalogSet = function (rpcFn, workspace, code, enabled, status) {
+    if (typeof rpcFn !== 'function' || !workspace || !code) return Promise.resolve({ ok: false });
+    return rpcFn('owner_feature_catalog_set', {
+      p_workspace: workspace,
+      p_code: String(code),
+      p_enabled: Boolean(enabled),
+      p_status: status || null
+    }).catch(function () { return { ok: false }; });
+  };
+
+  SF.ownerMasterStatus044 = function (rpcFn, workspace) {
+    if (typeof rpcFn !== 'function' || !workspace) return Promise.resolve({ status: 'A_VERIFIER' });
+    return rpcFn('owner_suite_master_status_044', { p_workspace: workspace, p_payload: {} })
+      .catch(function () { return { status: 'A_VERIFIER' }; });
+  };
+})();
+
+/* === DEV-63 : 20 clés N°1 (FR/MG/EN) + Signalement Sécurité & Audit 1 300 (045) === */
+(function () {
+  var SF = window.SOCLE_FEDERATEUR = window.SOCLE_FEDERATEUR || {};
+  if (SF.__dev63) return;
+  SF.__dev63 = true;
+
+  var D63 = Object.freeze({
+  "fr": {
+    "n1HistTransp": "Historique et transparence",
+    "n1Chiffrement": "Chiffrement des données",
+    "n1CodesQR": "Codes-barres & QR codes",
+    "n1CompProduits": "Comparatif des produits",
+    "n1Fabrication": "Fabrication et coût de revient",
+    "n1Fournisseurs": "Fournisseurs",
+    "n1InvPhysique": "Inventaire physique",
+    "n1SyntheseCmd": "Synthèse de toutes les commandes",
+    "n1AnnulerModif": "Annuler la modification",
+    "n1Vider": "Vider",
+    "n1CreerEntrer": "Créer et entrer",
+    "n1Entrer": "Entrer",
+    "n1Paye": "payé",
+    "n1Impaye": "impayé",
+    "n1SignalementSec": "Signalement sécurité envoyé",
+    "n1Audit1300Ok": "Bloc de béton 1 300 modules : OK",
+    "n1ModulesActifs": "Modules actifs",
+    "n1ModulesSec": "Verrous sécurité",
+    "n1ModulesFeat": "Idées fonctionnelles",
+    "n1Vague2": "Vague 2 active"
+  },
+  "mg": {
+    "n1HistTransp": "Tantara sy mangarahara",
+    "n1Chiffrement": "Fanafenana ny angona",
+    "n1CodesQR": "Kaody barres & QR codes",
+    "n1CompProduits": "Fampitahana ny vokatra",
+    "n1Fabrication": "Famokarana sy vidin-tahiry",
+    "n1Fournisseurs": "Mpamatsy entana",
+    "n1InvPhysique": "Fanisana tahiry mivantana",
+    "n1SyntheseCmd": "Famintinana ny kaomandy rehetra",
+    "n1AnnulerModif": "Hanafoana ny fanovana",
+    "n1Vider": "Fafao daholo",
+    "n1CreerEntrer": "Mamorona ary midira",
+    "n1Entrer": "Midira",
+    "n1Paye": "voaloa",
+    "n1Impaye": "tsy mbola voaloa",
+    "n1SignalementSec": "Nalefa ny tatitra fiarovana",
+    "n1Audit1300Ok": "Bloc de béton 1 300 maody : OK",
+    "n1ModulesActifs": "Maody mandeha",
+    "n1ModulesSec": "Hidy fiarovana",
+    "n1ModulesFeat": "Hevitra fampiasa",
+    "n1Vague2": "Andiany faha-2 mandeha"
+  },
+  "en": {
+    "n1HistTransp": "History and transparency",
+    "n1Chiffrement": "Data encryption",
+    "n1CodesQR": "Barcodes & QR codes",
+    "n1CompProduits": "Product comparison",
+    "n1Fabrication": "Manufacturing and unit cost",
+    "n1Fournisseurs": "Suppliers",
+    "n1InvPhysique": "Physical inventory",
+    "n1SyntheseCmd": "All orders summary",
+    "n1AnnulerModif": "Cancel edit",
+    "n1Vider": "Clear",
+    "n1CreerEntrer": "Create and enter",
+    "n1Entrer": "Enter",
+    "n1Paye": "paid",
+    "n1Impaye": "unpaid",
+    "n1SignalementSec": "Security alert submitted",
+    "n1Audit1300Ok": "Bloc de béton 1,300 modules: OK",
+    "n1ModulesActifs": "Active modules",
+    "n1ModulesSec": "Security locks",
+    "n1ModulesFeat": "Feature ideas",
+    "n1Vague2": "Wave 2 active"
+  }
+});
+  SF.i18nDev63 = D63;
+
+  SF.tr = function (cle, langue) {
+    var l = (langue || (typeof localStorage !== 'undefined' && localStorage.getItem('langue')) || 'fr').toLowerCase().slice(0, 2);
+    var dicts = [D63, SF.i18nDev62, SF.i18nDev61, SF.i18nDev60, SF.i18nExt, SF.i18n];
+    for (var i = 0; i < dicts.length; i++) {
+      if (dicts[i] && dicts[i][l] && dicts[i][l][cle]) return dicts[i][l][cle];
+    }
+    for (var j = 0; j < dicts.length; j++) {
+      if (dicts[j] && dicts[j].fr && dicts[j].fr[cle]) return dicts[j].fr[cle];
+    }
+    return cle;
+  };
+
+  SF.securityEventReport = function (rpcFn, workspace, app, eventType, severity, detail) {
+    if (typeof rpcFn !== 'function' || !workspace || !eventType) return Promise.resolve({ ok: false });
+    return rpcFn('security_event_report', {
+      p_workspace: workspace,
+      p_app: app || 'SHARED',
+      p_event_type: String(eventType),
+      p_severity: severity || 'INFO',
+      p_detail: detail && typeof detail === 'object' ? detail : {}
+    }).catch(function () { return { ok: false }; });
+  };
+
+  SF.ownerSuiteStatus045 = function (rpcFn, workspace) {
+    if (typeof rpcFn !== 'function' || !workspace) return Promise.resolve({ status: 'A_VERIFIER' });
+    return rpcFn('owner_suite_status_045', { p_workspace: workspace, p_payload: {} })
+      .catch(function () { return { status: 'A_VERIFIER' }; });
+  };
+})();
+
+/* === DEV-64 : 24 clés FR/MG/EN + Maintenance Auto & Audit 1 800 (046) === */
+(function () {
+  var SF = window.SOCLE_FEDERATEUR = window.SOCLE_FEDERATEUR || {};
+  if (SF.__dev64) return;
+  SF.__dev64 = true;
+
+  var D64 = Object.freeze({
+  "fr": {
+    "n1MaintPurge": "Nettoyage sécurisé effectué",
+    "n1MaintLancer": "Lancer la maintenance",
+    "n1Audit1800Ok": "Bloc de béton 1 800 modules : OK",
+    "n1ZeroTrust": "Sécurité Zero-Trust active",
+    "n1JournauxIntacts": "Journaux immuables intacts",
+    "n1PointRelais": "Point relais / Retrait boutique",
+    "n1CreneauHoraire": "Créneau horaire",
+    "n1SuiviEtape1": "Commande reçue",
+    "n1SuiviEtape2": "Préparation en cours",
+    "n1SuiviEtape3": "En route vers vous",
+    "n1SuiviEtape4": "Livrée avec succès",
+    "n1ClientFidele": "Client fidèle",
+    "n1PointsFidelite": "Points de fidélité",
+    "n1CodeParrainage": "Code de parrainage",
+    "n1ListeEnvies": "Liste d’envies",
+    "n1AlerteStock": "Alerte retour en stock",
+    "n1NouveauBadge": "Nouveau",
+    "n1DernieresPieces": "Dernières pièces",
+    "n1AchatVerifie": "Achat vérifié",
+    "n1AcheterEncore": "Acheter de nouveau",
+    "n1TauxMarge": "Taux de marge",
+    "n1ClotureMensuelle": "Clôture mensuelle",
+    "n1Tresorerie": "Trésorerie",
+    "n1SauvegardeComplete": "Sauvegarde complète"
+  },
+  "mg": {
+    "n1MaintPurge": "Vita soa aman-tsara ny fanadiovana",
+    "n1MaintLancer": "Atombohy ny fikojakojana",
+    "n1Audit1800Ok": "Bloc de béton 1 800 maody : OK",
+    "n1ZeroTrust": "Fiarovana Zero-Trust mandeha",
+    "n1JournauxIntacts": "Tsy voakitika ny diary tsy azo ovaina",
+    "n1PointRelais": "Toerana fakana entana",
+    "n1CreneauHoraire": "Fotoana fanaterana",
+    "n1SuiviEtape1": "Voaray ny kaomandy",
+    "n1SuiviEtape2": "Eo am-panomanana",
+    "n1SuiviEtape3": "Efa an-dalana",
+    "n1SuiviEtape4": "Tafaterika soa aman-tsara",
+    "n1ClientFidele": "Mpanjifa mahatoky",
+    "n1PointsFidelite": "Tebo fankasitrahana",
+    "n1CodeParrainage": "Kaody fanasana namana",
+    "n1ListeEnvies": "Lisitry ny vokatra tiana",
+    "n1AlerteStock": "Fampandrenesana rehefa misy tahiry",
+    "n1NouveauBadge": "Vaovao",
+    "n1DernieresPieces": "Sisa farany",
+    "n1AchatVerifie": "Fividianana voamarina",
+    "n1AcheterEncore": "Hividy indray",
+    "n1TauxMarge": "Tahan’ny tombony",
+    "n1ClotureMensuelle": "Famaranana volana",
+    "n1Tresorerie": "Tahirim-bola",
+    "n1SauvegardeComplete": "Fitehirizana feno"
+  },
+  "en": {
+    "n1MaintPurge": "Safe cleanup completed",
+    "n1MaintLancer": "Run maintenance",
+    "n1Audit1800Ok": "Bloc de béton 1,800 modules: OK",
+    "n1ZeroTrust": "Zero-Trust security active",
+    "n1JournauxIntacts": "Immutable logs untouched",
+    "n1PointRelais": "Pickup point / Store collection",
+    "n1CreneauHoraire": "Time slot",
+    "n1SuiviEtape1": "Order received",
+    "n1SuiviEtape2": "Preparing order",
+    "n1SuiviEtape3": "Out for delivery",
+    "n1SuiviEtape4": "Successfully delivered",
+    "n1ClientFidele": "Loyal customer",
+    "n1PointsFidelite": "Loyalty points",
+    "n1CodeParrainage": "Referral code",
+    "n1ListeEnvies": "Wishlist",
+    "n1AlerteStock": "Back-in-stock alert",
+    "n1NouveauBadge": "New",
+    "n1DernieresPieces": "Last items left",
+    "n1AchatVerifie": "Verified purchase",
+    "n1AcheterEncore": "Buy again",
+    "n1TauxMarge": "Margin rate",
+    "n1ClotureMensuelle": "Monthly close",
+    "n1Tresorerie": "Cash flow",
+    "n1SauvegardeComplete": "Full backup"
+  }
+});
+  SF.i18nDev64 = D64;
+
+  SF.tr = function (cle, langue) {
+    var l = (langue || (typeof localStorage !== 'undefined' && localStorage.getItem('langue')) || 'fr').toLowerCase().slice(0, 2);
+    var dicts = [D64, SF.i18nDev63, SF.i18nDev62, SF.i18nDev61, SF.i18nDev60, SF.i18nExt, SF.i18n];
+    for (var i = 0; i < dicts.length; i++) {
+      if (dicts[i] && dicts[i][l] && dicts[i][l][cle]) return dicts[i][l][cle];
+    }
+    for (var j = 0; j < dicts.length; j++) {
+      if (dicts[j] && dicts[j].fr && dicts[j].fr[cle]) return dicts[j].fr[cle];
+    }
+    return cle;
+  };
+
+  SF.ownerMaintenancePurge046 = function (rpcFn, workspace, keepDays) {
+    if (typeof rpcFn !== 'function' || !workspace) return Promise.resolve({ ok: false });
+    return rpcFn('owner_maintenance_purge_046', { p_workspace: workspace, p_keep_days: Number(keepDays) || 2 })
+      .catch(function () { return { ok: false }; });
+  };
+
+  SF.ownerSuiteStatus046 = function (rpcFn, workspace) {
+    if (typeof rpcFn !== 'function' || !workspace) return Promise.resolve({ status: 'A_VERIFIER' });
+    return rpcFn('owner_suite_status_046', { p_workspace: workspace, p_payload: {} })
+      .catch(function () { return { status: 'A_VERIFIER' }; });
+  };
+})();
+
+/* === DEV-65 : 24 clés FR/MG/EN + Lecture 1-Appel & Dashboard 2 300 (047) === */
+(function () {
+  var SF = window.SOCLE_FEDERATEUR = window.SOCLE_FEDERATEUR || {};
+  if (SF.__dev65) return;
+  SF.__dev65 = true;
+
+  var D65 = Object.freeze({
+  "fr": {
+    "n1VueExecutive": "Vue exécutive unifiée",
+    "n1Audit2300Ok": "Bloc de béton 2 300 modules : OK",
+    "n1Sync1Appel": "Synchro globale en 1 appel",
+    "n1MultiBoutiques": "Multi-boutiques",
+    "n1ChefDeZone": "Chef de zone",
+    "n1TransfertStock": "Transfert de stock",
+    "n1ChiffreAffaires": "Chiffre d’affaires",
+    "n1MargeNette": "Marge nette",
+    "n1MargeBrute": "Marge brute",
+    "n1PanierMoyen": "Panier moyen",
+    "n1TauxConversion": "Taux de conversion",
+    "n1ExportComptable": "Export comptable",
+    "n1RapportMensuel": "Rapport mensuel",
+    "n1RapportHebdo": "Rapport hebdomadaire",
+    "n1AlerteCritique": "Alerte critique",
+    "n1ObjectifAtteint": "Objectif atteint",
+    "n1EnAttenteValidation": "En attente de validation",
+    "n1ValidePar": "Validé par",
+    "n1DateCreation": "Date de création",
+    "n1DerniereMaj": "Dernière mise à jour",
+    "n1EtatSysteme": "État du système",
+    "n1ToutSynchronise": "Tout est synchronisé",
+    "n1PretProduction": "Prêt pour la production",
+    "n1Documentation": "Documentation"
+  },
+  "mg": {
+    "n1VueExecutive": "Fijery ankapobeny mitambatra",
+    "n1Audit2300Ok": "Bloc de béton 2 300 maody : OK",
+    "n1Sync1Appel": "Fampifanarahana indray mandeha",
+    "n1MultiBoutiques": "Tranombarotra maromaro",
+    "n1ChefDeZone": "Tompon’andraikitry ny faritra",
+    "n1TransfertStock": "Famindrana tahiry",
+    "n1ChiffreAffaires": "Vola niditra",
+    "n1MargeNette": "Tombony madio",
+    "n1MargeBrute": "Tombony ankapobeny",
+    "n1PanierMoyen": "Salan’isan’ny harona",
+    "n1TauxConversion": "Tahan’ny fivarotana",
+    "n1ExportComptable": "Famoahana kaonty",
+    "n1RapportMensuel": "Tatitra isam-bolana",
+    "n1RapportHebdo": "Tatitra isan-kerinandro",
+    "n1AlerteCritique": "Fampitandremana maika",
+    "n1ObjectifAtteint": "Tanjona tratra",
+    "n1EnAttenteValidation": "Miandry fanamarinana",
+    "n1ValidePar": "Nohamarinin’i",
+    "n1DateCreation": "Daty nananganana",
+    "n1DerniereMaj": "Fanavaozana farany",
+    "n1EtatSysteme": "Toetran’ny rafitra",
+    "n1ToutSynchronise": "Voa-sync daholo ny zava-drehetra",
+    "n1PretProduction": "Vonona hampiasaina",
+    "n1Documentation": "Torolalana"
+  },
+  "en": {
+    "n1VueExecutive": "Unified executive view",
+    "n1Audit2300Ok": "Bloc de béton 2,300 modules: OK",
+    "n1Sync1Appel": "Single-call global sync",
+    "n1MultiBoutiques": "Multi-store",
+    "n1ChefDeZone": "Area manager",
+    "n1TransfertStock": "Stock transfer",
+    "n1ChiffreAffaires": "Revenue",
+    "n1MargeNette": "Net margin",
+    "n1MargeBrute": "Gross margin",
+    "n1PanierMoyen": "Average cart",
+    "n1TauxConversion": "Conversion rate",
+    "n1ExportComptable": "Accounting export",
+    "n1RapportMensuel": "Monthly report",
+    "n1RapportHebdo": "Weekly report",
+    "n1AlerteCritique": "Critical alert",
+    "n1ObjectifAtteint": "Target reached",
+    "n1EnAttenteValidation": "Pending approval",
+    "n1ValidePar": "Approved by",
+    "n1DateCreation": "Created date",
+    "n1DerniereMaj": "Last updated",
+    "n1EtatSysteme": "System status",
+    "n1ToutSynchronise": "Everything synced",
+    "n1PretProduction": "Production ready",
+    "n1Documentation": "Documentation"
+  }
+});
+  SF.i18nDev65 = D65;
+
+  SF.tr = function (cle, langue) {
+    var l = (langue || (typeof localStorage !== 'undefined' && localStorage.getItem('langue')) || 'fr').toLowerCase().slice(0, 2);
+    var dicts = [D65, SF.i18nDev64, SF.i18nDev63, SF.i18nDev62, SF.i18nDev61, SF.i18nDev60, SF.i18nExt, SF.i18n];
+    for (var i = 0; i < dicts.length; i++) {
+      if (dicts[i] && dicts[i][l] && dicts[i][l][cle]) return dicts[i][l][cle];
+    }
+    for (var j = 0; j < dicts.length; j++) {
+      if (dicts[j] && dicts[j].fr && dicts[j].fr[cle]) return dicts[j].fr[cle];
+    }
+    return cle;
+  };
+
+  SF.cloudKvGetAllApps = function (rpcFn, workspace, scope) {
+    if (typeof rpcFn !== 'function' || !workspace) return Promise.resolve({ ok: false, entries: {} });
+    return rpcFn('cloud_kv_get_all_apps', { p_workspace: workspace, p_scope: scope || 'USER' })
+      .catch(function () { return { ok: false, entries: {} }; });
+  };
+
+  SF.ownerSuiteDashboard047 = function (rpcFn, workspace) {
+    if (typeof rpcFn !== 'function' || !workspace) return Promise.resolve({ status: 'A_VERIFIER' });
+    return rpcFn('owner_suite_dashboard_047', { p_workspace: workspace, p_payload: {} })
+      .catch(function () { return { status: 'A_VERIFIER' }; });
+  };
+})();
+
+/* === DEV-66 : 12 clés finales (300/900) + Vérification Crypto SHA-256 (048) === */
+(function () {
+  var SF = window.SOCLE_FEDERATEUR = window.SOCLE_FEDERATEUR || {};
+  if (SF.__dev66) return;
+  SF.__dev66 = true;
+
+  var D66 = Object.freeze({
+  "fr": {
+    "n1VerifCrypto": "Vérification cryptographique",
+    "n1ChaineVerifiee": "Chaîne SHA-256 recalculée et valide",
+    "n1Audit2800Ok": "Bloc de béton 2 800 modules : OK",
+    "n1CertificationOk": "Certification interne validée",
+    "n1AucuneAlteration": "Aucune altération détectée",
+    "n1EmpreinteSha": "Empreinte SHA-256",
+    "n1ControleIntegrite": "Contrôle d’intégrité",
+    "n1EntreesVerifiees": "Entrées vérifiées",
+    "n1StatutGlobal": "Statut global",
+    "n1DeploiementPret": "Prêt pour déploiement GitHub",
+    "n1ProtectionActive": "Protection maximale active",
+    "n1VersionSuite": "Version de la suite"
+  },
+  "mg": {
+    "n1VerifCrypto": "Fanamarinana kriptografika",
+    "n1ChaineVerifiee": "Voamarina sy marina ny rohy SHA-256",
+    "n1Audit2800Ok": "Bloc de béton 2 800 maody : OK",
+    "n1CertificationOk": "Voamarina ny fanamarinana anatiny",
+    "n1AucuneAlteration": "Tsy misy fanovana tsy ara-dalàna hita",
+    "n1EmpreinteSha": "Diatànana SHA-256",
+    "n1ControleIntegrite": "Fanamarinana fahamarinana",
+    "n1EntreesVerifiees": "Hetsika voamarina",
+    "n1StatutGlobal": "Toetra ankapobeny",
+    "n1DeploiementPret": "Vonona halefa ao amin’ny GitHub",
+    "n1ProtectionActive": "Fiarovana farany ambony mandeha",
+    "n1VersionSuite": "Endriky ny rindranasa"
+  },
+  "en": {
+    "n1VerifCrypto": "Cryptographic verification",
+    "n1ChaineVerifiee": "SHA-256 chain recomputed and valid",
+    "n1Audit2800Ok": "Bloc de béton 2,800 modules: OK",
+    "n1CertificationOk": "Internal certification passed",
+    "n1AucuneAlteration": "No tampering detected",
+    "n1EmpreinteSha": "SHA-256 fingerprint",
+    "n1ControleIntegrite": "Integrity check",
+    "n1EntreesVerifiees": "Verified entries",
+    "n1StatutGlobal": "Overall status",
+    "n1DeploiementPret": "Ready for GitHub deployment",
+    "n1ProtectionActive": "Maximum protection active",
+    "n1VersionSuite": "Suite version"
+  }
+});
+  SF.i18nDev66 = D66;
+
+  SF.tr = function (cle, langue) {
+    var l = (langue || (typeof localStorage !== 'undefined' && localStorage.getItem('langue')) || 'fr').toLowerCase().slice(0, 2);
+    var dicts = [D66, SF.i18nDev65, SF.i18nDev64, SF.i18nDev63, SF.i18nDev62, SF.i18nDev61, SF.i18nDev60, SF.i18nExt, SF.i18n];
+    for (var i = 0; i < dicts.length; i++) {
+      if (dicts[i] && dicts[i][l] && dicts[i][l][cle]) return dicts[i][l][cle];
+    }
+    for (var j = 0; j < dicts.length; j++) {
+      if (dicts[j] && dicts[j].fr && dicts[j].fr[cle]) return dicts[j].fr[cle];
+    }
+    return cle;
+  };
+
+  SF.ownerVerifyChainFull048 = function (rpcFn, workspace, limit) {
+    if (typeof rpcFn !== 'function' || !workspace) return Promise.resolve({ ok: false });
+    return rpcFn('owner_verify_chain_full_048', { p_workspace: workspace, p_limit: Number(limit) || 500 })
+      .catch(function () { return { ok: false }; });
+  };
+
+  SF.ownerSuiteMaster048 = function (rpcFn, workspace) {
+    if (typeof rpcFn !== 'function' || !workspace) return Promise.resolve({ status: 'A_VERIFIER' });
+    return rpcFn('owner_suite_master_048', { p_workspace: workspace, p_payload: {} })
+      .catch(function () { return { status: 'A_VERIFIER' }; });
+  };
+})();
+
+/* === DEV-67 : Utilitaires métier récupérés de « Anatomie JS » (adaptés Supabase/PWA) === */
+(function () {
+  var SF = window.SOCLE_FEDERATEUR = window.SOCLE_FEDERATEUR || {};
+  if (SF.__dev67) return;
+  SF.__dev67 = true;
+
+  SF.slugify = function (text) {
+    return String(text || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  };
+
+  SF.formatMoney = function (amount, currency) {
+    var cur = String(currency || 'MGA').toUpperCase();
+    var symbols = { MGA: 'Ar', EUR: '€', USD: '$', CNY: '¥' };
+    var sym = symbols[cur] || cur;
+    var n = Number(amount) || 0;
+    return n.toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: cur === 'MGA' ? 0 : 2 }) + ' ' + sym;
+  };
+
+  SF.isValidEmail = function (email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim());
+  };
+
+  SF.isValidPhoneMG = function (phone) {
+    return /^(\+?261|0)[0-9]{9}$/.test(String(phone || '').replace(/\s+/g, ''));
+  };
+
+  SF.generateOrderCode = function () {
+    var d = new Date();
+    var y = String(d.getFullYear()).slice(-2);
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    var arr = new Uint8Array(3);
+    if (window.crypto && window.crypto.getRandomValues) {
+      window.crypto.getRandomValues(arr);
+    } else {
+      for (var i = 0; i < 3; i++) arr[i] = Math.floor(Math.random() * 256);
+    }
+    var hex = Array.prototype.map.call(arr, function (b) { return b.toString(16).padStart(2, '0'); }).join('').toUpperCase();
+    return 'CMD-' + y + m + day + '-' + hex;
+  };
+
+  SF.calcShippingRegionMG = function (region, subtotal, freeThreshold) {
+    var sub = Number(subtotal) || 0;
+    var thr = Number(freeThreshold) > 0 ? Number(freeThreshold) : 100000;
+    if (sub <= 0 || sub >= thr) return 0;
+    var rates = {
+      'Analamanga': 3000,
+      'Vakinankaratra': 4000,
+      'Toamasina': 5000,
+      'Atsimo-Andrefana': 8000,
+      'default': 6000
+    };
+    return Object.prototype.hasOwnProperty.call(rates, region) ? rates[region] : rates.default;
+  };
+
+  SF.validateCouponPublic = function (supabaseUrl, anonKey, workspace, code, subtotal) {
+    if (!supabaseUrl || !anonKey || !workspace || !code) {
+      return Promise.resolve({ valid: false, reason: 'Code promo invalide' });
+    }
+    return fetch(String(supabaseUrl).replace(/\/+$/, '') + '/rest/v1/rpc/boutique_validate_coupon', {
+      method: 'POST',
+      headers: { 'apikey': anonKey, 'Authorization': 'Bearer ' + anonKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_workspace: workspace, p_code: String(code), p_subtotal: Number(subtotal) || 0 })
+    }).then(function (r) {
+      return r.ok ? r.json() : { valid: false, reason: 'Validation indisponible' };
+    }).catch(function () {
+      return { valid: false, reason: 'Erreur réseau' };
+    });
+  };
+
+  SF.validateCouponAuto = function (supabaseUrl, anonKey, code, subtotal) {
+    if (!supabaseUrl || !anonKey || !code) {
+      return Promise.resolve({ valid: false, reason: 'Code promo invalide' });
+    }
+    return fetch(String(supabaseUrl).replace(/\/+$/, '') + '/rest/v1/rpc/boutique_validate_coupon_auto', {
+      method: 'POST',
+      headers: { 'apikey': anonKey, 'Authorization': 'Bearer ' + anonKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_code: String(code), p_subtotal: Number(subtotal) || 0 })
+    }).then(function (r) {
+      return r.ok ? r.json() : { valid: false, reason: 'Validation indisponible' };
+    }).catch(function () {
+      return { valid: false, reason: 'Erreur réseau' };
+    });
+  };
+})();

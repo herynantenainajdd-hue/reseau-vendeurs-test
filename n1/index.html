@@ -2090,7 +2090,7 @@ const amountWords=v=>{const r=dRate(),e=dCur(),n=Math.round(Math.abs(+v||0)/r*10
 function fcInvNote(t){if(!(S.inv&&S.inv.showFx)||dCur()==='MGA')return '';const f=S.fx||{},iv=ctxInv,fz=!!(iv&&+iv.fxr>0),dt=fz?(iv.fxDate||''):(f.date||'');return '<div style="font-size:.85em;margin-top:4px">Taux appliqué'+(fz?' (figé à l’émission)':'')+' : 1 '+DEV_SYM[dCur()]+' = '+fcRate(dRate())+' Ar'+(dt?' · relevé du '+dshortY(dt):'')+(fz&&iv.fxEst?' · estimé':'')+'</div>'}
 
 
-/* ---------- V14 : monnaie, coupures, devises, taux du dimanche ---------- */
+/* ---------- V14 : monnaie, coupures, devises, synchro auto 08h00 & 16h00 ---------- */
 const DENOMS=[1e9,1e8,1e6,1e5,20000,10000,5000,2000,1000,500,200,100,50,20,10,5];
 function curRate(c){if(!c||c==='MGA')return 1;const r=+((S.fx&&S.fx.mga&&S.fx.mga[c])||0);return r>0?r:1}
 function breakdown(v){let r=Math.round(+v||0);const out=[];for(const d of DENOMS){const q=Math.floor(r/d);if(q>0){out.push([d,q]);r-=q*d}}return{out,left:r}}
@@ -2100,25 +2100,56 @@ function bkText(v){const b=breakdown(v);return b.out.map(x=>x[1]+' × '+fmtD(x[0
 function quickHTML(k){if(!(k.total>0))return '';if(dCur()!=='MGA')return '<button class="tier" data-g="cart-recv" data-v="'+k.total+'">Exact · '+money(k.total)+'</button>';const c=[k.total];[1000,5000,10000,20000,50000,100000].forEach(m=>{const v=Math.ceil(k.total/m)*m;if(v>k.total&&c.indexOf(v)<0)c.push(v)});return c.slice(0,5).map((v,i)=>'<button class="tier" data-g="cart-recv" data-v="'+v+'">'+(i?'':'Exact · ')+fmtD(v)+'</button>').join('')}
 function eqText(total){return DEVS.filter(d=>d[0]!==dCur()).map(d=>{const r=d[0]==='MGA'?1:+((S.fx&&S.fx.mga&&S.fx.mga[d[0]])||0);return r>0?fmtQty(r2(total/r))+' '+DEV_SYM[d[0]]:''}).filter(Boolean).join(' · ')}
 function fxLine(c){const k=cartCalc(c||{lines:[]});if(c&&c.cur&&c.cur!==dCur())return '1 '+DEV_SYM[c.cur]+' = '+fmtQty(curRate(c.cur)/dRate())+' '+DEV_SYM[dCur()]+' · rendu toujours en '+DEV_SYM[dCur()];const e=eqText(k.total);return e?'Total ≈ '+e:''}
-function fxDue(){return !!S.fxOn&&navigator.onLine!==false&&(!S.fx||!S.fx.ok||S.fx.date<todayISO())&&(!S.fx||S.fx.tried!==todayISO())}
+/* DEV-54 : Synchronisation automatique en arrière-plan 2 fois par jour à 08h00 et 16h00 (heure de Madagascar). */
+const FX_TZ='Indian/Antananarivo',FX_HOURS=[8,16],FX_RETRY_COOLDOWN_MS=15*60*1000;
+function fxNowMG(){
+ const d=new Date();
+ const p=new Intl.DateTimeFormat('en-CA',{timeZone:FX_TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(d);
+ const g=t=>{const x=p.find(o=>o.type===t);return x?x.value:'00'};
+ const h=Number(g('hour'))%24,m=Number(g('minute'))%60;
+ return{date:g('year')+'-'+g('month')+'-'+g('day'),hour:h,min:m,timeStr:String(h).padStart(2,'0')+'h'+String(m).padStart(2,'0'),ts:d.getTime()};
+}
+function fxPrevDate(iso){const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)}
+function fxCurrentSlot(){
+ const n=fxNowMG();
+ if(n.hour>=16)return{key:n.date+'@16',label:'16h00',date:n.date,next:'Demain à 08h00'};
+ if(n.hour>=8)return{key:n.date+'@08',label:'08h00',date:n.date,next:'Aujourd’hui à 16h00'};
+ return{key:fxPrevDate(n.date)+'@16',label:'16h00 (veille)',date:fxPrevDate(n.date),next:'Aujourd’hui à 08h00'};
+}
+function fxDue(){
+ if(!S.fxOn||navigator.onLine===false)return false;
+ const slot=fxCurrentSlot(),f=S.fx||{};
+ if(f.ok&&f.slot===slot.key)return false;
+ if(f.triedSlot===slot.key&&f.triedAt&&(Date.now()-Number(f.triedAt)<FX_RETRY_COOLDOWN_MS))return false;
+ return true;
+}
 function setDevRates(){const m=(S.fx&&S.fx.mga)||{};S.rates=S.rates||{};['EUR','USD','CNY'].forEach(c=>{if(+m[c]>0)S.rates[c]=+m[c]})}
-let fxBusy=false,fxAsked=false;
+let fxBusy=false,fxAsked=false,fxBgTimer=null,fxBgBound=false;
 /* V55.6 : toute requête de taux est bornée à 8 s et doit répondre en HTTP 2xx. */
 async function fxFetchJson(url){const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8000);try{const res=await fetch(url,{cache:'no-store',signal:ctrl.signal});if(!res.ok)throw new Error('HTTP '+res.status);return await res.json()}finally{clearTimeout(timer)}}
-async function fxFetch(){if(fxBusy)return false;fxBusy=true;let eur=0,usd=0,cny=0,src='';
+async function fxFetch(){if(fxBusy)return false;fxBusy=true;let eur=0,usd=0,cny=0,src='';const slot=fxCurrentSlot(),nowMG=fxNowMG();
  try{const j=await fxFetchJson('https://open.er-api.com/v6/latest/MGA');if(j&&j.rates&&j.rates.EUR>0&&j.rates.USD>0&&j.rates.CNY>0){eur=1/j.rates.EUR;usd=1/j.rates.USD;cny=1/j.rates.CNY;src='open.er-api.com (cours indicatif)'}}catch(e){}
  if(!(eur>0)){try{const j=await fxFetchJson('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/mga.json');if(j&&j.mga&&j.mga.eur>0&&j.mga.usd>0&&j.mga.cny>0){eur=1/j.mga.eur;usd=1/j.mga.usd;cny=1/j.mga.cny;src='currency-api (cours indicatif)'}}catch(e){}}
  fxBusy=false;
- if(eur>0&&usd>0&&cny>0){S.fx={mga:{EUR:+eur.toFixed(2),USD:+usd.toFixed(2),CNY:+cny.toFixed(2)},date:todayISO(),src,ok:true};fxHistAdd(S.fx);setDevRates();logA('Taux indicatifs mis à jour : 1 € = '+Math.round(eur)+' Ar · 1 $ = '+Math.round(usd)+' Ar · 1 ¥ = '+Math.round(cny)+' Ar');save();return true}
- S.fx=Object.assign({},S.fx||{},{tried:todayISO()});save();return false}
-function fxCard0(){const f=S.fx,m=f&&f.mga;return '<div class="card"><h2>'+ic('wallet')+'Valeur réelle de l\'Ariary (mise à jour chaque dimanche)</h2><p class="sub">Une fois par semaine, le dimanche, le logiciel se connecte à internet pour relever le cours réel de l\'Ariary en euro et en dollar. Seules ces trois devises sont gardées.</p>'
- +'<div class="srow"><div class="sl"><b>Connexion internet autorisée</b><small>Une actualisation par jour lorsque le logiciel est ouvert et connecté</small></div><div class="sr"><select id="set-fx"><option value="1"'+(S.fxOn?' selected':'')+'>Autorisée</option><option value="0"'+(S.fxOn?'':' selected')+'>Non autorisée</option></select></div></div>'
- +(m&&m.EUR>0&&m.USD>0&&m.CNY>0?'<div class="kv"><span>1 €</span><b>'+fmtQty(m.EUR)+' Ar</b></div><div class="kv"><span>1 $</span><b>'+fmtQty(m.USD)+' Ar</b></div><div class="kv"><span>1 ¥ (CNY)</span><b>'+fmtQty(m.CNY||0)+' Ar</b></div><div class="kv"><span>1 Ar</span><b>'+(1/m.EUR).toFixed(6)+' € · '+(1/m.USD).toFixed(6)+' $ · '+(1/(m.CNY||1)).toFixed(6)+' ¥</b></div><div class="kv"><span>Dernière mise à jour</span><b>'+dshortY(f.date)+' · '+esc(f.src||'')+'</b></div>':'<p class="hint">Aucun cours relevé pour le moment.</p>')
+ if(eur>0&&usd>0&&cny>0){S.fx={mga:{EUR:+eur.toFixed(2),USD:+usd.toFixed(2),CNY:+cny.toFixed(2)},date:todayISO(),slot:slot.key,slotLabel:slot.label,time:nowMG.timeStr,src,ok:true};fxHistAdd(S.fx);setDevRates();logA('Taux indicatifs synchro ('+slot.label+') : 1 € = '+Math.round(eur)+' Ar · 1 $ = '+Math.round(usd)+' Ar · 1 ¥ = '+Math.round(cny)+' Ar');if(window.MA323&&window.MA323.reseau&&window.MA323.reseau.connecte&&window.MA323.reseau.connecte()&&window.SOCLE_FEDERATEUR&&window.SOCLE_FEDERATEUR.cloudPublishFx){try{const _rc=JSON.parse(localStorage.getItem('ma323_reseau_cfg_v1')||'{}');if(_rc&&_rc.workspace){window.SOCLE_FEDERATEUR.cloudPublishFx(window.MA323.reseau.rpcNamed,_rc.workspace,S.fx.mga,slot.key,slot.label,src);}}catch(e){}}save();return true}
+ S.fx=Object.assign({},S.fx||{},{tried:todayISO(),triedSlot:slot.key,triedAt:Date.now()});save();return false}
+function fxStartBackground(){
+ if(!fxBgTimer){fxBgTimer=setInterval(()=>{try{if(fxDue())fxFetch().then(ok=>{if(ok)refresh()})}catch(e){}},60000)}
+ if(!fxBgBound){fxBgBound=true;
+  window.addEventListener('online',()=>{try{if(fxDue())fxFetch().then(ok=>{if(ok)refresh()})}catch(e){}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{if(fxDue())fxFetch().then(ok=>{if(ok)refresh()})}catch(e){}}});
+ }
+}
+function fxCard0(){const f=S.fx,m=f&&f.mga,slot=fxCurrentSlot();return '<div class="card"><h2>'+ic('wallet')+'Valeur réelle de l\'Ariary (synchro auto à 08h00 et 16h00)</h2><p class="sub">Deux fois par jour, automatiquement en arrière-plan à <b>08h00</b> et <b>16h00</b> (heure de Madagascar), le logiciel relève le cours réel de l\'Ariary en euro, dollar et yuan.</p>'
+ +'<div class="srow"><div class="sl"><b>Synchronisation automatique en arrière-plan</b><small>2 passages par jour : 08h00 du matin et 16h00 l’après-midi (Indian/Antananarivo)</small></div><div class="sr"><select id="set-fx"><option value="1"'+(S.fxOn?' selected':'')+'>Autorisée</option><option value="0"'+(S.fxOn?'':' selected')+'>Non autorisée</option></select></div></div>'
+ +(m&&m.EUR>0&&m.USD>0&&m.CNY>0?'<div class="kv"><span>1 €</span><b>'+fmtQty(m.EUR)+' Ar</b></div><div class="kv"><span>1 $</span><b>'+fmtQty(m.USD)+' Ar</b></div><div class="kv"><span>1 ¥ (CNY)</span><b>'+fmtQty(m.CNY||0)+' Ar</b></div><div class="kv"><span>1 Ar</span><b>'+(1/m.EUR).toFixed(6)+' € · '+(1/m.USD).toFixed(6)+' $ · '+(1/(m.CNY||1)).toFixed(6)+' ¥</b></div><div class="kv"><span>Dernière mise à jour</span><b>'+dshortY(f.date)+(f.time?' à '+esc(f.time):'')+(f.slotLabel?' (créneau '+esc(f.slotLabel)+')':'')+' · '+esc(f.src||'')+'</b></div>':'<p class="hint">Aucun cours relevé pour le moment.</p>')
+ +'<div class="kv"><span>Prochaine synchro auto</span><b>'+esc(slot.next)+' (heure de Madagascar)</b></div>'
  +'<button class="btn s" data-g="fx-now" style="margin-top:8px">'+ic('down')+'Mettre à jour maintenant</button></div>'}
 function v14(){if(!DEVS.some(d=>d[0]===S.dev)){S.dev='MGA'}S.rates=S.rates||{};setDevRates();Object.keys(S.rates).forEach(k=>{if(!DEVS.some(d=>d[0]===k))delete S.rates[k]});
  if(S.cart&&['Virement','Chèque','Carte'].indexOf(S.cart.mode)>=0)S.cart.mode='Espèces';
  if(S.inv&&S.inv.payInfo)S.inv.payInfo=S.inv.payInfo.replace(/\s*[·,]\s*Virement/i,'').replace(/Virement\s*[·,]\s*/i,'');
  if(S.fxOn===undefined&&!fxAsked){fxAsked=true;setTimeout(()=>{S.fxOn=true;save();if(S.fxOn)fxFetch().then(()=>refresh())},1500)}
+ fxStartBackground();
  if(fxDue())fxFetch().then(ok=>{if(ok)refresh()})}
 
 /* ---------- Panier de vente (interface Ventes) ---------- */

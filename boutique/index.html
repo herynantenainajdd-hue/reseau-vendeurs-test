@@ -11,235 +11,407 @@
 <meta property="og:locale" content="fr_MG">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a3a9c">
+<meta name="theme-color" content="#1877f2">
 <link rel="canonical" href="https://marketing-automatique.pages.dev/boutique/">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
 <script type="application/ld+json" id="seo-jsonld">{}</script>
 <style>
-:root{--bg:#f3f6fc;--card:#fff;--tx:#0f2347;--mut:#5b6b86;--bd:#e3eaf5;--blue:#1560e8;--navy:#0a3a9c;--green:#1f9d3d;--red:#e0201b;--org:#f5a300;--hero:#fff;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1426;--card:#142039;--tx:#eaf0fb;--mut:#9fb0cf;--bd:#24365a;--hero:#142039}}
-:root[data-theme="dark"]{--bg:#0b1426;--card:#142039;--tx:#eaf0fb;--mut:#9fb0cf;--bd:#24365a;--hero:#142039}
-html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:Poppins,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:background .2s,color .2s}
-button,select,input,textarea{font:inherit}
-button{cursor:pointer;border:0}
-.wrap{max-width:1536px;margin:0 auto;padding:0 14px}
-header{background:var(--card);box-shadow:0 2px 10px #0a3a9c18;position:sticky;top:0;z-index:40}
-.hd{display:flex;align-items:center;gap:10px;padding:10px 0;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:7px;color:#fff;background:var(--blue);border-radius:10px;padding:10px 15px;font-weight:600;font-size:14px;white-space:nowrap;transition:transform .12s,opacity .15s}
-.btn:hover{opacity:.94}.btn:active{transform:scale(.97)}
-.btn.g{background:var(--green)}.btn.n{background:var(--navy)}.btn.o{background:var(--card);color:var(--tx);border:1.5px solid var(--bd)}
-.btn.sm{padding:7px 11px;font-size:13px;border-radius:8px}
-.brand{display:flex;align-items:center;gap:10px;background:none;color:var(--tx);text-align:left;padding:0}
-.brand img{height:54px;width:auto}
-.brand b{display:block;font-size:28px;line-height:1;font-weight:700;color:var(--tx)}
-.brand i{display:block;font-size:13px;color:var(--blue);font-weight:500;margin-top:3px}
-.search{flex:1;min-width:190px;display:flex;align-items:center;gap:10px;border:2px solid var(--bd);border-radius:40px;padding:0 16px;height:48px;background:var(--bg)}
-.search input{flex:1;border:0;outline:0;background:none;font:inherit;font-size:15px;color:var(--tx);min-width:0}
-.tools-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.lang-sel{border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:9px;padding:7px 9px;font-size:13px;font-weight:600}
-.team{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);background:var(--bg);border:1px solid var(--bd);padding:6px 10px;border-radius:99px}
-.dot{width:9px;height:9px;border-radius:50%;background:#1f9d3d;display:inline-block;box-shadow:0 0 0 3px #1f9d3d28}
-.dot.off{background:#f5a300;box-shadow:0 0 0 3px #f5a30028}
-.cartb{position:relative;background:var(--card);color:var(--blue);border:2px solid var(--bd);padding:9px 13px}
-.cnt{background:var(--red);color:#fff;border-radius:20px;font-size:12px;padding:1px 7px;min-width:20px;text-align:center}
-.sync-ribbon{background:linear-gradient(90deg,#1560e814,#1f9d3d14);border-bottom:1px solid var(--bd);font-size:12px;color:var(--mut);padding:6px 0}
-.sync-ribbon .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.ptr-bar{text-align:center;font-size:12px;color:var(--blue);font-weight:600;height:0;overflow:hidden;transition:height .18s;display:flex;align-items:center;justify-content:center}
-.hero{position:relative;overflow:hidden;border-radius:0 0 26px 26px;background:var(--hero);min-height:320px;display:flex;align-items:center;isolation:isolate;margin-top:6px}
-.hero .ph{position:absolute;right:0;top:0;height:100%;width:52%;object-fit:cover;object-position:left top;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%);mask-image:linear-gradient(90deg,transparent,#000 22%);z-index:-1}
-.hero .wv{position:absolute;left:0;bottom:0;width:100%;height:42%;z-index:1;pointer-events:none}
-.ht{padding:22px 0 22px 64px;max-width:48%;position:relative;z-index:2}
-.ht h1{margin:0;font-size:clamp(26px,4vw,52px);line-height:1.06;font-weight:700}
-.ht p{font-size:clamp(15px,1.9vw,24px);margin:12px 0 18px;line-height:1.28}
-.hero .cart{position:absolute;left:42%;top:14%;width:clamp(90px,14vw,210px);z-index:2}
-.ht .btn{font-size:clamp(14px,1.5vw,20px);padding:12px 22px;position:relative;z-index:2}
-.dots{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:3}.dots i{width:10px;height:10px;border-radius:50%;background:#c9d3e6}.dots i:first-child{background:var(--blue)}
-.zone{display:grid;grid-template-columns:1.65fr 1fr;gap:28px;margin:20px 0}
-.sec{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;min-width:0}
-.sh{display:flex;justify-content:space-between;align-items:center;margin:2px 4px 12px;gap:10px;flex-wrap:wrap}
-.sh h2{margin:0;font-size:22px;font-weight:700;display:flex;align-items:center;gap:8px}
-.sh a{color:var(--blue);font-weight:600;text-decoration:none;font-size:15px}
-.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.pc{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:5px;transition:transform .15s,box-shadow .15s}
-.pc:hover{transform:translateY(-2px);box-shadow:0 6px 18px #0a3a9c14}
-.pi{height:140px;width:100%;display:flex;align-items:center;justify-content:center}
-.pi img{max-height:100%;max-width:100%;object-fit:contain;background:#fff;border-radius:8px}
-.pc h3{margin:2px 0 0;font-size:15px;font-weight:600;line-height:1.25}.pc small{display:block;font-size:13px;color:var(--mut)}
-.pr{color:var(--red);font-weight:700;font-size:19px}
-.stk{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;background:#1f9d3d18;color:var(--green)}
-.stk.low{background:#f5a30022;color:#b86e00}
-.stk.out{background:#e0201b1a;color:var(--red)}
-:root[data-theme="dark"] .stk.low{color:#ffcb66}
-.st{font-size:14px;letter-spacing:1px;background:linear-gradient(90deg,#f5a300 var(--r),#d5dbe6 var(--r));-webkit-background-clip:text;background-clip:text;color:transparent}.st+span{font-size:13px;color:var(--mut)}
-.add{background:var(--navy);color:#fff;border-radius:8px;padding:9px 10px;width:100%;font-weight:600;font-size:14px;transition:opacity .15s}.add:active{transform:scale(.97)}.add:disabled{opacity:.45;cursor:not-allowed}
-.cc{flex-direction:row;text-align:left;justify-content:flex-start;gap:10px;align-items:center}
-.cc .pi{height:104px;width:40%;flex:none}.cc .bx{flex:1;display:flex;flex-direction:column;gap:4px;align-items:flex-start}.cc h3{font-size:15px}.cc .pr{font-size:17px}.cc .add{width:auto;padding:7px 14px;font-size:13px}
-.empty{padding:24px;text-align:center;color:var(--mut);grid-column:1/-1}
-.so{width:100%;border-top:1px solid var(--bd);padding-top:6px;margin-top:4px}.sc{font-size:11.5px;color:var(--mut)}.sb{display:flex;justify-content:space-between;gap:6px;margin-top:4px}.sb button{background:var(--bg);color:var(--tx);border-radius:6px;padding:4px 8px;font-size:12px;font-weight:600}.cp{margin-top:6px;font-size:12.5px;text-align:left}.cp .add{margin-top:6px}
-.cm-item{padding:6px 8px;background:var(--bg);border-radius:8px;margin-bottom:5px;font-size:12px}
-.ban{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(90deg,#cfe4fb,#a9cef7);border-radius:14px;overflow:hidden;margin-bottom:20px;min-height:108px}
-.ban .l{display:flex;align-items:center;gap:18px;padding:10px 22px}.ban img{height:86px;border-radius:8px}
-.ban h2{margin:0;font-size:clamp(22px,3.2vw,40px);font-style:italic;font-weight:700;color:var(--navy);line-height:1.1}.ban p{margin:4px 0 0;font-size:clamp(14px,1.6vw,21px);font-style:italic;color:#0f2347}
-.ban .r{background:var(--navy);color:#fff;align-self:stretch;display:flex;align-items:center;gap:14px;padding:10px 32px 10px 72px;clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);margin:6px 6px 6px 0;border-radius:0 12px 12px 0}
-.ban .r b{font-size:clamp(17px,2.2vw,26px);display:block;font-weight:600}.ban .r span{font-size:clamp(12.5px,1.4vw,18px)}
-.com{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}.com h3{margin:0 0 4px}.com p{margin:0;color:var(--mut)}
-footer{background:var(--navy);color:#dfe9ff;padding:20px 0 28px;font-size:13.5px;line-height:1.65}footer b{color:#fff}
-.page{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:22px;margin:20px 0}.page h1{margin-top:0}.page h2{color:var(--blue);margin:18px 0 6px;font-size:19px}.page p{margin:0;color:var(--mut)}
-.back{background:none;color:var(--blue);font-weight:600;padding:0 0 12px;font-size:15px}
-.ac1{display:flex;flex-direction:column;align-items:center}.ac1::after{content:"";flex:1;width:2px;background:var(--blue);opacity:.45;margin-top:4px}.rp{position:relative;display:grid;grid-template-columns:36px 1fr;gap:8px;margin-top:10px}.av.s{width:36px;height:36px;font-size:15px}
-.cm{display:grid;grid-template-columns:48px 1fr;gap:12px;padding:14px;border:1px solid var(--bd);border-radius:12px;margin:12px 0;background:var(--bg)}
-.av{width:48px;height:48px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px}
-.cm .ac{display:flex;gap:14px;margin-top:8px}.cm .ac button{background:none;color:var(--blue);font-weight:600;padding:4px 0;font-size:13px}
-.ov{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:50;padding:16px}.ov.on{display:flex}
-.md{background:var(--card);border-radius:16px;padding:22px;width:100%;max-width:420px;max-height:92vh;overflow:auto}.md h2{margin:0 0 12px}
-.md input,.ck-form input,.ck-form select,.ck-form textarea,.com-form input,.com-form textarea{width:100%;padding:10px 12px;border:1.5px solid var(--bd);border-radius:10px;margin:5px 0;font:inherit;background:var(--bg);color:var(--tx);font-size:14px}
-.tabs{display:flex;gap:8px;margin-bottom:10px}.tabs button{flex:1;padding:10px;border-radius:10px;background:var(--bg);color:var(--tx);font-weight:600}.tabs .on{background:var(--blue);color:#fff}
-.note{font-size:12.5px;color:var(--mut);background:var(--bg);border-radius:10px;padding:10px;margin-top:10px;border:1px solid var(--bd)}
-.err{color:var(--red);font-size:13.5px;margin-top:8px;font-weight:600}
-.ok{color:var(--green);font-size:13.5px;margin-top:8px;font-weight:600}
-#drawer{position:fixed;top:0;right:0;height:100%;width:min(440px,100%);background:var(--card);z-index:60;transform:translateX(105%);transition:transform .25s;padding:18px;overflow:auto;box-shadow:-6px 0 24px #0004;padding-top:calc(18px + env(safe-area-inset-top,0px))}#drawer.on{transform:none}
-.ln{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd)}.ln img{width:52px;height:46px;object-fit:contain;background:#fff;border-radius:6px}
-.q{display:flex;align-items:center;gap:6px}.q button{width:28px;height:28px;border-radius:8px;background:var(--bg);color:var(--tx);font-weight:700;border:1px solid var(--bd)}
-.tot{display:flex;justify-content:space-between;padding:5px 0;font-size:14px}.tot.b{font-weight:700;font-size:17px;border-top:1px solid var(--bd);margin-top:6px;padding-top:8px}
-.recu{background:var(--bg);border:1.5px dashed var(--green);border-radius:12px;padding:14px;margin-top:12px;font-size:13px}
-.cmd-card{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:14px;margin:10px 0}
-.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
-.info-box{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:14px}
-@media(max-width:900px){.zone{grid-template-columns:1fr;gap:18px}.hd{gap:8px}.brand b{font-size:22px}.brand img{height:44px}.search{order:9;flex-basis:100%;height:44px}.ht{padding-left:16px;max-width:62%}.hero{min-height:270px}.hero .ph{width:56%}.hero .cart{display:none}}
-@media(max-width:640px){.g4{grid-template-columns:repeat(2,1fr)}.pi{height:112px}.btn{padding:8px 11px;font-size:13px}.ht{max-width:74%}.ban{flex-direction:column;align-items:stretch}.ban .r{clip-path:none;padding:14px 18px;margin:0;border-radius:0}.ban .l{padding:12px 16px}.sh h2{font-size:19px}}
-@media(max-width:420px){.g2{grid-template-columns:1fr}.btn.t{display:none}}
-@media print{header,.sync-ribbon,.ov,#drawer .btn{display:none!important}}
+/* === DESIGN SYSTÈME INSPIRÉ DE FACEBOOK (Clair & Sombre) === */
+:root{
+ --bg:#f0f2f5;
+ --card:#ffffff;
+ --surf2:#f0f2f5;
+ --pill:#e4e6eb;
+ --pill-hov:#d8dadf;
+ --tx:#050505;
+ --mut:#65676b;
+ --bd:#ced0d4;
+ --bd-soft:#e4e6eb;
+ --blue:#1877f2;
+ --blue-soft:#e7f3ff;
+ --navy:#1877f2;
+ --green:#31a24c;
+ --red:#f02849;
+ --org:#f7b928;
+ --hero:#ffffff;
+ --shadow:0 1px 2px rgba(0,0,0,.1);
+ --shadow-lg:0 12px 28px rgba(0,0,0,.2),0 2px 4px rgba(0,0,0,.1);
+ --sheet-bg:#ffffff;
+ --sheet-hdr:#f7f8fa;
+ --bubble:#f0f2f5;
+ --line:#ced0d4;
+ box-sizing:border-box;
+ padding-top:env(safe-area-inset-top,0px);
+ padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+ :root:not([data-theme="light"]){
+  --bg:#18191a;
+  --card:#242526;
+  --surf2:#3a3b3c;
+  --pill:#3a3b3c;
+  --pill-hov:#4e4f50;
+  --tx:#e4e6eb;
+  --mut:#b0b3b8;
+  --bd:#3e4042;
+  --bd-soft:#393a3b;
+  --blue:#2d88ff;
+  --blue-soft:rgba(45,136,255,.16);
+  --navy:#2d88ff;
+  --green:#31a24c;
+  --red:#f3425f;
+  --org:#f7b928;
+  --hero:#242526;
+  --shadow:0 1px 2px rgba(0,0,0,.45);
+  --shadow-lg:0 12px 32px rgba(0,0,0,.6);
+  --sheet-bg:#242526;
+  --sheet-hdr:#242526;
+  --bubble:#3a3b3c;
+  --line:#4e4f50;
+ }
+}
+:root[data-theme="dark"]{
+ --bg:#18191a;
+ --card:#242526;
+ --surf2:#3a3b3c;
+ --pill:#3a3b3c;
+ --pill-hov:#4e4f50;
+ --tx:#e4e6eb;
+ --mut:#b0b3b8;
+ --bd:#3e4042;
+ --bd-soft:#393a3b;
+ --blue:#2d88ff;
+ --blue-soft:rgba(45,136,255,.16);
+ --navy:#2d88ff;
+ --green:#31a24c;
+ --red:#f3425f;
+ --org:#f7b928;
+ --hero:#242526;
+ --shadow:0 1px 2px rgba(0,0,0,.45);
+ --shadow-lg:0 12px 32px rgba(0,0,0,.6);
+ --sheet-bg:#242526;
+ --sheet-hdr:#242526;
+ --bubble:#3a3b3c;
+ --line:#4e4f50;
+}
 
-.fb-thread{margin-top:8px;text-align:left}
-.fb-node{display:flex;align-items:flex-start;gap:8px;position:relative}
-.fb-av-w{position:relative;flex-shrink:0}
-.fb-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;border:2px solid #93c5fd;object-fit:cover}
-.fb-dot{position:absolute;right:0;bottom:0;width:10px;height:10px;border-radius:50%;background:#16a34a;border:2px solid var(--card)}
-.fb-card{flex:1;background:var(--bg);border:1.5px solid #93c5fd;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(37,99,235,.08)}
-.fb-nm{background:linear-gradient(180deg,rgba(59,130,246,.14),rgba(59,130,246,.04));color:var(--navy);font-weight:800;font-size:13px;text-align:center;padding:4px 10px;border-bottom:1px solid rgba(147,197,253,.45)}
-.fb-txt{padding:7px 10px;font-size:12.5px;text-align:center;color:var(--tx);line-height:1.35}
-.fb-act{display:flex;justify-content:space-between;align-items:center;padding:4px 12px;border-top:1px solid rgba(147,197,253,.4);background:rgba(59,130,246,.03)}
-.fb-act button{background:none;border:none;color:#1d4ed8;font-weight:700;font-size:12px;cursor:pointer;padding:2px 4px;display:inline-flex;align-items:center;gap:4px}
-.fb-act button:hover{text-decoration:underline}
-.fb-replies{margin-left:17px;padding-left:18px;border-left:2.5px solid #94a3b8;margin-top:6px;display:flex;flex-direction:column;gap:7px}
-.fb-reply-node{display:flex;align-items:flex-start;gap:8px;position:relative}
-.fb-reply-node::before{content:"";position:absolute;left:-18px;top:17px;width:16px;height:2.5px;background:#94a3b8}
-.fb-reply-node .fb-av{width:30px;height:30px;font-size:12px}
-.pf-box{max-width:560px;margin:14px auto;background:var(--card);border:1px solid var(--bd);border-radius:16px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.07)}
-.pf-cover{position:relative;height:165px;background:linear-gradient(135deg,#0d6b4f,#0f766e,#1d4ed8);background-size:cover;background-position:center}
-.pf-cam{position:absolute;right:12px;bottom:12px;width:36px;height:36px;border-radius:50%;background:rgba(15,23,42,.82);color:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px}
-.pf-av-wrap{position:relative;width:112px;height:112px;margin:-56px auto 8px;border-radius:50%;border:4px solid var(--card);background:var(--card);box-shadow:0 4px 12px rgba(0,0,0,.15)}
-.pf-av-wrap img,.pf-av-wrap .av{width:100%;height:100%;border-radius:50%;object-fit:cover;font-size:38px}
-.pf-av-cam{position:absolute;right:0;bottom:2px;width:32px;height:32px;border-radius:50%;background:#0f172a;color:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px}
-
-
-/* === DEV-31 V3.2.5 : Correctif responsive Android / Tablette / Ordinateur === */
 [hidden]{display:none!important}
-html,body{max-width:100%;overflow-x:hidden}
-main.wrap,.wrap{max-width:1440px;width:100%;margin:0 auto;padding:0 12px;overflow-x:hidden}
-.zone,.sec,.g4,.g2,.pc,.cc,.bx,.so,.fb-thread,.fb-node,.fb-card,.fb-replies{min-width:0;max-width:100%}
-.pc,.cc{overflow:hidden;word-break:break-word}
-.pi{overflow:hidden;background:#fff;border-radius:10px}
-.pi img{max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain}
-.sb{flex-wrap:wrap}
-.sb button{white-space:nowrap}
-.cm-write{display:flex;gap:6px;margin-top:6px;width:100%;min-width:0;align-items:center}
-.cm-write-rp{margin:6px 0 0 34px;width:calc(100% - 34px)}
-.cm-write input{flex:1;min-width:0;width:0;padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:12.5px}
-.cm-write button{flex-shrink:0;padding:7px 11px;background:var(--green);color:#fff;border:none;border-radius:8px;font-weight:700;font-size:12px;white-space:nowrap}
+html{scroll-padding-top:110px;scroll-behavior:smooth;max-width:100%;overflow-x:hidden}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Poppins,Helvetica,Arial,sans-serif;transition:background .2s,color .2s;max-width:100%;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+button,select,input,textarea{font:inherit}
+button{cursor:pointer;border:0;color:inherit}
+a{color:var(--blue)}
 
-/* Grilles stables sans chevauchement */
-.zone{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;margin:18px 0;align-items:start}
-.g4{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
-.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.cc .pi{width:104px;height:104px;flex:0 0 104px}
-.cc .bx{min-width:0}
+.wrap{max-width:1280px;width:100%;margin:0 auto;padding:0 12px}
 
-/* Hero sans photo coupée */
-.hero{min-height:300px}
-.hero .ph{object-fit:cover;object-position:center 18%}
+/* === HEADER FAÇON FACEBOOK === */
+header{background:var(--card);border-bottom:1px solid var(--bd-soft);position:sticky;top:0;z-index:40;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.fb-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;min-height:56px}
+.brand{display:flex;align-items:center;gap:9px;background:none;color:var(--tx);text-align:left;padding:0;flex-shrink:0}
+.brand img{height:38px;width:38px;border-radius:50%;object-fit:cover;border:1px solid var(--bd-soft)}
+.brand b{display:block;font-size:21px;line-height:1.05;font-weight:800;letter-spacing:-.4px;color:var(--blue)}
+:root[data-theme="dark"] .brand b{color:#e4e6eb}
+.brand i{display:block;font-size:11px;color:var(--mut);font-weight:500;font-style:normal;margin-top:1px}
 
-/* Tablette (681px - 1100px) */
-@media(max-width:1100px){
- .zone{grid-template-columns:1fr;gap:16px}
- .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
- .g4{grid-template-columns:repeat(3,minmax(0,1fr))}
+.search{flex:1;max-width:440px;display:flex;align-items:center;gap:8px;border-radius:99px;padding:0 14px;height:40px;background:var(--surf2);border:1px solid transparent;transition:border-color .15s,background .15s}
+.search:focus-within{border-color:var(--blue);background:var(--card)}
+.search input{flex:1;border:0;outline:0;background:none;font:inherit;font-size:14.5px;color:var(--tx);min-width:0}
+.search input::placeholder{color:var(--mut)}
+
+.fb-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.fb-ico{position:relative;width:40px;height:40px;border-radius:50%;background:var(--pill);color:var(--tx);display:inline-flex;align-items:center;justify-content:center;font-size:18px;transition:background .15s,transform .1s;flex-shrink:0}
+.fb-ico:hover{background:var(--pill-hov)}
+.fb-ico:active{transform:scale(.94)}
+.fb-badge{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--red);color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--card);line-height:1}
+.fb-badge.zero{display:none}
+.lang-sel,.cur-sel{border:1px solid var(--bd);background:var(--pill);color:var(--tx);border-radius:99px;padding:6px 10px;font-size:12px;font-weight:700;height:36px;cursor:pointer}
+
+/* Barre d'onglets icônes façon Facebook */
+.fb-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;border-top:1px solid var(--bd-soft);background:var(--card)}
+.fb-tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px 7px;background:none;color:var(--mut);font-size:11px;font-weight:600;border-radius:8px;transition:background .15s,color .15s;text-decoration:none}
+.fb-tab:hover{background:var(--surf2)}
+.fb-tab .ti{position:relative;font-size:20px;line-height:1.1;display:inline-flex;align-items:center;justify-content:center}
+.fb-tab.on{color:var(--blue)}
+.fb-tab.on::after{content:"";position:absolute;left:14%;right:14%;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--blue)}
+.fb-tab .fb-badge{top:-6px;right:-11px;min-width:17px;height:17px;font-size:10px;padding:0 4px}
+
+.sync-ribbon{background:var(--card);border-bottom:1px solid var(--bd-soft);font-size:11.5px;color:var(--mut);padding:5px 0}
+.sync-ribbon .wrap{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.team{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mut);background:var(--surf2);padding:4px 10px;border-radius:99px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block}
+.dot.off{background:var(--org)}
+.ptr-bar{text-align:center;font-size:12px;color:var(--blue);font-weight:600;height:0;overflow:hidden;transition:height .18s;display:flex;align-items:center;justify-content:center}
+
+/* === BOUTONS === */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:#fff;background:var(--blue);border-radius:8px;padding:9px 16px;font-weight:700;font-size:14px;white-space:nowrap;transition:opacity .15s,transform .1s}
+.btn:hover{opacity:.92}.btn:active{transform:scale(.97)}
+.btn.g{background:var(--green)}.btn.n{background:var(--blue)}.btn.o{background:var(--pill);color:var(--tx)}
+.btn.o:hover{background:var(--pill-hov)}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:8px}
+.btn.pill{border-radius:99px}
+#auth{display:inline-flex;align-items:center;gap:6px}
+.fb-user-btn{display:inline-flex;align-items:center;gap:6px;background:var(--pill);color:var(--tx);padding:4px 10px 4px 4px;border-radius:99px;font-size:13px;font-weight:700;height:38px}
+.fb-user-btn:hover{background:var(--pill-hov)}
+.fb-user-av{width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;object-fit:cover}
+
+/* === HERO COMPACT FAÇON BANNIÈRE FACEBOOK === */
+.hero{position:relative;overflow:hidden;border-radius:14px;background:var(--hero);min-height:220px;display:flex;align-items:center;isolation:isolate;margin:12px 0;box-shadow:var(--shadow);border:1px solid var(--bd-soft)}
+.hero .ph{position:absolute;right:0;top:0;height:100%;width:52%;object-fit:cover;object-position:center 18%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 28%);mask-image:linear-gradient(90deg,transparent,#000 28%);z-index:-1}
+.hero .wv,.hero .cart,.hero .dots{display:none}
+.ht{padding:26px 28px;max-width:56%;position:relative;z-index:2}
+.ht h1{margin:0;font-size:clamp(22px,3.2vw,36px);line-height:1.12;font-weight:800;letter-spacing:-.5px;color:var(--tx)}
+.ht p{font-size:clamp(13.5px,1.5vw,16px);margin:8px 0 16px;line-height:1.4;color:var(--mut)}
+.ht .btn{font-size:14.5px;padding:10px 20px;border-radius:99px}
+
+/* === SECTIONS & GRILLES PRODUITS PROPRES === */
+.zone{display:grid;grid-template-columns:1fr;gap:16px;margin:14px 0}
+.sec{background:var(--card);border:1px solid var(--bd-soft);border-radius:14px;padding:14px;min-width:0;box-shadow:var(--shadow)}
+.sh{display:flex;justify-content:space-between;align-items:center;margin:0 2px 12px;gap:10px}
+.sh h2{margin:0;font-size:18px;font-weight:800;display:flex;align-items:center;gap:7px;letter-spacing:-.2px}
+.sh a{color:var(--blue);font-weight:600;text-decoration:none;font-size:13.5px;padding:5px 10px;border-radius:8px}
+.sh a:hover{background:var(--blue-soft)}
+
+/* Grille produits uniforme : fini les trous blancs géants ! */
+.g4,.g2{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;align-items:stretch}
+
+.pc{background:var(--card);border:1px solid var(--bd-soft);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;height:100%;transition:transform .15s,box-shadow .15s;min-width:0;box-shadow:var(--shadow)}
+.pc:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.pc .pi-wrap{position:relative;width:100%;aspect-ratio:1/1;background:var(--surf2);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pc .pi-wrap img{width:100%;height:100%;object-fit:contain;background:#fff;padding:8px}
+.pc .pi-wrap.is-ph{background:linear-gradient(135deg,#e7f3ff,#dbeafe)}
+:root[data-theme="dark"] .pc .pi-wrap.is-ph{background:linear-gradient(135deg,#2c3e5e,#1f2a40)}
+.pc .pi-mono{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;font-size:30px;letter-spacing:1px;color:var(--blue);opacity:.9}
+.pc .pi-mono small{font-size:11px;font-weight:600;color:var(--mut);letter-spacing:.3px;text-transform:uppercase}
+.pc .top-badges{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:4px;pointer-events:none}
+.sold-pill{background:rgba(24,25,26,.78);color:#fff;font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:99px;backdrop-filter:blur(4px);margin-left:auto}
+
+.pc .bx{flex:1;display:flex;flex-direction:column;padding:10px 10px 0;gap:5px;text-align:left;min-width:0}
+.pc h3{margin:0;font-size:14.5px;font-weight:700;line-height:1.25;color:var(--tx);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:1.25em}
+.pc .cat-lbl{font-size:11.5px;color:var(--mut);font-weight:500}
+.pr{color:var(--tx);font-weight:800;font-size:17px;line-height:1.15}
+.pr small{font-size:11.5px;color:var(--mut);font-weight:500}
+.stk{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:99px;background:rgba(49,162,76,.16);color:#1f7a34;backdrop-filter:blur(4px)}
+:root[data-theme="dark"] .stk{background:rgba(49,162,76,.26);color:#6ee7b7}
+.stk.low{background:rgba(247,185,40,.22);color:#9a6700}
+:root[data-theme="dark"] .stk.low{color:#fde047}
+.stk.out{background:rgba(240,40,73,.16);color:var(--red)}
+.st{font-size:12.5px;letter-spacing:.5px;background:linear-gradient(90deg,#f5a300 var(--r),#8d949e var(--r));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pop{font-size:10.5px;color:#b45309;font-weight:700}
+:root[data-theme="dark"] .pop{color:#fbbf24}
+
+.add{margin-top:auto;background:var(--blue);color:#fff;border-radius:8px;padding:8px 10px;width:100%;font-weight:700;font-size:13.5px;transition:opacity .15s,transform .1s}
+.add:hover{opacity:.93}.add:active{transform:scale(.97)}.add:disabled{opacity:.45;cursor:not-allowed}
+
+/* === BARRE SOCIALE FAÇON FACEBOOK (dans chaque carte) === */
+.fb-so{padding:8px 10px 10px;margin-top:6px;border-top:1px solid var(--bd-soft);display:flex;flex-direction:column;gap:6px}
+.fb-stats{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;color:var(--mut);min-height:18px;cursor:pointer;padding:1px 2px;border-radius:6px}
+.fb-stats:hover{background:var(--surf2)}
+.fb-stats-l{display:inline-flex;align-items:center;gap:5px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.fb-emoji-stack{display:inline-flex;align-items:center}
+.fb-emoji-stack i{font-style:normal;font-size:13px;width:18px;height:18px;border-radius:50%;background:var(--card);display:inline-flex;align-items:center;justify-content:center;margin-left:-5px;border:1.5px solid var(--card)}
+.fb-emoji-stack i:first-child{margin-left:0}
+.fb-pill-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.fb-act-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;border-radius:99px;background:var(--pill);color:var(--tx);font-size:12.5px;font-weight:700;transition:background .15s,transform .1s;white-space:nowrap}
+.fb-act-btn:hover{background:var(--pill-hov)}
+.fb-act-btn:active{transform:scale(.95)}
+.fb-act-btn.reacted{color:var(--blue);background:var(--blue-soft)}
+
+/* === FIL COMMUNAUTÉ FAÇON POST FACEBOOK === */
+.fb-composer{background:var(--card);border:1px solid var(--bd-soft);border-radius:14px;padding:12px 14px;margin-bottom:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+.fb-composer-row{display:flex;align-items:center;gap:10px}
+.fb-composer input{flex:1;min-width:0;height:42px;border-radius:99px;border:0;background:var(--surf2);color:var(--tx);padding:0 16px;font-size:14.5px;outline:none}
+.fb-composer input:focus{box-shadow:0 0 0 2px var(--blue)}
+.fb-post{background:var(--card);border:1px solid var(--bd-soft);border-radius:14px;margin-bottom:12px;box-shadow:var(--shadow);overflow:hidden}
+.fb-post-hdr{display:flex;align-items:center;gap:10px;padding:12px 14px 8px}
+.fb-post-meta{flex:1;min-width:0}
+.fb-post-meta b{display:block;font-size:15px;font-weight:700;color:var(--tx);line-height:1.2}
+.fb-post-meta small{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mut);margin-top:2px}
+.fb-post-body{padding:2px 14px 12px;font-size:15px;line-height:1.45;color:var(--tx);word-break:break-word;white-space:pre-line}
+.fb-post-stats{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;font-size:13px;color:var(--mut);cursor:pointer;border-top:1px solid var(--bd-soft)}
+.fb-post-stats:hover{background:var(--surf2)}
+.fb-post-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 12px 10px}
+.fb-post-actions .fb-act-btn{height:38px;font-size:14px}
+
+/* === AVATARS PROPRES FAÇON FACEBOOK === */
+.fb-av-w{position:relative;flex-shrink:0;width:40px;height:40px}
+.fb-av-w.sm{width:32px;height:32px}
+.fb-av{width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg,#1877f2,#4599ff);color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;object-fit:cover}
+.fb-av-w.sm .fb-av{font-size:13px}
+.fb-dot{position:absolute;right:0;bottom:0;width:11px;height:11px;border-radius:50%;background:var(--green);border:2px solid var(--card)}
+.fb-rx-av-badge{position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;border-radius:50%;background:var(--blue);color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center;border:2px solid var(--sheet-bg)}
+.fb-rx-av-badge.heart{background:#f33e58}
+.fb-rx-av-badge.fire{background:#f56a00}
+
+/* === BOTTOM SHEETS FAÇON FACEBOOK (Commentaires & Réactions) === */
+.fb-sheet-ov{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;align-items:flex-end;justify-content:center;z-index:80;backdrop-filter:blur(2px)}
+.fb-sheet-ov.on{display:flex;animation:fbFadeIn .16s ease}
+@keyframes fbFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fbSlideUp{from{transform:translateY(40px);opacity:.7}to{transform:translateY(0);opacity:1}}
+.fb-sheet{background:var(--sheet-bg);color:var(--tx);width:100%;max-width:560px;height:86vh;max-height:760px;border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:var(--shadow-lg);animation:fbSlideUp .22s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:640px){
+ .fb-sheet-ov{align-items:center;padding:18px}
+ .fb-sheet{border-radius:16px;height:80vh}
 }
+.fb-sheet-handle{width:42px;height:4px;border-radius:99px;background:var(--bd);margin:8px auto 4px;flex-shrink:0}
+.fb-sheet-hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px 10px;border-bottom:1px solid var(--bd-soft);background:var(--sheet-hdr);flex-shrink:0}
+.fb-sheet-hdr-l{display:flex;align-items:center;gap:8px;min-width:0;cursor:pointer}
+.fb-sheet-title{font-size:15px;font-weight:700;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fb-sheet-close{width:34px;height:34px;border-radius:50%;background:var(--pill);color:var(--tx);font-size:16px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.fb-sheet-close:hover{background:var(--pill-hov)}
+.fb-sheet-body{flex:1;overflow-y:auto;padding:10px 14px 16px;-webkit-overflow-scrolling:touch}
 
-/* Android / Téléphone (<= 720px) */
-@media(max-width:720px){
- .hd{gap:6px;padding:8px 0}
- .brand img{height:38px}
- .brand b{font-size:20px}
- .brand i{font-size:11.5px}
- .tools-bar{width:100%;justify-content:flex-start;gap:6px}
- .search{order:9;flex-basis:100%;height:42px;padding:0 12px}
- .sync-ribbon .wrap{flex-direction:column;align-items:flex-start;gap:3px;font-size:11.5px}
+/* Onglets des réactions */
+.fb-rx-tabs{display:flex;align-items:center;gap:4px;overflow-x:auto;padding:0 10px;border-bottom:1px solid var(--bd-soft);flex-shrink:0}
+.fb-rx-tab{position:relative;display:inline-flex;align-items:center;gap:5px;padding:11px 12px;background:none;color:var(--mut);font-size:14px;font-weight:700;white-space:nowrap}
+.fb-rx-tab.on{color:var(--blue)}
+.fb-rx-tab.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--blue)}
+.fb-rx-person{display:flex;align-items:center;gap:12px;padding:9px 4px;border-radius:10px}
+.fb-rx-person:hover{background:var(--surf2)}
+.fb-rx-person .nm{flex:1;min-width:0}
+.fb-rx-person .nm b{display:block;font-size:15px;font-weight:700;color:var(--tx)}
+.fb-rx-person .nm small{display:block;font-size:12.5px;color:var(--mut)}
+.fb-rx-add{background:var(--blue-soft);color:var(--blue);border-radius:8px;padding:7px 14px;font-size:13px;font-weight:700;white-space:nowrap}
 
- /* Bannière hero empilée : texte lisible en haut, photo complète non coupée en bas */
- .hero{flex-direction:column;align-items:stretch;min-height:0;padding:16px 14px 0;border-radius:0 0 20px 20px;gap:10px}
- .hero .ht{padding:4px 2px 6px;max-width:100%;text-align:center}
- .hero .ht h1{font-size:clamp(24px,7vw,34px)}
- .hero .ht p{font-size:14px;margin:8px 0 12px}
- .hero .ht .btn{padding:10px 20px;font-size:14px}
- .hero .cart{display:none}
- .hero .ph{position:relative;right:auto;top:auto;width:100%;height:220px;object-fit:cover;object-position:center 15%;-webkit-mask-image:none;mask-image:none;border-radius:14px 14px 0 0;z-index:1}
- .hero .wv{height:58px;z-index:2}
- .hero .dots{bottom:10px}
+/* Commentaires en bulles Facebook avec fil fin */
+.fb-sort-row{display:flex;align-items:center;justify-content:space-between;padding:4px 0 10px;font-size:14px;font-weight:700;color:var(--tx)}
+.fb-sort-btn{background:none;color:var(--tx);font-weight:700;font-size:14px;padding:4px 0;display:inline-flex;align-items:center;gap:4px}
+.fb-c-item{margin-bottom:12px}
+.fb-c-row{display:flex;align-items:flex-start;gap:8px}
+.fb-c-main{flex:1;min-width:0}
+.fb-c-bubble{display:inline-block;max-width:100%;background:var(--bubble);border-radius:18px;padding:8px 13px;color:var(--tx);word-break:break-word}
+.fb-c-author{font-size:13.5px;font-weight:700;color:var(--tx);display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.fb-c-text{font-size:14.5px;line-height:1.35;margin-top:2px;color:var(--tx);white-space:pre-line}
+.fb-c-meta{display:flex;align-items:center;gap:14px;padding:4px 10px 0;font-size:12.5px;color:var(--mut);font-weight:700}
+.fb-c-meta button{background:none;color:var(--mut);font-size:12.5px;font-weight:700;padding:0}
+.fb-c-meta button:hover{text-decoration:underline;color:var(--tx)}
+.fb-c-meta .c-like-cnt{margin-left:auto;display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--mut);background:var(--card);border:1px solid var(--bd-soft);border-radius:99px;padding:1px 7px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.fb-c-replies{margin-left:19px;padding-left:20px;border-left:2px solid var(--line);margin-top:8px;display:flex;flex-direction:column;gap:8px}
+.fb-c-replies .fb-c-row{position:relative}
+.fb-c-replies .fb-c-row::before{content:"";position:absolute;left:-20px;top:16px;width:16px;height:2px;background:var(--line)}
 
- /* Produits propres, zéro coupure, zéro débordement */
- .sec{padding:12px 10px}
- .sh h2{font-size:18px}
- .g4{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
- .g2{grid-template-columns:1fr;gap:10px}
- .pc{padding:8px}
- .pi{height:112px}
- .cc .pi{width:96px;height:96px;flex:0 0 96px}
- .pr{font-size:16px}
- .add{font-size:13px;padding:8px 10px}
- .ban{flex-direction:column;align-items:stretch}
- .ban .l{padding:12px 14px;gap:12px}
- .ban img{height:64px}
- .ban .r{clip-path:none;margin:0;border-radius:0;padding:12px 16px}
- .com{padding:14px}
-}
+/* Barre d'emojis rapide + champ de saisie */
+.fb-sheet-footer{border-top:1px solid var(--bd-soft);background:var(--sheet-bg);padding:6px 12px calc(10px + env(safe-area-inset-bottom,0px));flex-shrink:0}
+.fb-reply-banner{display:flex;align-items:center;justify-content:space-between;background:var(--blue-soft);color:var(--blue);font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:8px;margin-bottom:6px}
+.fb-reply-banner button{background:none;color:var(--blue);font-weight:800;font-size:14px}
+.fb-emoji-bar{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 7px;gap:4px;overflow-x:auto}
+.fb-emoji-btn{background:none;font-size:22px;padding:2px 5px;border-radius:8px;transition:transform .1s,background .15s;line-height:1}
+.fb-emoji-btn:hover{background:var(--surf2);transform:scale(1.18)}
+.fb-composer-bar{display:flex;align-items:center;gap:8px}
+.fb-composer-bar input{flex:1;min-width:0;height:40px;border-radius:99px;border:1px solid var(--bd);background:var(--surf2);color:var(--tx);padding:0 15px;font-size:14.5px;outline:none}
+.fb-composer-bar input:focus{border-color:var(--blue)}
+.fb-send-btn{width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;font-size:17px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.fb-send-btn:active{transform:scale(.92)}
 
-/* Très petit téléphone (<= 380px) */
-@media(max-width:380px){
- .g4{grid-template-columns:1fr}
- .cc{flex-direction:column;text-align:center;align-items:center}
- .cc .bx{align-items:center}
- .cc .add{width:100%}
- .cc .pi{width:100%;height:128px;flex:none}
-}
+/* === CATÉGORIES / BANNIÈRES / FOOTER === */
+.cat-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin:0 0 12px;scrollbar-width:none}
+.cat-chips::-webkit-scrollbar{display:none}
+.cat-chip{padding:7px 14px;border-radius:99px;font-size:13px;font-weight:700;background:var(--pill);color:var(--tx);white-space:nowrap;flex-shrink:0}
+.cat-chip.on{background:var(--blue-soft);color:var(--blue)}
 
+.ban{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--bd-soft);border-radius:14px;overflow:hidden;margin:14px 0;box-shadow:var(--shadow)}
+.ban .l{display:flex;align-items:center;gap:14px;padding:14px 18px}
+.ban img{height:64px;border-radius:8px}
+.ban h2{margin:0;font-size:clamp(18px,2.4vw,24px);font-weight:800;color:var(--tx);line-height:1.15}
+.ban p{margin:3px 0 0;font-size:13.5px;color:var(--mut)}
+.ban .r{background:var(--blue);color:#fff;align-self:stretch;display:flex;align-items:center;gap:12px;padding:14px 22px;margin:8px;border-radius:10px}
+.ban .r b{font-size:16px;display:block;font-weight:700}.ban .r span{font-size:12.5px;opacity:.92}
 
-.toast-box{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);background:#0f2347;color:#fff;padding:10px 18px;border-radius:99px;font-size:13.5px;font-weight:600;box-shadow:0 8px 24px #00000038;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:999;max-width:92vw;text-align:center}
-.toast-box.on{opacity:1;transform:translateX(-50%) translateY(0)}
-.toast-box.ok{background:#15803d}.toast-box.err{background:#b91c1c}
-.cat-chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
-.cat-chip{padding:6px 12px;border-radius:99px;font-size:12.5px;font-weight:600;background:var(--bg);color:var(--tx);border:1.5px solid var(--bd)}
-.cat-chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
-.offline-bar{background:#b45309;color:#fff;text-align:center;font-size:12.5px;font-weight:600;padding:6px 10px;display:none}
-.offline-bar.on{display:block}
+.com{background:var(--card);border:1px solid var(--bd-soft);border-radius:14px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 20px;box-shadow:var(--shadow)}
+.com h3{margin:0 0 3px;font-size:17px}.com p{margin:0;color:var(--mut);font-size:13.5px}
 
-.trk{display:flex;gap:4px;margin:10px 0 6px;flex-wrap:wrap}
-.trk-s{flex:1;min-width:68px;text-align:center;font-size:11px;font-weight:600;padding:5px 4px;border-radius:8px;background:var(--bg);color:var(--mut);border:1px solid var(--bd)}
-.trk-s.done{background:#15803d1a;color:#15803d;border-color:#15803d55}
-.trk-s.cur{background:var(--blue);color:#fff;border-color:var(--blue)}
-.wa-float{position:fixed;right:16px;bottom:18px;width:52px;height:52px;border-radius:50%;background:#16a34a;color:#fff;display:grid;place-items:center;font-size:24px;box-shadow:0 6px 18px #16a34a66;z-index:35;text-decoration:none;transition:transform .15s}
-.wa-float:hover{transform:scale(1.08)}
+footer{background:var(--card);border-top:1px solid var(--bd-soft);color:var(--mut);padding:20px 0 28px;font-size:13px;line-height:1.65;text-align:center}
+footer b{color:var(--tx)}
 .foot-links{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:8px;font-size:12.5px}
 .foot-links a{color:var(--blue);text-decoration:none;font-weight:600}
 .foot-links a:hover{text-decoration:underline}
-.cur-sel{border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:9px;padding:7px 8px;font-size:12.5px;font-weight:700}
-.legal-card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;line-height:1.65;font-size:14px}
-.legal-card h2{margin:16px 0 6px;font-size:17px;color:var(--navy)}
+
+/* === PAGES INTERNES, MODALES & PANIER === */
+.page{background:var(--card);border:1px solid var(--bd-soft);border-radius:14px;padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+.page h1{margin:0 0 12px;font-size:22px;font-weight:800}
+.page h2{color:var(--blue);margin:16px 0 6px;font-size:17px}
+.page p{margin:0;color:var(--mut)}
+.back{display:inline-flex;align-items:center;gap:5px;background:var(--pill);color:var(--tx);font-weight:700;padding:7px 14px;border-radius:99px;font-size:13px;margin-bottom:12px}
+.back:hover{background:var(--pill-hov)}
+.empty{padding:26px 16px;text-align:center;color:var(--mut);grid-column:1/-1;font-size:14px}
+
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;z-index:90;padding:16px}
+.ov.on{display:flex}
+.md{background:var(--card);border:1px solid var(--bd-soft);border-radius:16px;padding:22px;width:100%;max-width:420px;max-height:92vh;overflow:auto;box-shadow:var(--shadow-lg)}
+.md h2{margin:0 0 12px}
+.md input,.ck-form input,.ck-form select,.ck-form textarea,.com-form input,.com-form textarea{width:100%;padding:10px 14px;border:1px solid var(--bd);border-radius:10px;margin:5px 0;font:inherit;background:var(--surf2);color:var(--tx);font-size:14px}
+.tabs{display:flex;gap:8px;margin-bottom:10px}.tabs button{flex:1;padding:10px;border-radius:10px;background:var(--pill);color:var(--tx);font-weight:700}.tabs .on{background:var(--blue);color:#fff}
+.note{font-size:12.5px;color:var(--mut);background:var(--surf2);border-radius:10px;padding:10px;margin-top:10px;border:1px solid var(--bd-soft)}
+.err{color:var(--red);font-size:13.5px;margin-top:8px;font-weight:600}
+.ok{color:var(--green);font-size:13.5px;margin-top:8px;font-weight:600}
+
+#drawer{position:fixed;top:0;right:0;height:100%;width:min(440px,100%);background:var(--card);border-left:1px solid var(--bd-soft);z-index:85;transform:translateX(105%);transition:transform .24s cubic-bezier(.2,.8,.2,1);padding:18px;overflow:auto;box-shadow:-6px 0 24px rgba(0,0,0,.35);padding-top:calc(18px + env(safe-area-inset-top,0px))}
+#drawer.on{transform:none}
+.ln{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd-soft)}.ln img{width:52px;height:46px;object-fit:contain;background:#fff;border-radius:8px}
+.q{display:flex;align-items:center;gap:6px}.q button{width:30px;height:30px;border-radius:50%;background:var(--pill);color:var(--tx);font-weight:700}
+.tot{display:flex;justify-content:space-between;padding:5px 0;font-size:14px}.tot.b{font-weight:800;font-size:17px;border-top:1px solid var(--bd-soft);margin-top:6px;padding-top:8px}
+.recu{background:var(--surf2);border:1.5px dashed var(--green);border-radius:12px;padding:14px;margin-top:12px;font-size:13px}
+.cmd-card{background:var(--surf2);border:1px solid var(--bd-soft);border-radius:12px;padding:14px;margin:10px 0}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+.info-box{background:var(--surf2);border:1px solid var(--bd-soft);border-radius:12px;padding:14px}
+.legal-card{background:var(--card);border:1px solid var(--bd-soft);border-radius:12px;padding:16px;line-height:1.65;font-size:14px}
+.legal-card h2{margin:16px 0 6px;font-size:17px;color:var(--blue)}
+
+.pf-box{max-width:580px;margin:0 auto;background:var(--card);border:1px solid var(--bd-soft);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.pf-cover{position:relative;height:170px;background:linear-gradient(135deg,#1877f2,#2d88ff,#45bd62);background-size:cover;background-position:center}
+.pf-cam{position:absolute;right:12px;bottom:12px;width:36px;height:36px;border-radius:50%;background:var(--pill);color:var(--tx);border:2px solid var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px}
+.pf-av-wrap{position:relative;width:116px;height:116px;margin:-58px auto 8px;border-radius:50%;border:4px solid var(--card);background:var(--card);box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.pf-av-wrap img,.pf-av-wrap .av{width:100%;height:100%;border-radius:50%;object-fit:cover;font-size:40px;display:grid;place-items:center;background:var(--blue);color:#fff;font-weight:800}
+.pf-av-cam{position:absolute;right:0;bottom:2px;width:34px;height:34px;border-radius:50%;background:var(--pill);color:var(--tx);border:2px solid var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px}
+
+.trk{display:flex;gap:5px;margin:10px 0 6px;flex-wrap:wrap}
+.trk-s{flex:1;min-width:68px;text-align:center;font-size:11px;font-weight:700;padding:5px 4px;border-radius:8px;background:var(--card);color:var(--mut);border:1px solid var(--bd-soft)}
+.trk-s.done{background:rgba(49,162,76,.16);color:#1f7a34;border-color:rgba(49,162,76,.4)}
+:root[data-theme="dark"] .trk-s.done{color:#6ee7b7}
+.trk-s.cur{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+.toast-box{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:#242526;color:#fff;padding:10px 18px;border-radius:99px;font-size:13.5px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:999;max-width:92vw;text-align:center}
+.toast-box.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast-box.ok{background:#15803d}.toast-box.err{background:#c81e1e}
+.offline-bar{background:#b45309;color:#fff;text-align:center;font-size:12.5px;font-weight:700;padding:6px 10px;display:none}
+.offline-bar.on{display:block}
+.wa-float{position:fixed;right:14px;bottom:18px;width:50px;height:50px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center;font-size:23px;box-shadow:0 6px 18px rgba(37,211,102,.45);z-index:35;text-decoration:none;transition:transform .15s}
+.wa-float:hover{transform:scale(1.08)}
+
+/* === RESPONSIVE MOBILE ANDROID (comme les captures Facebook) === */
+@media(max-width:760px){
+ .fb-top{flex-wrap:wrap;gap:6px;padding:7px 0}
+ .brand b{font-size:19px}
+ .brand i{display:none}
+ .brand img{height:34px;width:34px}
+ .search{order:3;flex-basis:100%;max-width:none;height:38px;margin-top:2px}
+ .fb-ico{width:36px;height:36px;font-size:16px}
+ .lang-sel,.cur-sel{padding:4px 7px;font-size:11.5px;height:32px}
+ .fb-tab{padding:7px 2px 6px;font-size:10px}
+ .fb-tab .ti{font-size:19px}
+ .sync-ribbon .wrap{font-size:10.5px;gap:4px}
+ .hero{flex-direction:column;align-items:stretch;min-height:0;border-radius:12px}
+ .hero .ht{padding:16px 16px 12px;max-width:100%;text-align:center}
+ .hero .ph{position:relative;right:auto;top:auto;width:100%;height:170px;-webkit-mask-image:none;mask-image:none}
+ .sec{padding:11px 9px;border-radius:12px}
+ .g4,.g2{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .pc .bx{padding:8px 8px 0}
+ .pc h3{font-size:13.5px}
+ .pr{font-size:15.5px}
+ .add{font-size:12.5px;padding:7px 8px}
+ .fb-so{padding:7px 8px 8px}
+ .fb-act-btn{height:32px;font-size:12px;gap:4px}
+ .ban{flex-direction:column;align-items:stretch}
+ .ban .r{margin:0;border-radius:0}
+ .page{padding:13px 10px}
+ .fb-user-btn .uname{display:none}
+ .fb-user-btn{padding:4px}
+}
+@media(max-width:360px){
+ .g4,.g2{grid-template-columns:1fr}
+}
+@media print{header,.sync-ribbon,.ov,.fb-sheet-ov,#drawer .btn,.wa-float{display:none!important}}
 </style>
 </head>
 <body>
@@ -247,27 +419,36 @@ main.wrap,.wrap{max-width:1440px;width:100%;margin:0 auto;padding:0 12px;overflo
 <div class="toast-box" id="toastBox" role="status" aria-live="polite"></div>
 <a id="waFloat" class="wa-float" href="#" target="_blank" rel="noopener noreferrer" aria-label="Contacter sur WhatsApp" hidden>💬</a>
 <div class="ptr-bar" id="ptrBar">↻ Relâchez pour actualiser le stock et les prix…</div>
-<header><div class="wrap hd">
- <button class="btn sm" onclick="location.hash='communaute'" id="btnCom"><span class="t" data-i18n="comm">💬 Communauté</span></button>
- <button class="btn sm o" onclick="location.hash='commandes'" id="btnOrders">📦 <span data-i18n="orders">Commandes</span> (<span id="ordCnt">0</span>)</button>
- <button class="brand" onclick="location.hash='apropos'" aria-label="À propos de Ma Boutique"><img alt="" src="data:image/jpeg;base64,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"><span><b id="brandName">Ma Boutique</b><i data-i18n="slogan">Achetez mieux, vivez mieux&#8239;!</i></span></button>
- <label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5b6b86" stroke-width="2.4"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg><input id="q" type="search" placeholder="Rechercher un produit…" autocomplete="off"></label>
- <div class="tools-bar">
-  <select class="cur-sel" id="curSel" aria-label="Devise d'affichage" onchange="setCur(this.value)"><option value="MGA">MGA (Ar)</option><option value="EUR">EUR (€)</option><option value="USD">USD ($)</option></select>
-  <select class="lang-sel" id="langSel" aria-label="Langue">
-   <option value="fr">FR</option>
-   <option value="mg">MG</option>
-   <option value="en">EN</option>
-  </select>
-  <button class="btn sm o" id="themeBtn" onclick="toggleTheme()" title="Mode Jour / Nuit">🌙</button>
-  <button class="btn sm o" id="refreshBtn" onclick="actualiserBoutique(true)" title="Actualiser le stock et les prix">↻ <span class="t" data-i18n="refresh">Actualiser</span></button>
-  <span class="team" id="syncBadge" title="Synchronisation avec Logiciel N°1 & N°2"><i class="dot" id="syncDot"></i><span id="syncTxt">Synchro active</span></span>
-  <span id="auth" style="display:flex;gap:6px"><button class="btn sm" onclick="openAuth('in')" data-i18n="login">Connexion</button><button class="btn sm g" onclick="openAuth('up')" data-i18n="signup">S’inscrire</button></span>
-  <button class="btn cartb" onclick="toggleCart(1)" aria-label="Panier"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.4 11h11l2-8H6"/></svg><span class="cnt" id="cnt">0</span></button>
+<header><div class="wrap">
+ <div class="fb-top">
+  <button class="brand" onclick="location.hash=''" aria-label="Accueil Ma Boutique">
+   <img alt="" src="data:image/jpeg;base64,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">
+   <span><b id="brandName">Ma Boutique</b><i data-i18n="slogan">Achetez mieux, vivez mieux&#8239;!</i></span>
+  </button>
+  <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="color:var(--mut);flex-shrink:0"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg><input id="q" type="search" placeholder="Rechercher un produit…" autocomplete="off"></label>
+  <div class="fb-actions">
+   <select class="cur-sel" id="curSel" aria-label="Devise d'affichage" onchange="setCur(this.value)"><option value="MGA">Ar</option><option value="EUR">€</option><option value="USD">$</option></select>
+   <select class="lang-sel" id="langSel" aria-label="Langue">
+    <option value="fr">FR</option>
+    <option value="mg">MG</option>
+    <option value="en">EN</option>
+   </select>
+   <button class="fb-ico" id="themeBtn" onclick="toggleTheme()" title="Mode Jour / Nuit">🌙</button>
+   <button class="fb-ico" id="refreshBtn" onclick="actualiserBoutique(true)" title="Actualiser le stock et les prix">↻</button>
+   <button class="fb-ico" onclick="toggleCart(1)" aria-label="Panier" title="Mon panier">🛒<span class="fb-badge zero" id="cnt">0</span></button>
+   <span id="auth"><button class="btn sm pill" onclick="openAuth('in')" data-i18n="login">Connexion</button></span>
+  </div>
  </div>
+ <nav class="fb-nav" aria-label="Navigation boutique">
+  <button class="fb-tab" data-nav="" onclick="location.hash=''"><span class="ti">🏠</span><span>Accueil</span></button>
+  <button class="fb-tab" data-nav="catalogue" onclick="location.hash='catalogue'"><span class="ti">🛍️</span><span>Catalogue</span></button>
+  <button class="fb-tab" data-nav="plus-vendus" onclick="location.hash='plus-vendus'"><span class="ti">🔥</span><span>Populaire</span></button>
+  <button class="fb-tab" data-nav="communaute" onclick="location.hash='communaute'" id="btnCom"><span class="ti">💬</span><span>Avis</span></button>
+  <button class="fb-tab" data-nav="commandes" onclick="location.hash='commandes'" id="btnOrders"><span class="ti">📦<span class="fb-badge zero" id="ordCnt">0</span></span><span>Commandes</span></button>
+ </nav>
 </div></header>
 <div class="sync-ribbon"><div class="wrap">
- <span>🔗 <b data-i18n="ribbonTitle">Boutique en ligne (Logiciel N°3)</b> · <span id="ribbonInfo">Stock &amp; Prix P1 partagés avec Logiciel N°1 &amp; N°2</span></span>
+ <span><span class="team" id="syncBadge" title="Synchronisation avec Logiciel N°1 & N°2"><i class="dot" id="syncDot"></i><span id="syncTxt">Synchro active</span></span> <span id="ribbonInfo" style="margin-left:6px">Stock &amp; Prix P1 partagés</span></span>
  <span id="deviceInfo"></span>
 </div></div>
 <main class="wrap" id="app"></main>
@@ -279,15 +460,61 @@ main.wrap,.wrap{max-width:1440px;width:100%;margin:0 auto;padding:0 12px;overflo
  <input id="em" type="email" placeholder="Adresse e-mail" autocomplete="email">
  <input id="nm" type="text" placeholder="Nom complet (pour l'inscription)" style="display:none">
  <input id="pw" type="password" placeholder="Mot de passe" autocomplete="current-password">
- <button class="btn" style="width:100%;justify-content:center;margin-top:8px" onclick="submitAuth()">Continuer</button>
+ <button class="btn pill" style="width:100%;margin-top:8px" onclick="submitAuth()">Continuer</button>
  <div class="err" id="er"></div>
  <div class="note">Ne communiquez jamais un code PIN ou OTP Mobile Money&#8239;: la boutique ne les demande jamais.</div>
 </div></div>
 
+<div class="fb-sheet-ov" id="fbCommentsOv" onclick="if(event.target===this)closeFbComments()">
+ <div class="fb-sheet" role="dialog" aria-modal="true" aria-label="Commentaires">
+  <div class="fb-sheet-handle"></div>
+  <div class="fb-sheet-hdr">
+   <div class="fb-sheet-hdr-l" id="fbCommentsHdrStats" onclick="openRxFromComments()"></div>
+   <div style="display:flex;align-items:center;gap:6px">
+    <button class="fb-ico" style="width:34px;height:34px;font-size:15px" id="fbCommentsLikeBtn" onclick="likeFromCommentsSheet()" title="J'aime">👍</button>
+    <button class="fb-sheet-close" onclick="closeFbComments()" aria-label="Fermer">✕</button>
+   </div>
+  </div>
+  <div class="fb-sheet-body" id="fbCommentsBody"></div>
+  <div class="fb-sheet-footer">
+   <div class="fb-reply-banner" id="fbReplyBanner" hidden>
+    <span id="fbReplyBannerTxt">Répondre</span>
+    <button type="button" onclick="cancelFbReply()">✕</button>
+   </div>
+   <div class="fb-emoji-bar">
+    <button type="button" class="fb-emoji-btn" onclick="insertFbEmoji('❤️')">❤️</button>
+    <button type="button" class="fb-emoji-btn" onclick="insertFbEmoji('🙌')">🙌</button>
+    <button type="button" class="fb-emoji-btn" onclick="insertFbEmoji('🔥')">🔥</button>
+    <button type="button" class="fb-emoji-btn" onclick="insertFbEmoji('👏')">👏</button>
+    <button type="button" class="fb-emoji-btn" onclick="insertFbEmoji('😍')">😍</button>
+    <button type="button" class="fb-emoji-btn" onclick="insertFbEmoji('😮')">😮</button>
+    <button type="button" class="fb-emoji-btn" onclick="insertFbEmoji('😂')">😂</button>
+    <button type="button" class="fb-emoji-btn" onclick="insertFbEmoji('👍')">👍</button>
+   </div>
+   <div class="fb-composer-bar">
+    <input id="fbSheetInp" type="text" placeholder="Écrivez un commentaire..." onkeydown="if(event.key==='Enter'){event.preventDefault();submitFbSheetComment();}">
+    <button type="button" class="fb-send-btn" onclick="submitFbSheetComment()" aria-label="Envoyer">➤</button>
+   </div>
+  </div>
+ </div>
+</div>
+
+<div class="fb-sheet-ov" id="fbReactionsOv" onclick="if(event.target===this)closeFbReactions()">
+ <div class="fb-sheet" role="dialog" aria-modal="true" aria-label="Réactions">
+  <div class="fb-sheet-handle"></div>
+  <div class="fb-sheet-hdr">
+   <span class="fb-sheet-title" id="fbRxTitle">Réactions</span>
+   <button class="fb-sheet-close" onclick="closeFbReactions()" aria-label="Fermer">✕</button>
+  </div>
+  <div class="fb-rx-tabs" id="fbRxTabs"></div>
+  <div class="fb-sheet-body" id="fbRxBody"></div>
+ </div>
+</div>
+
 <aside id="drawer">
  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
   <h2 style="margin:0" data-i18n="myCart">Mon panier</h2>
-  <button class="btn sm o" onclick="toggleCart(0)">✕</button>
+  <button class="fb-sheet-close" onclick="toggleCart(0)">✕</button>
  </div>
  <div id="lines"></div>
  <div id="sum"></div>
@@ -329,7 +556,8 @@ const I18N_N3={
   joinCom:"Rejoignez la communauté",joinComSub:"Lisez les avis et échangez avec les autres membres.",openCom:"Ouvrir la Communauté",
   back:"← Retour à l’accueil",emptyCart:"Votre panier est vide.",subtotal:"Sous-total",deposit:"Acompte (50 %)",
   balance:"Solde livraison (50 %)",total:"Total à payer",confirmOrder:"Valider la commande",
-  searchPh:"Rechercher un produit…",noMatch:"Aucun produit ne correspond à votre recherche."
+  searchPh:"Rechercher un produit…",noMatch:"Aucun produit ne correspond à votre recherche.",
+  promoCode:"Code promo",promoPh:"Ex: BIENVENUE10",applyPromo:"Appliquer",removePromo:"Retirer",discount:"Remise coupon",shippingFee:"Frais de livraison",free:"Gratuit",promoInvalid:"Code promo invalide ou expiré.",promoApplied:"Code promo appliqué ✓"
  },
  mg:{
   comm:"💬 Fiaraha-monina",orders:"Kaomandy",slogan:"Mividiana tsara kokoa, miaina tsara kokoa !",refresh:"Havaozy",
@@ -341,7 +569,8 @@ const I18N_N3={
   joinCom:"Midira ao amin’ny fiaraha-monina",joinComSub:"Vakio ny hevitra ary mifanakaloza amin’ny mpikambana.",openCom:"Sokafy ny Fiaraha-monina",
   back:"← Hiverina any amin’ny fandraisana",emptyCart:"Foana ny haronao.",subtotal:"Fitambarany",deposit:"Avance (50 %)",
   balance:"Sisa amin’ny fanaterana (50 %)",total:"Totaly aloana",confirmOrder:"Hamafiso ny kaomandy",
-  searchPh:"Mitady vokatra…",noMatch:"Tsy misy vokatra mifanaraka amin’ny fikarohanao."
+  searchPh:"Mitady vokatra…",noMatch:"Tsy misy vokatra mifanaraka amin’ny fikarohanao.",
+  promoCode:"Kaody promo",promoPh:"Ohatra: BIENVENUE10",applyPromo:"Ampiharo",removePromo:"Esory",discount:"Fihenam-bidy promo",shippingFee:"Saram-panaterana",free:"Maimaim-poana",promoInvalid:"Kaody promo tsy manankery na lany daty.",promoApplied:"Kaody promo voaraisina ✓"
  },
  en:{
   comm:"💬 Community",orders:"Orders",slogan:"Shop better, live better!",refresh:"Refresh",
@@ -353,7 +582,8 @@ const I18N_N3={
   joinCom:"Join the community",joinComSub:"Read reviews and chat with other members.",openCom:"Open Community",
   back:"← Back to home",emptyCart:"Your cart is empty.",subtotal:"Subtotal",deposit:"Deposit (50%)",
   balance:"On delivery (50%)",total:"Total",confirmOrder:"Confirm order",
-  searchPh:"Search a product…",noMatch:"No products match your search."
+  searchPh:"Search a product…",noMatch:"No products match your search.",
+  promoCode:"Promo code",promoPh:"e.g. WELCOME10",applyPromo:"Apply",removePromo:"Remove",discount:"Coupon discount",shippingFee:"Delivery fee",free:"Free",promoInvalid:"Invalid or expired promo code.",promoApplied:"Promo code applied ✓"
  }
 };
 let LANG=localStorage.getItem("mb_lang")||localStorage.getItem("socle_dev31_lang")||"fr";
@@ -496,8 +726,11 @@ function buildSocialTree(rows){
    byIdMap[r.parent_id].rp.push({id:node.id,n:node.auteur_nom,photo:node.auteur_photo||"",t:node.contenu,l:Number(node.likes||0)});
   }else{
    const pk=String(r.product_key);
-   if(!roots[pk])roots[pk]={r:0,c:[]};
-   if(r.type==="reaction")roots[pk].r+=Math.max(1,Number(r.likes||1));
+   if(!roots[pk])roots[pk]={r:0,c:[],rx:[]};
+   if(r.type==="reaction"){
+    roots[pk].r+=Math.max(1,Number(r.likes||1));
+    if(node.auteur_nom)roots[pk].rx.push({n:node.auteur_nom,photo:node.auteur_photo||""});
+   }
    else roots[pk].c.push({id:node.id,n:node.auteur_nom,photo:node.auteur_photo||"",t:node.contenu,l:Number(node.likes||0),rp:node.rp});
   }
  });
@@ -571,7 +804,8 @@ async function syncFromSupabase(){
   // 1) RPC publique 032 (recommandée : stock réel + prix P1 + ventes réelles)
   const rpcRows=await sbRpc("boutique_get_public_catalogue",{}).catch(()=>null);
   /* Zones de livraison (migration 038) : seules les zones actives. Sans réponse : zones de repli. */
-  const zonesRows=await sbRpc("public_delivery_zones",{}).catch(()=>null);
+  try{if(window.SOCLE_FEDERATEUR&&window.SOCLE_FEDERATEUR.cloudFetchFxPublic){const _fx=await window.SOCLE_FEDERATEUR.cloudFetchFxPublic(CFG.supabaseUrl,CFG.supabaseAnonKey,null);if(_fx&&_fx.found&&Number(_fx.mga_per_eur)>0&&Number(_fx.mga_per_usd)>0){CUR_RATES.EUR=Math.round(Number(_fx.mga_per_eur));CUR_RATES.USD=Math.round(Number(_fx.mga_per_usd));window._fxCloudInfo=_fx;}}}catch(e){}
+ const zonesRows=await sbRpc("public_delivery_zones",{}).catch(()=>null);
   if(Array.isArray(zonesRows)&&zonesRows.length){ window._zonesDB=zonesRows.map(z=>({nom:String(z.nom||""),frais:Number(z.frais)||0,gratuit_a:z.gratuit_a==null?null:Number(z.gratuit_a),frais_par_article:Number(z.frais_par_article)||0,delai:String(z.delai||""),retrait:!!z.retrait_gratuit})); }
   if(Array.isArray(rpcRows)&&rpcRows.length){
    const items=rpcRows.map(pr=>({
@@ -583,7 +817,9 @@ async function syncFromSupabase(){
     prixP1:Number(pr.prix_p1||0),
     soldQty:Number(pr.sold_qty||0)
    })).filter(x=>x.nom);
-   if(items.length)return appliquerCatalogueReel(items,"Supabase temps réel · N°1 (RPC 032)");
+   const _tAct=await sbRpc("get_active_price_tier_public",{}).catch(()=>1);
+   window._activePriceTier=([1,2,3,4].includes(Number(_tAct))?Number(_tAct):1);
+   if(items.length)return appliquerCatalogueReel(items,"Supabase temps réel · N°1 (Palier P"+window._activePriceTier+")");
   }
   // 2) Fallback lecture directe des tables catalogue si 032 pas encore appliquée
   const q=async(path)=>sbGet(path);
@@ -736,9 +972,9 @@ function majHeaderFooter(){
  const c=getCompanyInfo();
  if($("brandName"))$("brandName").textContent=c.nom;
  if(c.nom&&c.nom!=="Ma Boutique")document.title=c.nom+" — Boutique en ligne officielle";
- if($("ordCnt"))$("ordCnt").textContent=ORDERS.length;
+ if($("ordCnt")){$("ordCnt").textContent=ORDERS.length;$("ordCnt").classList.toggle("zero",ORDERS.length<=0);}
  if($("q"))$("q").placeholder=T("searchPh");
- document.querySelectorAll("[data-i18n]").forEach(el=>{
+ document.querySelectorAll("[data-i18n]").forEach(el=>{if(el.closest&&el.closest(".fb-nav"))return;
   const k=el.getAttribute("data-i18n");
   if(k)el.textContent=T(k);
  });
@@ -750,10 +986,13 @@ function majHeaderFooter(){
   if(_wf){if(_wa){_wf.href="https://wa.me/"+_wa+"?text="+encodeURIComponent("Bonjour "+c.nom+", j’ai une question concernant la boutique.");_wf.hidden=false;}else{_wf.hidden=true;}}
  }
  if($("auth")){
+  const _uLabel=USER?(USER.prenom||USER.name||USER.email.split("@")[0]):"";
   $("auth").innerHTML=USER
-   ? `<button class="btn sm o" onclick="location.hash='compte'" title="${esc(USER.email)}">👤 Mon compte (${esc(USER.prenom||USER.name||USER.email)})</button><button class="btn sm o" onclick="logout()">Déconnexion</button>`
-   : `<button class="btn sm" onclick="openAuth('in')">${T("login")}</button><button class="btn sm g" onclick="openAuth('up')">${T("signup")}</button>`;
+   ? `<button class="fb-user-btn" onclick="location.hash='compte'" title="${esc(USER.email)}">${USER.photo?`<img class="fb-user-av" src="${safeImgSrc(USER.photo)}" alt="">`:`<span class="fb-user-av">${esc((_uLabel[0]||"U").toUpperCase())}</span>`}<span class="uname">${esc(_uLabel)}</span></button>`
+   : `<button class="btn sm pill" onclick="openAuth('in')">${T("login")}</button>`;
  }
+ const _curH=location.hash.slice(1);
+ document.querySelectorAll(".fb-tab").forEach(tb=>{tb.classList.toggle("on",tb.getAttribute("data-nav")===_curH);});
  majBadgeAppareil();
 }
 
@@ -878,39 +1117,224 @@ const stockBadge=id=>{
  if(q<=5)return `<span class="stk low">${T("lowStock")} : ${q}</span>`;
  return `<span class="stk">${T("inStock")} : ${q}</span>`;
 };
-const fbAvatar=(name,photo)=>{
- if(photo)return `<div class="fb-av-w"><img class="fb-av" src="${photo}" alt=""><span class="fb-dot"></span></div>`;
+const fbAvatar=(name,photo,small)=>{
+ const cls=small?"fb-av-w sm":"fb-av-w";
+ if(photo)return `<div class="${cls}"><img class="fb-av" src="${safeImgSrc(photo)}" alt=""><span class="fb-dot"></span></div>`;
  const ch=esc((String(name||"M").trim()[0]||"M").toUpperCase());
- return `<div class="fb-av-w"><div class="fb-av">${ch}</div><span class="fb-dot"></span></div>`;
+ return `<div class="${cls}"><div class="fb-av">${ch}</div><span class="fb-dot"></span></div>`;
 };
-const renderCommentsList=(sid,c)=>{
- if(!c||!c.length)return "";
- return `<div class="fb-thread">`+c.map((x,idx)=>{
-  const rps=Array.isArray(x.rp)?x.rp:[];
-  const rCnt=Number(x.l||0);
-  return `<div style="margin-bottom:8px">`+
-   `<div class="fb-node">${fbAvatar(x.n,x.photo)}`+
-    `<div class="fb-card"><div class="fb-nm">${esc(x.n)}</div><div class="fb-txt">${esc(x.t)}</div>`+
-     `<div class="fb-act"><button onclick="reactProdComment('${sid}',${idx})">👍 Réagir${rCnt>0?" ("+rCnt+")":""}</button><button onclick="replyProd('${sid}',${idx})">↩ Répondre</button></div>`+
-    `</div></div>`+
-   (rps.length?`<div class="fb-replies">`+rps.map((r,rIdx)=>{
+
+const _FB_SHEET={kind:null,id:null,replyIdx:null,sort:"relevant"};
+
+function getProdStats(p){
+ const s=SOC[p.id]||{r:0,c:[],rx:[]};
+ const c=Array.isArray(s.c)?s.c:[];
+ const rCnt=Number(s.r||0);
+ const rxList=Array.isArray(s.rx)?s.rx:[];
+ const totalComments=c.reduce((acc,x)=>acc+1+(Array.isArray(x.rp)?x.rp.length:0),0);
+ return {rCnt,c,rxList,totalComments};
+}
+
+function getComStats(idx){
+ const post=COM[idx];
+ if(!post)return {rCnt:0,c:[],totalComments:0};
+ const rps=Array.isArray(post.replies)?post.replies:[];
+ return {rCnt:Number(post.l||0),c:rps,totalComments:rps.length};
+}
+
+function openFbComments(kind,id){
+ _FB_SHEET.kind=kind;
+ _FB_SHEET.id=kind==="com"?Number(id):String(id);
+ _FB_SHEET.replyIdx=null;
+ const banner=$("fbReplyBanner");
+ if(banner)banner.hidden=true;
+ const inp=$("fbSheetInp");
+ if(inp){inp.value="";inp.placeholder="Écrivez un commentaire...";}
+ $("fbCommentsOv").classList.add("on");
+ renderFbCommentsSheet();
+}
+function closeFbComments(){
+ $("fbCommentsOv").classList.remove("on");
+}
+function setFbReply(idx,authorName){
+ if(!USER){openAuth("in");return;}
+ _FB_SHEET.replyIdx=idx;
+ const banner=$("fbReplyBanner");
+ if(banner){
+  banner.hidden=false;
+  $("fbReplyBannerTxt").textContent="Réponse à "+authorName;
+ }
+ const inp=$("fbSheetInp");
+ if(inp){inp.placeholder="Répondre à "+authorName+"...";inp.focus();}
+}
+function cancelFbReply(){
+ _FB_SHEET.replyIdx=null;
+ const banner=$("fbReplyBanner");
+ if(banner)banner.hidden=true;
+ const inp=$("fbSheetInp");
+ if(inp)inp.placeholder="Écrivez un commentaire...";
+}
+function insertFbEmoji(em){
+ const inp=$("fbSheetInp");
+ if(!inp)return;
+ inp.value=(inp.value||"")+em;
+ inp.focus();
+}
+function toggleFbSort(){
+ _FB_SHEET.sort=_FB_SHEET.sort==="relevant"?"recent":"relevant";
+ renderFbCommentsSheet();
+}
+function openRxFromComments(){
+ if(!_FB_SHEET.kind)return;
+ openFbReactions(_FB_SHEET.kind,_FB_SHEET.id);
+}
+async function likeFromCommentsSheet(){
+ if(_FB_SHEET.kind==="prod")await react(_FB_SHEET.id);
+ else if(_FB_SHEET.kind==="com")await likeCom(_FB_SHEET.id);
+ renderFbCommentsSheet();
+}
+
+function renderFbCommentsSheet(){
+ const hdr=$("fbCommentsHdrStats");
+ const body=$("fbCommentsBody");
+ if(!hdr||!body||!_FB_SHEET.kind)return;
+ if(_FB_SHEET.kind==="prod"){
+  const p=byId(_FB_SHEET.id)||{id:_FB_SHEET.id,n:"Produit"};
+  const st=getProdStats(p);
+  const stack=st.rCnt>0?`<span class="fb-emoji-stack"><i>👍</i><i>❤️</i></span>`:"";
+  hdr.innerHTML=`${stack}<span class="fb-sheet-title">${st.rCnt>0?st.rCnt+" · ":""}${esc(p.n)}</span>`;
+  let list=st.c.map((x,i)=>({...x,_origIdx:i}));
+  if(_FB_SHEET.sort==="relevant")list.sort((a,b)=>(Number(b.l||0)+((b.rp||[]).length))-(Number(a.l||0)+((a.rp||[]).length)));
+  else list.reverse();
+  const sortLbl=_FB_SHEET.sort==="relevant"?"Plus pertinents ▾":"Plus récents ▾";
+  body.innerHTML=`<div class="fb-sort-row"><button type="button" class="fb-sort-btn" onclick="toggleFbSort()">${sortLbl}</button><span style="font-size:12px;color:var(--mut)">${st.totalComments} commentaire${st.totalComments>1?"s":""}</span></div>`+
+   (list.length?list.map(x=>{
+    const rps=Array.isArray(x.rp)?x.rp:[];
+    const lCnt=Number(x.l||0);
+    return `<div class="fb-c-item">`+
+     `<div class="fb-c-row">${fbAvatar(x.n,x.photo,true)}<div class="fb-c-main">`+
+      `<div class="fb-c-bubble"><div class="fb-c-author">${esc(x.n||"Client")}</div><div class="fb-c-text">${esc(x.t||"")}</div></div>`+
+      `<div class="fb-c-meta"><button type="button" onclick="reactProdComment('${esc(String(_FB_SHEET.id))}',${x._origIdx}).then(()=>renderFbCommentsSheet())">J'aime</button><button type="button" onclick="setFbReply(${x._origIdx},'${esc(String(x.n||"Client")).replace(/'/g,"&#39;")}')">Répondre</button>${lCnt>0?`<span class="c-like-cnt">👍 ${lCnt}</span>`:""}</div>`+
+     `</div></div>`+
+     (rps.length?`<div class="fb-c-replies">`+rps.map((r,rIdx)=>{
+      const rrCnt=Number(r.l||0);
+      return `<div class="fb-c-row">${fbAvatar(r.n,r.photo,true)}<div class="fb-c-main">`+
+       `<div class="fb-c-bubble"><div class="fb-c-author">${esc(r.n||"Client")}</div><div class="fb-c-text">${esc(r.t||"")}</div></div>`+
+       `<div class="fb-c-meta"><button type="button" onclick="reactProdReply('${esc(String(_FB_SHEET.id))}',${x._origIdx},${rIdx}).then(()=>renderFbCommentsSheet())">J'aime</button><button type="button" onclick="setFbReply(${x._origIdx},'${esc(String(x.n||"Client")).replace(/'/g,"&#39;")}')">Répondre</button>${rrCnt>0?`<span class="c-like-cnt">👍 ${rrCnt}</span>`:""}</div>`+
+      `</div></div>`;
+     }).join("")+`</div>`:"")+
+    `</div>`;
+   }).join(""):`<div class="empty" style="padding:40px 16px">Aucun commentaire pour le moment.<br>Soyez le premier à donner votre avis&#8239;!</div>`);
+ }else{
+  const idx=Number(_FB_SHEET.id);
+  const post=COM[idx];
+  if(!post){body.innerHTML=`<div class="empty">Publication introuvable.</div>`;return;}
+  const rps=Array.isArray(post.replies)?post.replies:[];
+  const rCnt=Number(post.l||0);
+  const stack=rCnt>0?`<span class="fb-emoji-stack"><i>👍</i><i>❤️</i></span>`:"";
+  hdr.innerHTML=`${stack}<span class="fb-sheet-title">${rCnt>0?rCnt+" · ":""}Avis de ${esc(post.n||"Client")}</span>`;
+  body.innerHTML=`<div class="fb-sort-row"><span style="font-size:13px;color:var(--mut)">${rps.length} réponse${rps.length>1?"s":""}</span></div>`+
+   (rps.length?rps.map((r,rIdx)=>{
     const rrCnt=Number(r.l||0);
-    return `<div class="fb-reply-node">${fbAvatar(r.n,r.photo)}`+
-     `<div class="fb-card"><div class="fb-nm">${esc(r.n)}</div><div class="fb-txt">${esc(r.t)}</div>`+
-      `<div class="fb-act"><button onclick="reactProdReply('${sid}',${idx},${rIdx})">👍 Réagir${rrCnt>0?" ("+rrCnt+")":""}</button><button onclick="replyProd('${sid}',${idx})">↩ Répondre</button></div>`+
-     `</div></div>`;
-   }).join("")+`</div>`:"")+
-   `<div id="rpbox_${sid}_${idx}" hidden class="cm-write cm-write-rp"><input id="rpi_${sid}_${idx}" placeholder="Votre réponse..."><button onclick="sendReplyProd('${sid}',${idx})">Publier</button></div>`+
-  `</div>`;
- }).join("")+`</div>`;
-};
+    return `<div class="fb-c-item"><div class="fb-c-row">${fbAvatar(r.n,r.photo,true)}<div class="fb-c-main">`+
+     `<div class="fb-c-bubble"><div class="fb-c-author">${esc(r.n||"Client")}</div><div class="fb-c-text">${esc(r.t||"")}</div></div>`+
+     `<div class="fb-c-meta"><button type="button" onclick="likeComReply(${idx},${rIdx}).then(()=>renderFbCommentsSheet())">J'aime</button>${rrCnt>0?`<span class="c-like-cnt">👍 ${rrCnt}</span>`:""}</div>`+
+    `</div></div></div>`;
+   }).join(""):`<div class="empty" style="padding:40px 16px">Aucune réponse pour le moment.<br>Écrivez la première réponse&#8239;!</div>`);
+ }
+}
+
+async function submitFbSheetComment(){
+ if(!USER){openAuth("in");return;}
+ const inp=$("fbSheetInp");
+ const val=inp?inp.value.trim():"";
+ if(!val)return;
+ if(_FB_SHEET.kind==="prod"){
+  const id=String(_FB_SHEET.id);
+  const bodyObj={
+   product_key:id,
+   user_id:USER.id,
+   auteur_nom:USER.prenom||USER.name||USER.email,
+   auteur_photo:USER.photo||"",
+   type:"comment",
+   contenu:val,
+   likes:0
+  };
+  if(_FB_SHEET.replyIdx!=null){
+   const parent=SOC[id]&&SOC[id].c&&SOC[id].c[_FB_SHEET.replyIdx];
+   if(parent&&parent.id)bodyObj.parent_id=parent.id;
+  }
+  try{
+   const r=await fetch(CFG.supabaseUrl+"/rest/v1/boutique_product_social",{
+    method:"POST",headers:{...authHeaders(true),Prefer:"return=representation"},
+    body:JSON.stringify(bodyObj)
+   });
+   if(!r.ok)throw new Error("Envoi refusé ("+r.status+")");
+   if(inp)inp.value="";
+   cancelFbReply();
+   await syncSocialAndOrders();
+   render();
+   renderFbCommentsSheet();
+   toast("Commentaire publié ✓","ok");
+  }catch(e){toast("Erreur : "+e.message,"err");}
+ }else if(_FB_SHEET.kind==="com"){
+  const idx=Number(_FB_SHEET.id);
+  const post=COM[idx];
+  if(!post)return;
+  try{
+   const r=await fetch(CFG.supabaseUrl+"/rest/v1/boutique_community_posts",{
+    method:"POST",headers:{...authHeaders(true),Prefer:"return=representation"},
+    body:JSON.stringify({parent_id:post.id||null,user_id:USER.id,auteur_nom:USER.prenom||USER.name||USER.email,auteur_photo:USER.photo||"",contenu:val,likes:0})
+   });
+   if(!r.ok)throw new Error("Envoi refusé ("+r.status+")");
+   if(inp)inp.value="";
+   cancelFbReply();
+   await syncSocialAndOrders();
+   render();
+   renderFbCommentsSheet();
+   toast("Réponse publiée ✓","ok");
+  }catch(e){toast("Erreur : "+e.message,"err");}
+ }
+}
+
+function openFbReactions(kind,id){
+ const tabs=$("fbRxTabs");
+ const body=$("fbRxBody");
+ const title=$("fbRxTitle");
+ if(!tabs||!body)return;
+ let rCnt=0,people=[];
+ if(kind==="prod"){
+  const p=byId(id)||{id:id,n:"Produit"};
+  const s=SOC[p.id]||{r:0,c:[],rx:[]};
+  rCnt=Number(s.r||0);
+  people=Array.isArray(s.rx)?s.rx:[];
+  if(title)title.textContent="Réactions · "+p.n;
+ }else{
+  const post=COM[Number(id)];
+  rCnt=post?Number(post.l||0):0;
+  if(title)title.textContent="Réactions";
+ }
+ tabs.innerHTML=`<button type="button" class="fb-rx-tab on">Tout ${rCnt}</button><button type="button" class="fb-rx-tab">👍 ${rCnt}</button>`;
+ if(people.length){
+  body.innerHTML=people.map(x=>`<div class="fb-rx-person"><div class="fb-av-w">${x.photo?`<img class="fb-av" src="${safeImgSrc(x.photo)}" alt="">`:`<div class="fb-av">${esc((String(x.n||"C").trim()[0]||"C").toUpperCase())}</div>`}<span class="fb-rx-av-badge">👍</span></div><div class="nm"><b>${esc(x.n||"Client Boutique")}</b><small>Membre de la boutique</small></div></div>`).join("");
+ }else if(rCnt>0){
+  body.innerHTML=`<div class="empty" style="padding:36px 16px"><b>${rCnt} personne${rCnt>1?"s ont":" a"} réagi</b><br><span style="font-size:13px">Les nouveaux noms apparaîtront ici dès les prochaines réactions.</span></div>`;
+ }else{
+  body.innerHTML=`<div class="empty" style="padding:36px 16px">Aucune réaction pour le moment.<br>Cliquez sur 👍 pour être le premier&#8239;!</div>`;
+ }
+ $("fbReactionsOv").classList.add("on");
+}
+function closeFbReactions(){
+ $("fbReactionsOv").classList.remove("on");
+}
+
 async function reactProdComment(id,idx){
  if(!USER){openAuth("in");return;}
  const row=SOC[id]&&SOC[id].c&&SOC[id].c[idx];
  if(!row)return;
  row.l=(row.l||0)+1;render();
  if(row.id){
-  try{row.l=await sbRpc("boutique_increment_like",{p_table:"product",p_id:row.id});render();}catch(e){alert("Enregistrement Supabase : "+e.message);}
+  try{row.l=await sbRpc("boutique_increment_like",{p_table:"product",p_id:row.id});render();}catch(e){toast("Erreur Supabase : "+e.message,"err");}
  }
 }
 async function reactProdReply(id,idx,rIdx){
@@ -919,22 +1343,31 @@ async function reactProdReply(id,idx,rIdx){
  if(!row)return;
  row.l=(row.l||0)+1;render();
  if(row.id){
-  try{row.l=await sbRpc("boutique_increment_like",{p_table:"product",p_id:row.id});render();}catch(e){alert("Enregistrement Supabase : "+e.message);}
+  try{row.l=await sbRpc("boutique_increment_like",{p_table:"product",p_id:row.id});render();}catch(e){toast("Erreur Supabase : "+e.message,"err");}
  }
 }
 const soc=p=>{
  const sid=esc(String(p.id));
- const s=SOC[p.id]||{r:0,c:[]};
- const c=s.c||[];
- return `<div class="so"><div class="sc">${s.r} réaction${s.r>1?"s":""} · ${c.length} commentaire${c.length>1?"s":""}</div>`+
-  `<div class="sb"><button onclick="react('${sid}')">👍 Réagir</button><button onclick="cm('${sid}')">💬 Commenter</button></div>`+
-  (c.length?`<div class="cp">${renderCommentsList(sid,c)}</div>`:"")+
-  `<div id="cbox_${sid}" hidden class="cm-write"><input id="ci_${sid}" placeholder="Écrire un commentaire..."><button onclick="addC('${sid}')">Publier</button></div></div>`;
+ const st=getProdStats(p);
+ const emojis=st.rCnt>0?`<span class="fb-emoji-stack"><i>👍</i><i>❤️</i></span>`:"";
+ return `<div class="fb-so">`+
+  `<div class="fb-stats" onclick="openFbReactions('prod','${sid}')">`+
+   `<span class="fb-stats-l">${emojis}<span>${st.rCnt>0?st.rCnt+" réaction"+(st.rCnt>1?"s":""):"Aucune réaction"}</span></span>`+
+   `<span onclick="event.stopPropagation();openFbComments('prod','${sid}')">${st.totalComments} comm.</span>`+
+  `</div>`+
+  `<div class="fb-pill-row">`+
+   `<button type="button" class="fb-act-btn ${st.rCnt>0?"reacted":""}" onclick="react('${sid}')">👍 ${st.rCnt>0?st.rCnt:"Réagir"}</button>`+
+   `<button type="button" class="fb-act-btn" onclick="openFbComments('prod','${sid}')">💬 ${st.totalComments>0?st.totalComments:"Avis"}</button>`+
+  `</div>`+
+ `</div>`;
 };
 async function react(id){
  if(!USER){openAuth("in");return;}
- if(!SOC[id])SOC[id]={r:0,c:[]};
- SOC[id].r=(SOC[id].r||0)+1;render();
+ if(!SOC[id])SOC[id]={r:0,c:[],rx:[]};
+ SOC[id].r=(SOC[id].r||0)+1;
+ if(!Array.isArray(SOC[id].rx))SOC[id].rx=[];
+ SOC[id].rx.unshift({n:USER.prenom||USER.name||USER.email,photo:USER.photo||""});
+ render();
  try{
   await fetch(CFG.supabaseUrl+"/rest/v1/boutique_product_social",{
    method:"POST",headers:authHeaders(true),
@@ -942,51 +1375,8 @@ async function react(id){
   });
  }catch(e){}
 }
-function cm(id){
- if(!USER){openAuth("in");return;}
- const box=$("cbox_"+id);
- if(!box)return;
- box.hidden=!box.hidden;
- if(!box.hidden){const inp=$("ci_"+id);if(inp)inp.focus();}
-}
-function replyProd(id,idx){
- if(!USER){openAuth("in");return;}
- const box=$("rpbox_"+id+"_"+idx);
- if(box){
-  box.hidden=!box.hidden;
-  if(!box.hidden){const inp=$("rpi_"+id+"_"+idx);if(inp)inp.focus();}
- }
-}
-async function sendReplyProd(id,idx){
- if(!USER){openAuth("in");return;}
- const inp=$("rpi_"+id+"_"+idx);
- const val=inp?inp.value.trim():"";
- if(!val)return;
- const parent=SOC[id]&&SOC[id].c&&SOC[id].c[idx];
- if(!parent)return;
- try{
-  const r=await fetch(CFG.supabaseUrl+"/rest/v1/boutique_product_social",{
-   method:"POST",headers:{...authHeaders(true),Prefer:"return=representation"},
-   body:JSON.stringify({product_key:String(id),parent_id:parent.id||null,user_id:USER.id,auteur_nom:USER.prenom||USER.name||USER.email,auteur_photo:USER.photo||"",type:"comment",contenu:val,likes:0})
-  });
-  if(!r.ok)throw new Error("Envoi refusé ("+r.status+")");
-  await syncSocialAndOrders();render();
- }catch(e){alert("Réponse non enregistrée sur Supabase : "+e.message);}
-}
-async function addC(id){
- if(!USER){openAuth("in");return;}
- const inp=$("ci_"+id);
- const t=inp?inp.value.trim():"";
- if(!t)return;
- try{
-  const r=await fetch(CFG.supabaseUrl+"/rest/v1/boutique_product_social",{
-   method:"POST",headers:{...authHeaders(true),Prefer:"return=representation"},
-   body:JSON.stringify({product_key:String(id),user_id:USER.id,auteur_nom:USER.prenom||USER.name||USER.email,auteur_photo:USER.photo||"",type:"comment",contenu:t,likes:0})
-  });
-  if(!r.ok)throw new Error("Envoi refusé ("+r.status+")");
-  await syncSocialAndOrders();render();
- }catch(e){alert("Commentaire non enregistré sur Supabase : "+e.message);}
-}
+function cm(id){openFbComments("prod",id);}
+function replyProd(id,idx){openFbComments("prod",id);setTimeout(()=>setFbReply(idx,"Client"),60);}
 const card=(p,mode)=>{
  const sid=esc(String(p.id));
  const q=Number(STOCK[p.id]||0);
@@ -994,10 +1384,12 @@ const card=(p,mode)=>{
  const dis=q<=0?"disabled":"";
  const btnTxt=q<=0?T("outOfStock"):T("add");
  const imgSrc=prodImg(p);
- if(mode!=="top"){
-  return `<div class="pc cc"><div class="pi"><img alt="${esc(p.n)}" src="${imgSrc}"></div><div class="bx"><h3>${esc(p.n)}</h3>${stockBadge(p.id)}<div class="pr">${ar(p.p)}${DISP_CUR!=="MGA"?` <small style="display:inline;color:var(--blue)">(≈ ${fmtDisp(p.p)})</small>`:""} <small style="display:inline">/ ${esc(p.u||"pièce")}</small></div><button class="add" ${dis} onclick="add('${sid}')">${btnTxt}</button>${soc(p)}</div></div>`;
- }
- return `<div class="pc"><div class="pi"><img alt="${esc(p.n)}" src="${imgSrc}"></div><div class="bx"><h3>${esc(p.n)}</h3><div style="font-size:12px;font-weight:800;color:#b45309;margin:2px 0">🔥 ${sold} vendu${sold>1?"s":""}</div>${stars(p)}${stockBadge(p.id)}<div class="pr">${ar(p.p)}${DISP_CUR!=="MGA"?` <small style="display:inline;color:var(--blue)">(≈ ${fmtDisp(p.p)})</small>`:""} <small>/ ${esc(p.u||"pièce")}</small></div><button class="add" ${dis} onclick="add('${sid}')">${btnTxt}</button>${soc(p)}</div></div>`;
+ const isPlaceholder=String(imgSrc||"").startsWith("data:image/svg+xml");
+ const initials=esc((String(p.n||"P").trim().slice(0,2)||"PR").toUpperCase());
+ const media=isPlaceholder
+  ? `<div class="pi-wrap is-ph"><div class="top-badges">${stockBadge(p.id)}${sold>0?`<span class="sold-pill">🔥 ${sold}</span>`:""}</div><div class="pi-mono">${initials}<small>${esc(p.cat||"Catalogue")}</small></div></div>`
+  : `<div class="pi-wrap"><div class="top-badges">${stockBadge(p.id)}${sold>0?`<span class="sold-pill">🔥 ${sold}</span>`:""}</div><img alt="${esc(p.n)}" src="${imgSrc}" loading="lazy"></div>`;
+ return `<div class="pc">${media}<div class="bx"><h3>${esc(p.n)}</h3><div class="cat-lbl">${esc(p.cat||"Catalogue")}</div>${mode==="top"?stars(p):""}<div class="pr">${ar(p.p)}${DISP_CUR!=="MGA"?` <small style="color:var(--blue)">(≈ ${fmtDisp(p.p)})</small>`:""} <small>/ ${esc(p.u||"pièce")}</small></div><button class="add" ${dis} onclick="add('${sid}')">${btnTxt}</button></div>${soc(p)}</div>`;
 };
 const list=(s,c)=>{
  const a=find(s).slice(0,c||99);
@@ -1048,43 +1440,34 @@ function render(){
    `<div class="info-box"><h2>Mentions légales</h2><p>NIF : ${esc(c.nif||"Non renseigné")}<br>STAT : ${esc(c.stat||"Non renseigné")}<br>RCS : ${esc(c.rcs||"Non renseigné")}</p></div>`+
    `<div class="info-box"><h2>Paiement & Livraison</h2><p>${esc(c.paiementNote)}</p></div>`+
    `</div>`+
-   (USER?`<details class="info-box" style="margin-top:16px"><summary style="cursor:pointer;font-weight:700;color:var(--blue)">✎ Modifier les infos de l’entreprise (Propriétaire)</summary>`+
-    `<div class="ck-form" style="margin-top:12px;display:grid;gap:8px;max-width:560px">`+
-     `<label style="font-size:12px;color:var(--mut)">Nom de l’entreprise</label><input id="bsNom" value="${esc(c.nom)}">`+
-     `<label style="font-size:12px;color:var(--mut)">Slogan</label><input id="bsSlogan" value="${esc(c.slogan||"")}">`+
-     `<label style="font-size:12px;color:var(--mut)">Adresse</label><input id="bsAdr" value="${esc(c.adresse)}">`+
-     `<label style="font-size:12px;color:var(--mut)">Téléphone</label><input id="bsTel" value="${esc(c.tel==="Non renseigné"?"":c.tel)}">`+
-     `<label style="font-size:12px;color:var(--mut)">E-mail</label><input id="bsEmail" type="email" value="${esc(c.email||"")}">`+
-     `<label style="font-size:12px;color:var(--mut)">NIF</label><input id="bsNif" value="${esc(c.nif||"")}">`+
-     `<label style="font-size:12px;color:var(--mut)">STAT</label><input id="bsStat" value="${esc(c.stat||"")}">`+
-     `<label style="font-size:12px;color:var(--mut)">RCS</label><input id="bsRcs" value="${esc(c.rcs||"")}">`+
-     `<label style="font-size:12px;color:var(--mut)">Note de paiement</label><input id="bsPay" value="${esc(c.paiementNote||"")}">`+
-     `<button class="btn g" onclick="sauverInfosBoutique()">✓ Enregistrer dans Supabase</button><button type="button" class="btn o sm" onclick="exportMerchantCsv()">⬇ Export flux Google Shopping (CSV)</button>`+
-     `<div id="bsMsg" style="font-size:13px;font-weight:600"></div>`+
-    `</div></details>`:`<p style="font-size:12.5px;color:var(--mut);margin-top:12px">Propriétaire ? <a href="javascript:void(0)" onclick="openAuth('in')">Connectez-vous</a> pour modifier ces informations.</p>`)+
+   `<div class="info-box" style="margin-top:16px"><h2>Administration centralisée</h2><p>Tous les paramètres, coordonnées, mentions légales, zones de livraison et informations « À propos » de cette boutique se règlent désormais directement depuis <b>Logiciel N°1 → Liaison → N°1 ⇄ N°3 · Boutique</b>.</p></div>`+
    `</div>`;
  }else if(h==="communaute"){
-  app.innerHTML=`<div class="page">${back}<h1>${T("comm")}</h1>`+
-   `<div class="com-form" style="margin:12px 0;display:flex;gap:8px;flex-wrap:wrap">`+
-   `<input id="comAuthor" placeholder="Votre nom" value="${esc(USER?(USER.prenom?USER.prenom+" "+(USER.nom||""):(USER.name||USER.email)):"")}" style="max-width:200px">`+
-   `<input id="comMsg" placeholder="Partagez votre avis ou question avec la boutique..." style="flex:1;min-width:220px">`+
-   `<button class="btn" onclick="postCom()">Publier</button></div>`+
-   `<div class="fb-thread">`+
-   COM.map((x,idx)=>{
+  const uName=USER?(USER.prenom?USER.prenom+" "+(USER.nom||""):(USER.name||USER.email)):"Invité";
+  const uAv=fbAvatar(uName,USER?USER.photo:"",false);
+  app.innerHTML=`<div style="max-width:680px;margin:12px auto">${back}`+
+   `<div class="fb-composer">`+
+    `<div class="fb-composer-row">${uAv}<input id="comMsg" placeholder="Que souhaitez-vous partager avec la boutique ?" onkeydown="if(event.key==='Enter'){event.preventDefault();postCom();}"></div>`+
+    `<div style="display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--bd-soft);padding-top:8px"><button class="btn sm pill" onclick="postCom()">Publier</button></div>`+
+   `</div>`+
+   (COM.length?COM.map((x,idx)=>{
     const rps=Array.isArray(x.replies)?x.replies:[];
-    return `<div style="margin-bottom:14px">`+
-     `<div class="fb-node">${fbAvatar(x.n,x.photo)}`+
-      `<div class="fb-card"><div class="fb-nm">${esc(x.n)} <small style="font-weight:500;color:var(--mut)">· ${esc(x.d||"")}</small></div>`+
-       `<div class="fb-txt">${esc(x.t)}</div>`+
-       `<div class="fb-act"><button onclick="likeCom(${idx})">👍 Réagir${(x.l||0)>0?" ("+x.l+")":""}</button><button onclick="toggleReply(${idx})">↩ Répondre</button></div>`+
-      `</div></div>`+
-     (rps.length?`<div class="fb-replies">`+rps.map((r,rIdx)=>`<div class="fb-reply-node">${fbAvatar(r.n,r.photo)}`+
-      `<div class="fb-card"><div class="fb-nm">${esc(r.n)}</div><div class="fb-txt">${esc(r.t)}</div>`+
-       `<div class="fb-act"><button onclick="likeComReply(${idx},${rIdx})">👍 Réagir${(r.l||0)>0?" ("+r.l+")":""}</button><button onclick="toggleReply(${idx})">↩ Répondre</button></div>`+
-      `</div></div>`).join("")+`</div>`:"")+
-     `<div id="rpBox${idx}" hidden class="cm-write cm-write-rp"><input id="rpInp${idx}" placeholder="Votre réponse..."><button class="btn sm" onclick="sendReply(${idx})">Publier</button></div>`+
-    `</div>`;
-   }).join("")+`</div></div>`;
+    const rCnt=Number(x.l||0);
+    const emojis=rCnt>0?`<span class="fb-emoji-stack"><i>👍</i><i>❤️</i></span>`:"";
+    return `<article class="fb-post">`+
+     `<div class="fb-post-hdr">${fbAvatar(x.n,x.photo,false)}<div class="fb-post-meta"><b>${esc(x.n||"Membre")}</b><small>${esc(x.d||"À l'instant")} · 🌍</small></div></div>`+
+     `<div class="fb-post-body">${esc(x.t||"")}</div>`+
+     `<div class="fb-post-stats" onclick="openFbReactions('com',${idx})">`+
+      `<span class="fb-stats-l">${emojis}<span>${rCnt>0?rCnt:""}</span></span>`+
+      `<span onclick="event.stopPropagation();openFbComments('com',${idx})">${rps.length} commentaire${rps.length>1?"s":""}</span>`+
+     `</div>`+
+     `<div class="fb-post-actions">`+
+      `<button type="button" class="fb-act-btn ${rCnt>0?"reacted":""}" onclick="likeCom(${idx})">👍 ${rCnt>0?rCnt:"J'aime"}</button>`+
+      `<button type="button" class="fb-act-btn" onclick="openFbComments('com',${idx})">💬 ${rps.length>0?rps.length:"Commenter"}</button>`+
+     `</div>`+
+    `</article>`;
+   }).join(""):`<div class="page empty">Aucun avis pour le moment. Lancez la conversation&#8239;!</div>`)+
+  `</div>`;
  }else if(h==="compte"){
   if(!USER){app.innerHTML=`<div class="page" style="text-align:center">${back}<h1>Mon compte</h1><p>Connectez-vous avec votre adresse E-mail pour gérer votre profil membre.</p><button class="btn" style="margin-top:12px" onclick="openAuth('in')">Se connecter</button></div>`;return;}
   const dispName=String((USER.prenom||"")+" "+(USER.nom||USER.name||"")).trim()||USER.email.split("@")[0];
@@ -1214,7 +1597,8 @@ function fraisLivraisonCourant(){
   const n=ids.reduce((a,i)=>a+cart[i],0);
   const sub=ids.reduce((a,i)=>a+cart[i]*(P.find(p=>p.id==i).p),0);
   if(z.retrait) return 0;
-  if(z.gratuit_a!=null && sub>=Number(z.gratuit_a)) return 0;
+  const _gThr=z.gratuit_a!=null?Number(z.gratuit_a):(typeof window._freeShipThr==='number'&&window._freeShipThr>0?window._freeShipThr:null);
+  if(_gThr!=null && sub>=_gThr) return 0;
   return (Number(z.frais)||0)+(Number(z.frais_par_article)||0)*n;
 }
 function upd(){
@@ -1228,13 +1612,21 @@ function upd(){
  }).join(""):`<p class="empty">${T("emptyCart")}</p>`;
  const _cZones=getCompanyInfo().zonesLivraison.concat([{nom:"Retrait en boutique",frais:0,retrait:true}]);
  const zoneSel=fraisLivraisonCourant();
- const totAvecLiv=sub+zoneSel;
+ const _cpn=window._coupon&&window._coupon.valid?window._coupon:null;
+ const _rem=_cpn?Math.min(sub,Math.max(0,Number(_cpn.discount_amount||0))):0;
+ const totAvecLiv=Math.max(0,sub-_rem)+zoneSel;
  const dep=Math.round(totAvecLiv*0.5),bal=totAvecLiv-dep;
  const c=getCompanyInfo();
  $("sum").innerHTML=ids.length?`
   <div class="tot"><span>${T("subtotal")}</span><span>${ar(sub)}</span></div>
-  <div class="tot"><span>Frais de livraison</span><span>${ar(zoneSel)}</span></div>
+  ${_rem>0?`<div class="tot" style="color:var(--green)"><span>${T("discount")} (${esc(_cpn.code)})</span><span>−${ar(_rem)}</span></div>`:""}
+  <div class="tot"><span>${T("shippingFee")}</span><span>${zoneSel>0?ar(zoneSel):T("free")}</span></div>
   <div class="tot b"><span>${T("total")}</span><span>${ar(totAvecLiv)}</span></div>
+  <div style="display:flex;gap:6px;margin-top:8px;align-items:center">
+   <input id="ckCoupon" placeholder="${esc(T("promoPh"))}" value="${esc(_cpn?_cpn.code:(window._couponDraft||""))}" style="flex:1;text-transform:uppercase">
+   ${_cpn?`<button type="button" class="btn sm o" onclick="clearCoupon()">${esc(T("removePromo"))}</button>`:`<button type="button" class="btn sm" onclick="applyCoupon()">${esc(T("applyPromo"))}</button>`}
+  </div>
+  <div id="promoMsg" style="font-size:12px;margin-top:4px;color:${_cpn?"var(--green)":"var(--mut)"}">${esc(window._couponMsg||"")}</div>
   <div class="tot"><span>${T("deposit")}</span><span>${ar(dep)}</span></div>
   <div class="tot"><span>${T("balance")}</span><span>${ar(bal)}</span></div>
   <div class="ck-form" style="margin-top:12px">
@@ -1346,6 +1738,38 @@ async function majPhotoProfil(inp){
  }catch(e){toast("Erreur photo : "+e.message,"err");}
  render();
 }
+window._coupon=window._coupon||null;
+window._couponDraft="";
+window._couponMsg="";
+function clearCoupon(){
+ window._coupon=null;window._couponDraft="";window._couponMsg="";upd();
+}
+async function applyCoupon(){
+ const el=$("ckCoupon");
+ const code=String(el?el.value:"").trim().toUpperCase();
+ window._couponDraft=code;
+ if(!code){window._coupon=null;window._couponMsg=T("promoInvalid");upd();return;}
+ const ids=Object.keys(cart).filter(i=>P.some(p=>p.id==i));
+ const sub=ids.reduce((a,i)=>a+cart[i]*(P.find(p=>p.id==i).p),0);
+ try{
+  const r=await fetch(CFG.supabaseUrl+"/rest/v1/rpc/boutique_validate_coupon_auto",{
+   method:"POST",headers:authHeaders(true),
+   body:JSON.stringify({p_code:code,p_subtotal:sub})
+  });
+  const d=await r.json().catch(()=>null);
+  if(r.ok&&d&&d.valid){
+   window._coupon=d;
+   window._couponMsg=T("promoApplied")+" (−"+ar(d.discount_amount)+")";
+  }else{
+   window._coupon=null;
+   window._couponMsg=(d&&d.reason)||T("promoInvalid");
+  }
+ }catch(_){
+  window._coupon=null;
+  window._couponMsg="Erreur réseau";
+ }
+ upd();
+}
 async function checkout(){
  if(!USER||!USER.token){$("oe").textContent="Connexion E-mail requise pour valider votre commande.";openAuth("in");return;}
  const nom=($("ckNom").value||"").trim();
@@ -1374,9 +1798,32 @@ async function checkout(){
   sub+=st;
   return {id:p.id,nom:p.n,qte:q,pu:p.p,sousTotal:st};
  });
- const total=sub+fraisLiv;
+ let couponCode=null,remiseCoupon=0;
+ if(window._coupon&&window._coupon.valid&&window._coupon.code){
+  try{
+   const rr=await fetch(CFG.supabaseUrl+"/rest/v1/rpc/boutique_redeem_coupon_atomic",{
+    method:"POST",headers:authHeaders(true),
+    body:JSON.stringify({p_code:window._coupon.code,p_subtotal:sub})
+   });
+   const rd=await rr.json().catch(()=>null);
+   if(rr.ok&&rd&&rd.ok){
+    couponCode=rd.code;
+    remiseCoupon=Math.min(sub,Math.max(0,Number(rd.discount_amount||0)));
+   }else{
+    window._coupon=null;
+    window._couponMsg=(rd&&rd.reason)||T("promoInvalid");
+    $("oe").textContent="⚠ "+(window._couponMsg);
+    upd();
+    return;
+   }
+  }catch(_){
+   remiseCoupon=Math.min(sub,Math.max(0,Number(window._coupon.discount_amount||0)));
+   couponCode=window._coupon.code;
+  }
+ }
+ const total=Math.max(0,sub-remiseCoupon)+fraisLiv;
  const depot50=Math.round(total*0.5),solde50=total-depot50;
- const ref="CMD-"+new Date().getFullYear()+"-"+String(Date.now()).slice(-6);
+ const ref=(window.SOCLE_FEDERATEUR&&window.SOCLE_FEDERATEUR.generateOrderCode)?window.SOCLE_FEDERATEUR.generateOrderCode():("CMD-"+new Date().getFullYear()+"-"+String(Date.now()).slice(-6));
  const _sbtn=$("ckSubmitBtn");if(_sbtn){if(_sbtn.disabled)return;_sbtn.disabled=true;_sbtn.textContent="Envoi en cours…";}
  $("oe").textContent="Envoi de la commande vers Supabase…";
  try{
@@ -1392,6 +1839,8 @@ async function checkout(){
     zone:zoneLbl,
     items:lignes,
     sous_total:sub,
+    coupon_code:couponCode,
+    remise_coupon:remiseCoupon,
     frais_livraison:fraisLiv,
     total,
     depot_50:depot50,
@@ -1410,6 +1859,7 @@ async function checkout(){
   const ord={ref,date:new Date().toLocaleString("fr-FR"),client:nom,tel,adresse:adr,paiement:pay,fraisLivraison:fraisLiv,depot50,solde50,lignes,total,statutOp:"ATTENTE_VERIF_DEPOT",statut:"En attente vérification (1–3 min)"};
   lastOrderReceipt=ord;
   cart={};
+  window._coupon=null;window._couponDraft="";window._couponMsg="";
   saveCart();
   $("oe").textContent="";
   await syncSocialAndOrders();
@@ -1640,7 +2090,7 @@ syncFromN1Local();
 majJsonLdGoogle();
 render();
 upd();
-window.addEventListener("keydown",e=>{if(e.key==="Escape"){closeAuth();toggleCart(false);}});
+window.addEventListener("keydown",e=>{if(e.key==="Escape"){closeAuth();toggleCart(false);closeFbComments();closeFbReactions();}});
 function _majOnline(){const b=$("offlineBar");if(b)b.classList.toggle("on",!navigator.onLine);}
 window.addEventListener("online",()=>{_majOnline();actualiserBoutique(true);});
 window.addEventListener("offline",_majOnline);
@@ -1658,5 +2108,21 @@ syncFromSupabase().then(ok=>{if(ok){majJsonLdGoogle();render();upd();}});
 <script src="./messages-n34.js"></script>
 <script src="./i18n-n34.js"></script>
 <script src="./traduction.js"></script>
+<script>
+(function(){
+  try{
+    var u=(typeof CFG!=='undefined'&&CFG.supabaseUrl)||'';
+    var k=(typeof CFG!=='undefined'&&CFG.supabaseAnonKey)||'';
+    if(!u||!k)return;
+    fetch(u.replace(/\/+$/,'')+'/rest/v1/rpc/boutique_get_shipping_threshold_public',{
+      method:'POST',
+      headers:{'apikey':k,'Authorization':'Bearer '+k,'Content-Type':'application/json'},
+      body:'{}'
+    }).then(function(r){return r.ok?r.json():null;}).then(function(d){
+      if(d&&typeof d.threshold_ar==='number'){window._freeShipThr=d.threshold_ar;if(typeof upd==='function')upd();}
+    }).catch(function(){});
+  }catch(_){}
+})();
+</script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-const CACHE = 'dev31-n3-boutique-v3.3.0';
+const CACHE = 'dev31-n3-boutique-v4.13.0';
 const ASSETS = ['./', './index.html', './socle-federateur.js', './manifest.webmanifest'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
