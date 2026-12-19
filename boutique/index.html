@@ -197,6 +197,7 @@ header{background:var(--card);border-bottom:1px solid var(--bd-soft);position:st
 .stk.low{background:rgba(247,185,40,.22);color:#9a6700}
 :root[data-theme="dark"] .stk.low{color:#fde047}
 .stk.out{background:rgba(240,40,73,.16);color:var(--red)}
+:root[data-theme="dark"] .stk.out{background:rgba(240,40,73,.26);color:#ff8fa3}
 .st{font-size:12.5px;letter-spacing:.5px;background:linear-gradient(90deg,#f5a300 var(--r),#8d949e var(--r));-webkit-background-clip:text;background-clip:text;color:transparent}
 .pop{font-size:10.5px;color:#b45309;font-weight:700}
 :root[data-theme="dark"] .pop{color:#fbbf24}
@@ -698,18 +699,35 @@ function syncFromN1Local(){
  }catch(e){return false;}
 }
 
+function anonHeaders(withJson){
+ const h={apikey:CFG.supabaseAnonKey,Authorization:"Bearer "+CFG.supabaseAnonKey};
+ if(withJson)h["Content-Type"]="application/json";
+ return h;
+}
 function authHeaders(withJson){
  const h={apikey:CFG.supabaseAnonKey,Authorization:"Bearer "+((USER&&USER.token)||CFG.supabaseAnonKey)};
  if(withJson)h["Content-Type"]="application/json";
  return h;
 }
 async function sbGet(path){
- const r=await fetch(CFG.supabaseUrl+"/rest/v1/"+path,{headers:authHeaders(false)});
+ let r=await fetch(CFG.supabaseUrl+"/rest/v1/"+path,{headers:authHeaders(false)});
+ if(r.status===401&&USER&&USER.token){
+  r=await fetch(CFG.supabaseUrl+"/rest/v1/"+path,{headers:anonHeaders(false)});
+ }
  if(!r.ok)return null;
  return await r.json();
 }
+async function sbRpcPublic(fn,body){
+ const r=await fetch(CFG.supabaseUrl+"/rest/v1/rpc/"+fn,{method:"POST",headers:anonHeaders(true),body:JSON.stringify(body||{})});
+ const d=await r.json().catch(()=>null);
+ if(!r.ok)throw new Error((d&&d.message)||("RPC "+fn+" ("+r.status+")"));
+ return d;
+}
 async function sbRpc(fn,body){
- const r=await fetch(CFG.supabaseUrl+"/rest/v1/rpc/"+fn,{method:"POST",headers:authHeaders(true),body:JSON.stringify(body||{})});
+ let r=await fetch(CFG.supabaseUrl+"/rest/v1/rpc/"+fn,{method:"POST",headers:authHeaders(true),body:JSON.stringify(body||{})});
+ if(r.status===401&&USER&&USER.token){
+  r=await fetch(CFG.supabaseUrl+"/rest/v1/rpc/"+fn,{method:"POST",headers:anonHeaders(true),body:JSON.stringify(body||{})});
+ }
  const d=await r.json().catch(()=>null);
  if(!r.ok)throw new Error((d&&d.message)||("RPC "+fn+" ("+r.status+")"));
  return d;
@@ -802,10 +820,10 @@ async function syncFromSupabase(){
  await syncSocialAndOrders();
  try{
   // 1) RPC publique 032 (recommandée : stock réel + prix P1 + ventes réelles)
-  const rpcRows=await sbRpc("boutique_get_public_catalogue",{}).catch(()=>null);
+  const rpcRows=await sbRpcPublic("boutique_get_public_catalogue",{}).catch(()=>null);
   /* Zones de livraison (migration 038) : seules les zones actives. Sans réponse : zones de repli. */
   try{if(window.SOCLE_FEDERATEUR&&window.SOCLE_FEDERATEUR.cloudFetchFxPublic){const _fx=await window.SOCLE_FEDERATEUR.cloudFetchFxPublic(CFG.supabaseUrl,CFG.supabaseAnonKey,null);if(_fx&&_fx.found&&Number(_fx.mga_per_eur)>0&&Number(_fx.mga_per_usd)>0){CUR_RATES.EUR=Math.round(Number(_fx.mga_per_eur));CUR_RATES.USD=Math.round(Number(_fx.mga_per_usd));window._fxCloudInfo=_fx;}}}catch(e){}
- const zonesRows=await sbRpc("public_delivery_zones",{}).catch(()=>null);
+ const zonesRows=await sbRpcPublic("public_delivery_zones",{}).catch(()=>null);
   if(Array.isArray(zonesRows)&&zonesRows.length){ window._zonesDB=zonesRows.map(z=>({nom:String(z.nom||""),frais:Number(z.frais)||0,gratuit_a:z.gratuit_a==null?null:Number(z.gratuit_a),frais_par_article:Number(z.frais_par_article)||0,delai:String(z.delai||""),retrait:!!z.retrait_gratuit})); }
   if(Array.isArray(rpcRows)&&rpcRows.length){
    const items=rpcRows.map(pr=>({
@@ -817,7 +835,7 @@ async function syncFromSupabase(){
     prixP1:Number(pr.prix_p1||0),
     soldQty:Number(pr.sold_qty||0)
    })).filter(x=>x.nom);
-   const _tPub=await sbRpc("get_published_tiers_public",{}).catch(()=>({tiers:[1],primary_tier:1}));
+   const _tPub=await sbRpcPublic("get_published_tiers_public",{}).catch(()=>({tiers:[1],primary_tier:1}));
    const _tArr=(_tPub&&Array.isArray(_tPub.tiers)&&_tPub.tiers.length)?_tPub.tiers.map(Number).filter(n=>n>=1&&n<=4):[1];
    window._publishedTiers=_tArr.length?_tArr:[1];
    window._activePriceTier=window._publishedTiers[0];
@@ -829,7 +847,7 @@ async function syncFromSupabase(){
   const [prods,vars,prices,stocks,saleItems]=await Promise.all([
    q("products?select=id,name,unit,category,active&order=name.asc&limit=200").catch(()=>null),
    q("product_variants?select=id,product_id,label,sku,active&limit=300").catch(()=>null),
-   q("variant_prices?select=variant_id,tier,unit_price,effective_at&order=effective_at.desc&limit=500").catch(()=>null),
+   q("variant_prices?select=variant_id,tier,price,effective_at&order=effective_at.desc&limit=500").catch(()=>null),
    q("variant_stock_on_hand?select=variant_id,quantity_on_hand&limit=300").catch(()=>null),
    q("sale_items?select=variant_id,quantity&limit=1000").catch(()=>null)
   ]);
@@ -845,10 +863,12 @@ async function syncFromSupabase(){
   const priceByVar={};
   (Array.isArray(prices)?prices:[]).forEach(pr=>{
    if(!pr||!pr.variant_id)return;
-   const t=String(pr.tier||"P1").toUpperCase();
+   const rawT=String(pr.tier!=null?pr.tier:"1").toUpperCase();
+   const t=rawT.startsWith("P")?rawT:("P"+rawT);
+   const pvVal=Number(pr.price!=null?pr.price:pr.unit_price||0);
    if(!priceByVar[pr.variant_id])priceByVar[pr.variant_id]={};
-   if(priceByVar[pr.variant_id][t]==null&&Number(pr.unit_price)>0){
-    priceByVar[pr.variant_id][t]=Number(pr.unit_price);
+   if(priceByVar[pr.variant_id][t]==null&&pvVal>0){
+    priceByVar[pr.variant_id][t]=pvVal;
    }
   });
 
