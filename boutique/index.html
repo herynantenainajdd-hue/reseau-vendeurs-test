@@ -414,6 +414,7 @@ footer b{color:var(--tx)}
 }
 @media print{header,.sync-ribbon,.ov,.fb-sheet-ov,#drawer .btn,.wa-float{display:none!important}}
 </style>
+<link rel="stylesheet" href="./theme-dev80.css">
 </head>
 <body>
 <div class="offline-bar" id="offlineBar">⚠ Hors connexion Internet — certaines actions sont en pause.</div>
@@ -558,7 +559,14 @@ const I18N_N3={
   back:"← Retour à l’accueil",emptyCart:"Votre panier est vide.",subtotal:"Sous-total",deposit:"Acompte (50 %)",
   balance:"Solde livraison (50 %)",total:"Total à payer",confirmOrder:"Valider la commande",
   searchPh:"Rechercher un produit…",noMatch:"Aucun produit ne correspond à votre recherche.",
-  promoCode:"Code promo",promoPh:"Ex: BIENVENUE10",applyPromo:"Appliquer",removePromo:"Retirer",discount:"Remise coupon",shippingFee:"Frais de livraison",free:"Gratuit",promoInvalid:"Code promo invalide ou expiré.",promoApplied:"Code promo appliqué ✓"
+  promoCode:"Code promo",promoPh:"Ex: BIENVENUE10",applyPromo:"Appliquer",removePromo:"Retirer",discount:"Remise coupon",shippingFee:"Frais de livraison",free:"Gratuit",promoInvalid:"Code promo invalide ou expiré.",promoApplied:"Code promo appliqué ✓",
+  legalCgvRetour:"Voir notre <a href=\"#retours\">Politique de retour</a> (14 jours hors produits alimentaires ouverts ou personnalisés).",
+  legalLivDelai:"Les commandes confirmées sont préparées sous 24 à 48 h ouvrées. Le statut de suivi est visible en direct dans <a href=\"#commandes\">Mes commandes</a>.",
+  legalRetourDelai:"Vous disposez de <b>14 jours</b> après réception pour signaler une demande de retour (produit non utilisé, emballage d’origine, preuve d’achat).",
+  legalRemboursement:"Effectué sous <b>7 jours</b> après vérification, par le même moyen de paiement que l’achat.",
+  legalDroits:"Vous disposez d’un droit d’accès, de rectification et de suppression de vos données sur simple demande à",
+  legalAproposSync:"Boutique officielle synchronisée en temps réel avec <b>Logiciel N°1 (Marketing Automatique)</b> et <b>Supabase</b> (même entreprise, même stock, mêmes tarifs et mêmes mentions légales).",
+  legalAccept:"J’accepte les <a href=\"#cgv\" target=\"_blank\" style=\"color:var(--blue)\">CGV</a> et la <a href=\"#confidentialite\" target=\"_blank\" style=\"color:var(--blue)\">politique de confidentialité</a>."
  },
  mg:{
   comm:"💬 Fiaraha-monina",orders:"Kaomandy",slogan:"Mividiana tsara kokoa, miaina tsara kokoa !",refresh:"Havaozy",
@@ -571,7 +579,14 @@ const I18N_N3={
   back:"← Hiverina any amin’ny fandraisana",emptyCart:"Foana ny haronao.",subtotal:"Fitambarany",deposit:"Avance (50 %)",
   balance:"Sisa amin’ny fanaterana (50 %)",total:"Totaly aloana",confirmOrder:"Hamafiso ny kaomandy",
   searchPh:"Mitady vokatra…",noMatch:"Tsy misy vokatra mifanaraka amin’ny fikarohanao.",
-  promoCode:"Kaody promo",promoPh:"Ohatra: BIENVENUE10",applyPromo:"Ampiharo",removePromo:"Esory",discount:"Fihenam-bidy promo",shippingFee:"Saram-panaterana",free:"Maimaim-poana",promoInvalid:"Kaody promo tsy manankery na lany daty.",promoApplied:"Kaody promo voaraisina ✓"
+  promoCode:"Kaody promo",promoPh:"Ohatra: BIENVENUE10",applyPromo:"Ampiharo",removePromo:"Esory",discount:"Fihenam-bidy promo",shippingFee:"Saram-panaterana",free:"Maimaim-poana",promoInvalid:"Kaody promo tsy manankery na lany daty.",promoApplied:"Kaody promo voaraisina ✓",
+  legalCgvRetour:"Jereo ny <a href=\"#retours\">Politika famerenana</a> (14 andro, afa-tsy vokatra sakafo nosokafana na namboarina).",
+  legalLivDelai:"Ny kaomandy voamarina dia karohina ao anatin’ny 24–48 ora fiasana. Ny zotra dia hita mivantana ao amin’ny <a href=\"#commandes\">Kaomandiko</a>.",
+  legalRetourDelai:"Manana <b>14 andro</b> ianao aorian’ny fandraisana hanambarana fangatahana famerenana (vokatra tsy nampiasaina, fonosana tany am-boalohany, porofo fividianana).",
+  legalRemboursement:"Averina ao anatin’ny <b>7 andro</b> aorian’ny fanamarinana, amin’ny fomba fandoavam-bola mitovy tamin’ny fividianana.",
+  legalDroits:"Manana zo hiditra, hanitsy sy hamafa ny angonao ianao, amin’ny fangatahana tsotra any amin’ny",
+  legalAproposSync:"Fivarotana ofisialy mirindra amin’ny fotoana tena izy amin’ny <b>Logiciel N°1 (Marketing Automatique)</b> sy <b>Supabase</b> (orinasa iray, tahiry iray, vidiny iray, fampahalalana ara-dalàna iray).",
+  legalAccept:"Manaiky ny <a href=\"#cgv\" target=\"_blank\" style=\"color:var(--blue)\">CGV</a> sy ny <a href=\"#confidentialite\" target=\"_blank\" style=\"color:var(--blue)\">politika fiarovana ny angona</a> aho."
  },
  en:{
   comm:"💬 Community",orders:"Orders",slogan:"Shop better, live better!",refresh:"Refresh",
@@ -584,7 +599,14 @@ const I18N_N3={
   back:"← Back to home",emptyCart:"Your cart is empty.",subtotal:"Subtotal",deposit:"Deposit (50%)",
   balance:"On delivery (50%)",total:"Total",confirmOrder:"Confirm order",
   searchPh:"Search a product…",noMatch:"No products match your search.",
-  promoCode:"Promo code",promoPh:"e.g. WELCOME10",applyPromo:"Apply",removePromo:"Remove",discount:"Coupon discount",shippingFee:"Delivery fee",free:"Free",promoInvalid:"Invalid or expired promo code.",promoApplied:"Promo code applied ✓"
+  promoCode:"Promo code",promoPh:"e.g. WELCOME10",applyPromo:"Apply",removePromo:"Remove",discount:"Coupon discount",shippingFee:"Delivery fee",free:"Free",promoInvalid:"Invalid or expired promo code.",promoApplied:"Promo code applied ✓",
+  legalCgvRetour:"See our <a href=\"#retours\">Return policy</a> (14 days, excluding opened food or personalised products).",
+  legalLivDelai:"Confirmed orders are prepared within 24–48 business hours. Live tracking is available in <a href=\"#commandes\">My orders</a>.",
+  legalRetourDelai:"You have <b>14 days</b> after receipt to report a return request (unused product, original packaging, proof of purchase).",
+  legalRemboursement:"Refunded within <b>7 days</b> after verification, using the same payment method as the purchase.",
+  legalDroits:"You have a right to access, rectify and delete your data on simple request at",
+  legalAproposSync:"Official store synchronized in real time with <b>Software #1 (Marketing Automatique)</b> and <b>Supabase</b> (same business, same stock, same prices, same legal notices).",
+  legalAccept:"I accept the <a href=\"#cgv\" target=\"_blank\" style=\"color:var(--blue)\">T&Cs</a> and the <a href=\"#confidentialite\" target=\"_blank\" style=\"color:var(--blue)\">privacy policy</a>."
  }
 };
 let LANG=localStorage.getItem("mb_lang")||localStorage.getItem("socle_dev31_lang")||"fr";
@@ -1381,6 +1403,7 @@ const soc=p=>{
   `<div class="fb-pill-row">`+
    `<button type="button" class="fb-act-btn ${st.rCnt>0?"reacted":""}" onclick="react('${sid}')">👍 ${st.rCnt>0?st.rCnt:"Réagir"}</button>`+
    `<button type="button" class="fb-act-btn" onclick="openFbComments('prod','${sid}')">💬 ${st.totalComments>0?st.totalComments:"Avis"}</button>`+
+   `<button type="button" class="fb-act-btn" onclick="shareProd('${sid}')" aria-label="Partager">🔗</button>`+
   `</div>`+
  `</div>`;
 };
@@ -1399,6 +1422,13 @@ async function react(id){
  }catch(e){}
 }
 function cm(id){openFbComments("prod",id);}
+function shareProd(id){
+ const p=P.find(x=>String(x.id)===String(id)); if(!p)return;
+ const lib=esc(p.n)+" — "+ar(p.p)+(p.u?" / "+esc(p.u):"");
+ const url=location.origin+location.pathname;
+ if(navigator.share){navigator.share({title:esc(p.n),text:lib,url}).catch(()=>{});}
+ else{window.open("https://wa.me/?text="+encodeURIComponent(lib+" "+url),"_blank","noopener");}
+}
 function replyProd(id,idx){openFbComments("prod",id);setTimeout(()=>setFbReply(idx,"Client"),60);}
 const card=(p,mode)=>{
  const sid=esc(String(p.id));
@@ -1433,32 +1463,32 @@ function render(){
    `<h2>1. Éditeur &amp; Identité légale</h2><p><b>${esc(c.nom)}</b> — ${esc(c.adresse)}<br>Tél : ${esc(c.tel)}${c.email?" · E-mail : "+esc(c.email):""}${c.nif?"<br>NIF : "+esc(c.nif):""}${c.stat?" · STAT : "+esc(c.stat):""}${c.rcs?" · RCS : "+esc(c.rcs):""}</p>`+
    `<h2>2. Prix &amp; Devise</h2><p>Les prix sont indiqués en Ariary (MGA), hors frais de livraison affichés avant validation. Pour toute commande hors de Madagascar, les éventuels droits de douane et taxes d’importation sont à la charge du destinataire (DAP).</p>`+
    `<h2>3. Commande &amp; Paiement</h2><p>Moyens acceptés : ${esc(c.paiementNote)}. Aucun code PIN/OTP ni numéro de carte n’est demandé ni conservé par la boutique. Tout paiement Mobile Money fait l’objet d’une vérification humaine avant expédition.</p>`+
-   `<h2>4. Droit de retour &amp; Garanties</h2><p>Voir notre <a href="#retours">Politique de retour</a> (14 jours hors produits alimentaires ouverts ou personnalisés).</p>`+
+   `<h2>4. Droit de retour &amp; Garanties</h2><p>${T("legalCgvRetour")}</p>`+
    `<h2>5. Droit applicable</h2><p>Les présentes CGV sont soumises au droit malgache (loi n° 2014-024 relative aux transactions électroniques). En cas de litige, une solution amiable est privilégiée.</p>`+
    `</div></div>`;
  }else if(h==="livraison"){
   app.innerHTML=`<div class="page" style="max-width:860px;margin:14px auto">${back}<h1>Politique de Livraison</h1><div class="legal-card">`+
    `<h2>Zones et tarifs en vigueur</h2><ul>${c.zonesLivraison.map(z=>`<li><b>${esc(z.nom)}</b> : ${Number(z.frais||0)>0?ar(z.frais):"Gratuit"}</li>`).join("")}<li><b>Retrait en boutique</b> : Gratuit</li></ul>`+
-   `<h2>Préparation &amp; Délais</h2><p>Les commandes confirmées sont préparées sous 24 à 48 h ouvrées. Le statut de suivi est visible en direct dans <a href="#commandes">Mes commandes</a>.</p>`+
+   `<h2>Préparation &amp; Délais</h2><p>${T("legalLivDelai")}</p>`+
    `<h2>International &amp; Douanes</h2><p>Les droits et taxes d’importation éventuels sont à la charge du destinataire (Incoterm DAP).</p>`+
    `<h2>Colis endommagé</h2><p>Vérifiez le colis à la réception et signalez tout dommage sous 48 h avec photos.</p>`+
    `</div></div>`;
  }else if(h==="retours"){
   app.innerHTML=`<div class="page" style="max-width:860px;margin:14px auto">${back}<h1>Politique de Retour &amp; Remboursement</h1><div class="legal-card">`+
-   `<h2>Délai &amp; Conditions</h2><p>Vous disposez de <b>14 jours</b> après réception pour signaler une demande de retour (produit non utilisé, emballage d’origine, preuve d’achat).</p>`+
+   `<h2>Délai &amp; Conditions</h2><p>${T("legalRetourDelai")}</p>`+
    `<h2>Exclusions</h2><p>Les produits alimentaires ouverts, cosmétiques/huiles ouverts (hygiène), articles personnalisés et produits numériques téléchargés sont exclus.</p>`+
-   `<h2>Remboursement</h2><p>Effectué sous <b>7 jours</b> après vérification, par le même moyen de paiement que l’achat.</p>`+
+   `<h2>Remboursement</h2><p>${T("legalRemboursement")}</p>`+
    `</div></div>`;
  }else if(h==="confidentialite"){
   app.innerHTML=`<div class="page" style="max-width:860px;margin:14px auto">${back}<h1>Politique de Confidentialité</h1><div class="legal-card">`+
    `<h2>Responsable &amp; Finalités</h2><p><b>${esc(c.nom)}</b> (${esc(c.adresse)}) collecte uniquement les données nécessaires à la commande, à la livraison et au service client (nom, téléphone, e-mail, adresse).</p>`+
    `<h2>Sécurité &amp; Protection</h2><p>Vos données sont hébergées de manière sécurisée sur Supabase avec règles d’accès strictes (RLS). Nous ne vendons jamais vos données personnelles et ne stockons aucune donnée bancaire.</p>`+
-   `<h2>Vos droits (Loi malgache n° 2014-038 &amp; RGPD)</h2><p>Vous disposez d’un droit d’accès, de rectification et de suppression de vos données sur simple demande à <b>${esc(c.email||c.tel)}</b>.</p>`+
+   `<h2>Vos droits (Loi malgache n° 2014-038 &amp; RGPD)</h2><p>${T("legalDroits")} <b>${esc(c.email||c.tel)}</b>.</p>`+
    `</div></div>`;
  }else if(h==="apropos"){
   app.innerHTML=`<div class="page">${back}<h1>À propos de ${esc(c.nom)}</h1>`+
    `<div class="info-grid">`+
-   `<div class="info-box"><h2>Présentation</h2><p><b>${esc(c.nom)}</b> — ${esc(c.slogan)}<br>Boutique officielle synchronisée en temps réel avec <b>Logiciel N°1 (Marketing Automatique)</b> et <b>Supabase</b> (même entreprise, même stock, mêmes tarifs et mêmes mentions légales).</p></div>`+
+   `<div class="info-box"><h2>Présentation</h2><p><b>${esc(c.nom)}</b> — ${esc(c.slogan)}<br>${T("legalAproposSync")}</p></div>`+
    `<div class="info-box"><h2>Coordonnées</h2><p>Adresse : ${esc(c.adresse)}<br>Téléphone : ${esc(c.tel)}${c.email?"<br>E-mail : "+esc(c.email):""}</p></div>`+
    `<div class="info-box"><h2>Mentions légales</h2><p>NIF : ${esc(c.nif||"Non renseigné")}<br>STAT : ${esc(c.stat||"Non renseigné")}<br>RCS : ${esc(c.rcs||"Non renseigné")}</p></div>`+
    `<div class="info-box"><h2>Paiement & Livraison</h2><p>${esc(c.paiementNote)}</p></div>`+
@@ -1671,7 +1701,7 @@ function upd(){
    <input id="ckTransId" placeholder="Référence / Trans ID SMS (ex: CI261214.0939.D65668)">
    <textarea id="ckNote" rows="2" placeholder="Note pour le livreur (facultatif)"></textarea>
    <div class="note" style="margin-top:4px">Paiement : ${esc(c.paiementNote)}. Vérification manuelle par Logiciel N°4 sous 1 à 3 min. Ne communiquez jamais votre code PIN/OTP.</div>
-   <label style="display:flex;align-items:flex-start;gap:7px;font-size:12.5px;margin-top:6px"><input type="checkbox" id="ckCgv" required style="margin-top:2px"> J’accepte les <a href="#cgv" target="_blank" style="color:var(--blue)">CGV</a> et la <a href="#confidentialite" target="_blank" style="color:var(--blue)">politique de confidentialité</a>.</label>
+   <label style="display:flex;align-items:flex-start;gap:7px;font-size:12.5px;margin-top:6px"><input type="checkbox" id="ckCgv" required style="margin-top:2px"> ${T("legalAccept")}</label>
    <button id="ckSubmitBtn" class="btn g" style="width:100%;justify-content:center;margin-top:10px" onclick="checkout()">✓ ${T("confirmOrder")} — ${ar(totAvecLiv)}</button>
    <button type="button" class="btn o sm" style="width:100%;justify-content:center;margin-top:6px" onclick="orderViaWhatsApp()">💬 Commander via WhatsApp (secours)</button>
    <div class="err" id="oe"></div>
@@ -2117,6 +2147,10 @@ window.addEventListener("keydown",e=>{if(e.key==="Escape"){closeAuth();toggleCar
 function _majOnline(){const b=$("offlineBar");if(b)b.classList.toggle("on",!navigator.onLine);}
 window.addEventListener("online",()=>{_majOnline();actualiserBoutique(true);});
 window.addEventListener("offline",_majOnline);
+/* Tâche de fond : rafraîchir stock et prix toutes les 5 min quand l’onglet est visible,
+   et au retour au premier plan. Le web-push reste le déclencheur principal une fois l’app fermée. */
+setInterval(()=>{if(!document.hidden&&navigator.onLine)actualiserBoutique(false);},5*60*1000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&navigator.onLine)actualiserBoutique(false);});
 _majOnline();
 if("serviceWorker"in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}
 syncFromSupabase().then(ok=>{if(ok){majJsonLdGoogle();render();upd();}});
@@ -2131,6 +2165,7 @@ syncFromSupabase().then(ok=>{if(ok){majJsonLdGoogle();render();upd();}});
 <script src="./messages-n34.js"></script>
 <script src="./i18n-n34.js"></script>
 <script src="./traduction.js"></script>
+<script src="./langues-auto.js"></script>
 <script>
 (function(){
   try{

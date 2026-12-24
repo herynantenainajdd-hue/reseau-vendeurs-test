@@ -1,0 +1,68 @@
+/* ======================================================================
+   DEV-80 — Couche de finition visuelle COMMUNE aux 4 logiciels
+   Principe : additive. Les règles génériques utilisent :where() (spécificité nulle) pour ne JAMAIS écraser
+   le style propre à un logiciel ; seuls quelques correctifs ciblés (identifiés au navigateur) utilisent des
+   sélecteurs normaux. Les couleurs viennent des variables de chaque logiciel (--ac / --blue) : clair et sombre OK.
+   Fichier partagé : source unique 01-…/theme-dev80.css, copié par 08-Outils/synchroniser-et-verifier.mjs.
+   ====================================================================== */
+
+/* --- Confort de lecture et de navigation (tous logiciels) --- */
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+::selection { background: var(--ac-soft, var(--blue-soft, #dbe7ff)); }
+* { scrollbar-width: thin; scrollbar-color: var(--line, var(--bd, #c5cbd6)) transparent; }
+
+/* --- Accessibilité : un anneau de focus net au clavier, jamais à la souris / au toucher --- */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--ac, var(--blue, #1560e8));
+  outline-offset: 2px;
+}
+
+/* --- Interactions douces --- */
+:where(button, .btn, .mini, .chip, .pill, a) {
+  transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .1s ease, opacity .15s ease;
+}
+:where(button, .btn):active:not(:disabled) { transform: scale(.97); }
+:where(button, .btn):disabled { cursor: not-allowed; }
+@media (hover: hover) {
+  :where(.card, .pc, .kpi, .box):hover { box-shadow: 0 8px 22px rgba(0, 0, 0, .09); }
+}
+
+/* --- Montants alignés (chiffres de largeur égale) --- */
+:where(.kpi b, .totbox, td.num, .money, .amount, .v80-val) { font-variant-numeric: tabular-nums; }
+
+/* --- Respect des personnes sensibles aux animations --- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* ======================================================================
+   Console N°1 (correctifs mesurés dans un vrai navigateur à 390 px)
+   ====================================================================== */
+/* Les montants ne se cassent plus sur trois lignes : police proportionnelle, une seule ligne, taille adaptée */
+.kpis .kpi b, .kpis .kpi b.mono { white-space: nowrap; font-family: inherit; font-weight: 700; letter-spacing: -.01em; }
+/* !important : certains écrans fixent leurs colonnes en style direct */
+@media (max-width: 480px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .kpis .kpi b, .kpis .kpi b.mono { font-size: clamp(.8rem, 4.8vw, 1.3rem) !important; }
+}
+.kpis .kpi span { line-height: 1.25; }
+/* Le titre de l'application passe à la ligne au lieu d'être tronqué (« Marketing Automatiq… ») */
+#top .brand h1 { white-space: normal; line-height: 1.1; }
+/* Les boutons flottants ne masquent plus la fin de page ni l'écran de verrouillage */
+body:has(#ma-cmd-n3-fab) { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); }
+body:has(#lkT) #ma-cmd-n3-fab, body:has(#lkT) #mkt-v55-install { display: none !important; }
+#mkt-v55-install { font-size: .78rem; padding: 6px 11px; opacity: .94; box-shadow: 0 3px 10px rgba(0, 0, 0, .14); }
+#ma-cmd-n3-fab { box-shadow: 0 8px 20px rgba(24, 119, 242, .32); }
+
+/* ======================================================================
+   Livreur N°4 : le texte technique cède la place à l'essentiel
+   ====================================================================== */
+.login-box { box-shadow: 0 12px 34px rgba(10, 58, 156, .09); }
+.login-box .note { font-size: .8rem; opacity: .82; }
+
+/* ======================================================================
+   Boutique N°3 : respiration des cartes et des images
+   ====================================================================== */
+.hero { overflow: hidden; }

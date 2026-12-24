@@ -1,5 +1,6 @@
-const CACHE = 'dev31-n3-boutique-v4.15.0';
-const ASSETS = ['./', './index.html', './socle-federateur.js', './manifest.webmanifest'];
+importScripts('./sw-langues.js');
+const CACHE = 'dev31-n3-boutique-v4.17.0-dev81';
+const ASSETS = ['./', './index.html', './socle-federateur.js', './langues-auto.js', './theme-dev80.css', './manifest.webmanifest'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
