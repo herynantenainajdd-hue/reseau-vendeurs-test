@@ -99,7 +99,8 @@
     var c = etat.compte, nom = U.nomDe(c.id, c.nom_affichage);
     $('#qui').innerHTML = '<button type="button" class="moi" id="b-nom"><i>' + h((nom || '+').split(/\s+/).slice(0, 2).map(function (m) { return m.charAt(0).toUpperCase(); }).join('')) + '</i>' + h(nom || 'Ajouter mon nom') + ' ✏️</button><div class="version">V3.2.5<br><span class="chip" id="chip"><i></i><span id="chip-txt"></span></span></div>'; U.majChip();
     $('#b-nom').onclick = U.demanderNom; $('#b-menu').onclick = function () { U.ouvrirPlus(); };
-    $('#b-theme').onclick = function () { var d = document.documentElement, s = d.getAttribute('data-theme'), sombre = s === 'dark' || (s === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches); d.setAttribute('data-theme', sombre ? 'light' : 'dark'); };
+    /* Le bouton #b-theme est géré globalement dans noyau/prefs.js (délégation,
+       fonctionne avant connexion et persiste appareil + compte). */
     if (!nom && etat.nomDemande !== c.id) { etat.nomDemande = c.id; U.demanderNom(); }
     $('#laterale').innerHTML = U.GROUPES.map(function (g) {
       return '<div class="grp">' + h(g.titre) + '</div>' + g.items.map(function (m) { return '<button data-act="aller" data-vue="' + m[0] + '" data-m="' + m[0] + '"><span>' + m[2] + '</span>' + h(m[1]) + '</button>'; }).join('');

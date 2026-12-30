@@ -216,3 +216,58 @@ html,body{overscroll-behavior-y:contain}
 .ln-n2-amt{min-height:38px;display:flex;align-items:center;justify-content:flex-end;font-weight:700}
 .ln-n2-info{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px;font-size:.8rem;color:var(--texte-doux)}
 @media (max-width:760px){.ln-n2-grid{grid-template-columns:1fr 1fr}.ln-n2-prod{grid-column:1 / -1}}
+
+/* ===== DEV-96 : Réorganisation gauche/droite & vérification Android / Tablette / Ordinateur ===== */
+.barre-laterale{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
+.barre-laterale .grp{padding:12px 10px 4px;margin:0;opacity:.85}
+.barre-laterale .grp:first-child{padding-top:2px}
+.barre-laterale button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;justify-content:flex-start;padding:8px 10px;min-height:38px;font-size:.86rem;line-height:1.25;border-radius:10px;white-space:normal;word-break:break-word}
+.barre-laterale button.actif{background:rgba(255,255,255,.16);color:#fff;border-left:3px solid #7ee2b8;font-weight:700}
+
+/* Android / Téléphone (< 900px) : navigation en bas, zéro barre latérale */
+@media(max-width:899px){
+  body{padding-left:0!important;padding-bottom:calc(var(--bas) + 18px + env(safe-area-inset-bottom,0px))}
+  .barre-laterale{display:none!important}
+  .haut{margin-left:0!important;padding:10px 12px!important;gap:8px}
+  .haut .logo{width:38px;height:38px;border-radius:10px}
+  .haut .titre h1{font-size:1rem}
+  .haut button.outil{width:38px;min-height:38px}
+  .haut .qui{flex-basis:100%;padding-top:4px;border-top:1px solid var(--ligne)}
+  .page{margin:0!important;padding:12px 12px 24px!important;max-width:100%}
+  .kpis{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px;overflow-x:visible!important}
+  .kpis .kpi{min-width:0!important;flex:unset!important}
+  .grille.g3,.grille.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .accueil-hero{padding:14px 16px}
+  .accueil-hero-actions{width:100%}
+  .accueil-hero-actions button{flex:1 1 auto}
+}
+
+/* Tablette (900px – 1099px) : barre gauche compacte + droite équilibrée */
+@media(min-width:900px) and (max-width:1099px){
+  body{padding-left:224px!important;padding-bottom:24px}
+  .barre-laterale{display:block;position:fixed;left:0;top:0;bottom:0;width:224px!important;padding:14px 10px 20px!important;border-right:1px solid rgba(255,255,255,.08);z-index:25}
+  .nav-bas,#b-menu{display:none!important}
+  .bandeau{margin-left:0!important}
+  .haut{margin-left:0!important;padding:10px 16px!important;gap:8px;flex-wrap:wrap}
+  .haut .qui{flex-basis:100%;padding-top:6px;border-top:1px solid var(--ligne);justify-content:space-between}
+  .page{margin:0 auto!important;padding:16px 18px 28px!important;max-width:100%}
+  .kpis{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+  .grille.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grille.g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Ordinateur / Grand écran (>= 1100px) : 2 colonnes nettes, en-tête sur 1 ligne */
+@media(min-width:1100px){
+  body{padding-left:256px!important;padding-bottom:28px}
+  .barre-laterale{display:block;position:fixed;left:0;top:0;bottom:0;width:256px!important;padding:16px 12px 24px!important;border-right:1px solid rgba(255,255,255,.08);z-index:25}
+  .nav-bas,#b-menu{display:none!important}
+  .bandeau{margin-left:0!important}
+  .haut{margin-left:0!important;padding:12px 28px!important;gap:12px;flex-wrap:nowrap!important}
+  .haut .titre{flex:0 1 auto;min-width:170px}
+  .haut .qui{flex-basis:auto!important;flex:1 1 auto;margin-left:12px;justify-content:flex-end;gap:12px;padding-top:0;border-top:0}
+  .haut button.moi{flex:0 0 auto}
+  .page{margin:0 auto!important;padding:20px 28px 36px!important;max-width:1240px}
+  .kpis{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px}
+  .grille.g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .grille.g4{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+}

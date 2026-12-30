@@ -1,0 +1,23 @@
+{
+ "schema": 1,
+ "packs": {
+  "fr": {
+   "file": "pack-fr.json",
+   "version": "7f7e788a128a",
+   "bytes": 107303,
+   "entries": 2019
+  },
+  "mg": {
+   "file": "pack-mg.json",
+   "version": "e770c80a4476",
+   "bytes": 128668,
+   "entries": 2019
+  },
+  "en": {
+   "file": "pack-en.json",
+   "version": "bc877ff42bda",
+   "bytes": 111221,
+   "entries": 2019
+  }
+ }
+}

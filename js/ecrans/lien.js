@@ -1,3 +1,4 @@
+function __nettoyerNomReseauTest(s){return String(s||'').replace(/r[eé]seau\s+vendeurs?\s*[–—-]?\s*test\s*[·•–—-]?\s*/gi,'').replace(/\s*[–—-]\s*test\b/gi,'').replace(/^[\s·•–—-]+|[\s·•–—-]+$/g,'').trim();}
 /* ÉCRAN « Mon lien avec le centre » — V3.2.5 (DEV-31)
    But : rendre visible, sur un seul écran, ce qui circule entre le Logiciel N°1
    (le centre) et ce téléphone. Aucune donnée nouvelle : uniquement de la lecture.
@@ -128,7 +129,7 @@
         ligne('Disponibles à la vente', res.produits == null ? '—' : res.dispo + ' en stock' + (res.rupture ? ' · ' + res.rupture + ' en rupture' : '')) +
         ligne('Mon palier', perm.paliers_autorises && perm.paliers_autorises.length ? 'P' + perm.paliers_autorises.join(' / P') : '—') +
         ligne('Modules ouverts', modules.length ? actifs.length + ' / ' + modules.length + ' activé(s)' : '—') +
-        ligne('Entreprise', h((perm.entreprise && perm.entreprise.nom) || '—')) +
+        ligne('Entreprise', h(__nettoyerNomReseauTest(perm.entreprise && perm.entreprise.nom) || '—')) +
         '<p class="petit muted">Ces informations viennent du centre. Vous ne les modifiez pas ici : vous pouvez seulement demander une correction.</p>' +
         '<div class="rang"><button class="sec petit-b" data-act="aller" data-vue="catalogue">Voir le catalogue</button>' +
         '<button class="sec petit-b" data-act="lien-purger-cache">Rafraîchir stock navigateur</button><button class="sec petit-b" data-act="aller" data-vue="securite">Mes droits et appareils</button></div>',

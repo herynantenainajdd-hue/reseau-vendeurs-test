@@ -34,8 +34,7 @@
   }
   function preferences() {
     var p = etat.prefs, P_ = P.choix;
-    return '<div class="carte"><h3>Apparence</h3>' + reglage('Langue / Fiteny / Language', 'Français, Malagasy ou English.', sel('langue', P_.langue || ['fr', 'mg', 'en'], function (v) { return (LIB.langue && LIB.langue[v]) || v; })) +
-      reglage('Thème', 'Clair, sombre ou selon l\'appareil.', sel('theme', P_.theme, function (v) { return LIB.theme[v]; })) +
+    return '<div class="carte"><h3>Apparence</h3>' + reglage('Thème', 'Clair, sombre ou selon l\'appareil.', sel('theme', P_.theme, function (v) { return LIB.theme[v]; })) +
       reglage('Taille du texte', 'Plus lisible en plein soleil.', sel('taille', P_.taille, function (v) { return LIB.taille[v]; })) + reglage('Affichage compact', 'Réduit les marges pour voir plus de lignes.', interr('compact')) + '</div>' +
       '<div class="carte"><h3>Fonctionnement</h3>' + reglage('Page de démarrage', 'Affichée à chaque connexion.', sel('accueil', P_.accueil, function (v) { return LIB.accueil[v]; })) +
       reglage('Période du tableau de bord', 'Période affichée par défaut.', sel('periode', P_.periode, periodeLib)) + reglage('Confirmer avant de valider une vente', 'Évite les validations par erreur.', interr('confirmer')) +

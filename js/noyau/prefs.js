@@ -39,4 +39,39 @@
       var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', p.theme === 'dark' ? '#0b2a24' : '#123c35');
     }
   };
+
+  /* Bascule rapide Jour/Nuit depuis l'en-tête, disponible même avant connexion.
+     Persiste sur l'appareil (_appareil) et, si un compte est connecté, dans
+     les préférences de ce compte (même source de vérité que l'écran Réglages). */
+  function themeEffectif() {
+    var h = document.documentElement, s = h.getAttribute('data-theme') || 'auto';
+    if (s === 'dark' || s === 'light') return s;
+    try { return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (e) { return 'light'; }
+  }
+  function majIconeTheme() {
+    var b = document.getElementById('b-theme');
+    if (b) { b.textContent = themeEffectif() === 'dark' ? '☀️' : '🌙'; b.setAttribute('aria-label', themeEffectif() === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'); }
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('#b-theme');
+    if (!b) return;
+    var next = themeEffectif() === 'dark' ? 'light' : 'dark';
+    var appareil = R.prefs.appareil();
+    appareil.theme = next;
+    R.prefs.sauver('_appareil', appareil);
+    var compte = R.ui && R.ui.etat && R.ui.etat.compte;
+    if (compte && compte.id) {
+      var p = R.prefs.charger(compte.id);
+      p.theme = next;
+      R.prefs.sauver(compte.id, p);
+      if (R.ui.etat) R.ui.etat.prefs = p;
+      R.prefs.appliquer(p);
+    } else {
+      R.prefs.appliquer(appareil);
+    }
+    majIconeTheme();
+  });
+  try { R.prefs.appliquer(R.prefs.appareil()); } catch (e) {}
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', majIconeTheme);
+  else majIconeTheme();
 })();

@@ -348,7 +348,18 @@
     if (!ms) return;
     minuteur = setInterval(function () { if (etat.token && navigator.onLine !== false && R.file.etat().en_attente) U.traiterFile(false); }, Math.min(ms, 60000));
   };
-  window.addEventListener('online', function () { if (etat.token && modeDonnees() !== 'economie' && CFG.mode === 'supabase') U.traiterFile(true).then(function (r) { if (r.envoyees) toast(r.envoyees + ' opération(s) en attente envoyée(s).', 'info'); }); });
+  var _lastPullN2 = 0;
+  function _autoResyncN2(force) {
+    if (!etat.token || CFG.mode !== 'supabase' || navigator.onLine === false) return;
+    var now = Date.now();
+    if (!force && now - _lastPullN2 < 10000) return;
+    _lastPullN2 = now;
+    try { if (modeDonnees() !== 'economie') U.traiterFile(!!force).then(function (r) { if (r && r.envoyees) toast(r.envoyees + ' opération(s) en attente envoyée(s).', 'info'); }).catch(function () {}); } catch (e) {}
+    try { if (typeof U.rendre === 'function') U.rendre(); } catch (e) {}
+  }
+  window.addEventListener('online', function () { _autoResyncN2(true); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && navigator.onLine !== false) _autoResyncN2(false); });
+  window.addEventListener('storage', function (e) { if (e && (e.key === 'socle_dev31_boutique_catalogue' || e.key === 'socle_dev31_sync_events')) _autoResyncN2(false); });
   try { if (localStorage.getItem('rv-gros-boutons') === '1') document.documentElement.classList.add('gros-boutons'); } catch (e) { /* ignoré */ }
 
   /* =================== LIEN PUBLIC D'UNE FACTURE PARTAGÉE =================== */
