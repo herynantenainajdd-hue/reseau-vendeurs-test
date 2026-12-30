@@ -102,11 +102,23 @@
       .then(function (j) { setSess({ access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, email: s.email, uid: (j.user && j.user.id) || s.uid }); });
   }
 
+  /* DEV-80 : deux conventions coexistent dans la base.
+       - migrations 016 à 040 : fonction(p_workspace, p_payload jsonb)
+       - migrations 049 à 061 : fonction(p_workspace, p_<nom> …) à paramètres NOMMÉS, sans p_payload.
+     PostgREST répond « fonction introuvable » (404 / PGRST202) quand les noms de paramètres ne correspondent pas :
+     on réessaie alors automatiquement avec les paramètres nommés (clé « code » -> « p_code »). */
+  function introuvable(e) {
+    return !!e && (e.status === 404 || (e.body && e.body.code === 'PGRST202') || /could not find the function|schema cache/i.test(e.message || ''));
+  }
+  function versNomme(payload) {
+    var o = {}; Object.keys(payload || {}).forEach(function (k) { o[/^p_/.test(k) ? k : 'p_' + k] = payload[k]; }); return o;
+  }
   function rpc(name, payload) {
     var c = cfg();
     return api('/rest/v1/rpc/' + name, { method: 'POST', body: { p_workspace: c.workspace, p_payload: payload || {} } })
       .catch(function (e) {
         if (e.status === 401) return refresh().then(function () { return rpc(name, payload); });
+        if (introuvable(e)) return rpcNamed(name, versNomme(payload));
         throw e;
       });
   }

@@ -1,7 +1,8 @@
+importScripts('./sw-langues.js');
 /* Marketing Automatique V3.2.5 « Noyau unique » — service worker.
    Navigation réseau d'abord + coquille locale en secours, statique en cache
    avec revalidation, jamais de cache pour les API Supabase. */
-const CACHE_NAME='mkt-auto-shell-v4.15.0-dev77-multitiers';
+const CACHE_NAME='mkt-auto-shell-v4.17.0-dev101-theme';
 const APP='./index.html';
 const CORE=[
   APP,
@@ -15,12 +16,14 @@ const CORE=[
   './modules-optionnels/v32-continuite.js',
   './modules-optionnels/v32b-illimite.js',
   './modules-optionnels/v32c-horizon.js',
-  './cadence.js', './codebarre.js', './traduction.js', './messages-n1.js', './i18n-n1.js', './qrcode.js',
+  './cadence.js', './codebarre.js', './traduction.js', './langues-auto.js', './theme-sync.js', './messages-n1.js', './i18n-n1.js', './qrcode.js', './idees-banque.js', './idees-banque-data.js', './fonctions-600.js', './fonctions-600-data.js', './adaptateur-donnees.js', './missions-autonomes.js',
   './socle-federateur.js',
+  './theme-dev80.css',
   './v323-noyau.js',
   './v323-modules.js',
   './v323-reseau.js',
   './v325-pont.js',
+  './v80-sante-systeme.js',
   './v326-demandes.js',
   './v327-studio-messages.js',
   './v327-commandes-boutique.js'
@@ -92,23 +95,4 @@ self.addEventListener('fetch',event=>{
       return res||Response.error();
     })());
   }
-});
-
-/* Notifications push facultatives : aucun abonnement n'est créé automatiquement. */
-self.addEventListener('push',event=>{
-  let payload={};
-  try{payload=event.data?event.data.json():{}}catch(error){payload={body:event.data?event.data.text():''}}
-  const title=payload.title||'Marketing Automatique';
-  const options={body:payload.body||'Nouvelle information disponible.',icon:'./icon-192.png',badge:'./icon-192.png',data:{url:payload.url||'./index.html'},tag:payload.tag||'mkt-auto'};
-  event.waitUntil(self.registration.showNotification(title,options));
-});
-
-self.addEventListener('notificationclick',event=>{
-  event.notification.close();
-  const target=(event.notification.data&&event.notification.data.url)||'./index.html';
-  event.waitUntil((async()=>{
-    const list=await clients.matchAll({type:'window',includeUncontrolled:true});
-    for(const c of list){if('focus' in c){await c.focus();if('navigate' in c&&target)c.navigate(target);return}}
-    if(clients.openWindow)await clients.openWindow(target);
-  })());
 });

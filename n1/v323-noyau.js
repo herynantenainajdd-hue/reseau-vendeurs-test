@@ -407,7 +407,7 @@
     { k: 'p323-reglages', label: 'reglages', icon: 'gear' }
   ];
   var SPACE_OF = {
-    'p323-accueil': 'p323-accueil', 'p323-pont': 'p323-pont', home: 'p323-accueil', taches: 'p323-accueil', 'p323-daily': 'p323-accueil', 'p323-ideas': 'p323-accueil', 'p323-report': 'p323-accueil',
+    'p323-accueil': 'p323-accueil', 'p323-pont': 'p323-pont', 'v80-sante': 'p323-pont', 'v80-langues': 'p323-pont', home: 'p323-accueil', taches: 'p323-accueil', 'p323-daily': 'p323-accueil', 'p323-ideas': 'p323-accueil', 'p323-report': 'p323-accueil',
     'p323-marketing': 'p323-marketing', 'p323-auto': 'p323-marketing', outils: 'p323-marketing', intelligence: 'p323-marketing', strategie2030: 'p323-marketing',
     'p323-commerce': 'p323-commerce', 'p323-shop': 'p323-commerce', 'p323-money': 'p323-commerce', 'p323-farm': 'p323-commerce', ventes: 'p323-commerce', factures: 'p323-commerce', produits: 'p323-commerce', produit: 'p323-commerce', achats: 'p323-commerce', clients: 'p323-commerce', gestion: 'p323-commerce', saisie: 'p323-commerce', projets: 'p323-commerce', univers: 'p323-commerce',
     'p323-apprendre': 'p323-apprendre', 'p323-academy': 'p323-apprendre', v32: 'p323-apprendre', 'p323-help': 'p323-apprendre',
@@ -470,7 +470,9 @@
     m.innerHTML =
       menuGroup('00 · Liaison réseau (N°1 ⇄ N°2)', [
         ['p323-pont', 'Liaison N°1 ⇄ N°2 & Audit', 'link'],
-        ['p323-reseau', 'Console réseau vendeurs', 'gear']
+        ['p323-reseau', 'Console réseau vendeurs', 'gear'],
+        ['v80-sante', 'Santé du système', 'check'],
+        ['v80-langues', 'Langues et notifications', 'gear']
       ]) +
       menuGroup('01 · ' + t('accueil'), [
         ['p323-accueil', 'Accueil & pilotage', 'home'],
@@ -557,8 +559,7 @@
       '<div><p class="p323-eyebrow">' + E(new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })) + '</p>' +
       '<h1>' + t('bonjour') + (u ? ', ' + E(u.name) : '') + '</h1>' +
       '<p>' + E((s.inv && s.inv.name) || 'Mon entreprise') + ' · ' + E(monthLabel()) + '</p></div>' +
-      '<div class="p323-heroacts"><button class="btn" data-p323="go" data-view="p323-pont">' + icon('link') + ' Liaison N°1 ⇄ N°2</button>' +
-      '<button class="btn s" data-p323="search">' + icon('search') + ' ' + t('rechercher') + '</button>' +
+      '<div class="p323-heroacts"><button class="btn" data-p323="search">' + icon('search') + ' ' + t('rechercher') + '</button>' +
       '<button class="btn s" data-p323="go" data-view="p323-report">' + icon('clock') + ' ' + t('rapport') + '</button></div></div>';
 
     h += '<div class="p323-kpis">' + kpi('Chiffre d’affaires du mois', C(a.ca)) + kpi('Encaissé', C(a.paid)) + kpi('Créances totales', C(a.due), a.due > 0 ? 'warn' : '') + kpi('Tâches à traiter', dayTasks().length, dayTasks().length ? 'warn' : '') + '</div>';
@@ -570,10 +571,10 @@
 
     if (onb && !onb.done) h += '<div class="card p323-onb"><h2>Bienvenue dans la V3.2.5</h2><p class="sub">Trois questions suffisent pour adapter les menus, les modules et les modèles à votre activité.</p><button class="btn" data-p323="onboard">Démarrer l’assistant (2 min)</button> <button class="btn s" data-p323="onboard-skip">Plus tard</button></div>';
 
-    h += '<div class="p323-sec">⚡ Liaison & Réseau Vendeurs (N°1 ⇄ N°2)</div><div class="p323-tiles">' +
-      tile('p323-pont', 'Liaison N°1 ⇄ N°2', 'Diagnostic, matrice vendeurs, verrous S1–S6 & audit') +
+    h += '<div class="p323-sec">⚡ Réseau Vendeurs & Pilotage</div><div class="p323-tiles">' +
       tile('p323-reseau', 'Console réseau vendeurs', 'État, ventes, stock, prix P1–P4, appareils, équipe') +
       tile('p323-demandes', 'Boîte unifiée Demandes & Messages', 'Arbitrer les demandes et répondre au groupe') +
+      tile('v80-sante', 'Santé du système', 'Base, migrations, sécurité et traductions en un coup d’œil') +
       '</div>';
 
     h += '<div class="p323-sec">🧩 Espaces de travail & Modules</div><div class="p323-tiles">' +

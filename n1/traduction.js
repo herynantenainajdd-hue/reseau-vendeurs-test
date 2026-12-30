@@ -12,42 +12,97 @@
   }
   function table() {
     /* Fusion des deux sources : dictionnaire du socle (s'il existe) + table dédiée (RESEAU_I18N). */
-    var S = window.SOCLE_FEDERATEUR, a = (S && S.i18n) || {}, e59 = (S && S.i18nExt) || {}, e60 = (S && S.i18nDev60) || {}, e61 = (S && S.i18nDev61) || {}, e62 = (S && S.i18nDev62) || {}, e63 = (S && S.i18nDev63) || {}, e64 = (S && S.i18nDev64) || {}, e65 = (S && S.i18nDev65) || {}, e66 = (S && S.i18nDev66) || {}, e68 = (S && S.i18nDev68) || {}, e69 = (S && S.i18nDev69) || {}, e70 = (S && S.i18nDev70) || {}, e71 = (S && S.i18nDev71) || {}, e72 = (S && S.i18nDev72) || {}, e76 = (S && S.i18nDev76) || {}, b = window.RESEAU_I18N || {}, I = {};
-    ['fr', 'mg', 'en'].forEach(function (l) { I[l] = Object.assign({}, a[l] || {}, e59[l] || {}, e60[l] || {}, e61[l] || {}, e62[l] || {}, e63[l] || {}, e64[l] || {}, e65[l] || {}, e66[l] || {}, e68[l] || {}, e69[l] || {}, e70[l] || {}, e71[l] || {}, e72[l] || {}, e76[l] || {}, b[l] || {}); });
+    /* DEV-80 : fusion AUTOMATIQUE de tous les dictionnaires du socle (i18n, i18nExt, i18nDev60…) puis de la table de l'application.
+       Plus aucune liste à tenir à la main : un futur dictionnaire i18nDevNN est pris en compte sans modifier ce fichier. */
+    var S = window.SOCLE_FEDERATEUR || {}, b = window.RESEAU_I18N || {}, I = {};
+    function ordreDico(n) { return n === 'i18n' ? 0 : (n === 'i18nExt' ? 1 : 2 + (Number(String(n).replace('i18nDev', '')) || 0)); }
+    var noms = Object.keys(S).filter(function (k) { return /^i18n(Ext|Dev\d+)?$/.test(k); }).sort(function (x, y) { return ordreDico(x) - ordreDico(y); });
+    ['fr', 'mg', 'en'].forEach(function (l) {
+      I[l] = {};
+      noms.forEach(function (n) { Object.assign(I[l], (S[n] && S[n][l]) || {}); });
+      Object.assign(I[l], b[l] || {});
+    });
     if (!I.fr || !Object.keys(I.fr).length) return null;
     var inverse = {};
     Object.keys(I.fr).forEach(function (cle) { var f = String(I.fr[cle]).trim(); if (f && !inverse[f]) inverse[f] = cle; });
-    return { I: I, inverse: inverse };
+    /* DEV-80 : motifs pour les phrases à nombres ou noms variables (« 3 produits », « Rupture prévue le jour 28 : Riz »).
+       Chaque dictionnaire SF.i18nPat* est une liste de { re: 'expression', mg: 'texte $1', en: 'text $1' }. */
+    var motifs = [];
+    Object.keys(S).filter(function (k) { return /^i18nPat/.test(k); }).sort().forEach(function (k) {
+      (S[k] || []).forEach(function (m) { try { motifs.push({ re: new RegExp(m.re), mg: m.mg, en: m.en }); } catch (_) { /* motif invalide ignoré */ } });
+    });
+    return { I: I, inverse: inverse, motifs: motifs };
   }
   var TABLE = null;
+  /* DEV-80 : moteur réécrit. Il parcourt TOUS les nœuds de texte de la page (div, strong, small, phrases coupées par un
+     lien, boutons avec icône…) et non plus seulement des feuilles de certaines balises. Pour chaque nœud il mémorise le
+     texte d'origine et la dernière valeur qu'IL a écrite : si l'application met le texte à jour en place (total, heure,
+     compteur…), la nouvelle valeur est reconnue comme nouvelle origine et n'est jamais écrasée par l'ancienne.
+     Exclus : script, style, textarea, input, code, pre, contenteditable, [data-no-tr], [translate=no]. */
+  var MEM = new WeakMap(), actif = false;
+  var EXCLUS = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, NOSCRIPT: 1, CODE: 1, PRE: 1, INPUT: 1, OPTGROUP: 0 };
+  /* Dictionnaire exact d'abord, puis motifs ; sinon le texte reste tel quel. */
+  function cibleDe(o, l) {
+    if (l === 'fr' || !TABLE.I[l]) return o;
+    var cle = TABLE.inverse[o];
+    if (cle && TABLE.I[l][cle]) return TABLE.I[l][cle];
+    var ms = TABLE.motifs || [];
+    for (var i = 0; i < ms.length; i++) {
+      if (ms[i][l] && ms[i].re.test(o)) return o.replace(ms[i].re, ms[i][l]);
+    }
+    return o;
+  }
+  function traduireNoeud(tn, l) {
+    var cur = tn.data, rec = MEM.get(tn);
+    if (!rec || (cur !== rec.last && cur !== rec.orig)) {
+      if (!cur.trim()) return 0;
+      rec = { orig: cur, last: cur }; MEM.set(tn, rec);
+    }
+    var o = rec.orig.trim(), cible = cibleDe(o, l);
+    var nouveau = rec.orig.replace(o, function () { return cible; });
+    rec.last = nouveau;
+    if (cur === nouveau) return 0;
+    tn.data = nouveau;
+    return 1;
+  }
   function traduire() {
     var l = langue();
     TABLE = TABLE || table();
-    if (!TABLE) return 0;
-    var nb = 0;
-    document.querySelectorAll(SELECTEURS).forEach(function (el) {
-      if (el.children.length > 0 && el.tagName !== 'BUTTON') return;   /* seulement les feuilles de texte */
-      var txt = el.textContent.trim();
-      if (!el.hasAttribute('data-fr')) { if (!txt) return; el.setAttribute('data-fr', txt); }
-      var origine = el.getAttribute('data-fr');
-      var cible = (l === 'fr' || !TABLE.I[l]) ? origine : null;
-      if (cible === null) {
-        var cle = TABLE.inverse[origine];
-        cible = cle && TABLE.I[l][cle] ? TABLE.I[l][cle] : origine;
+    if (!TABLE || !document.body) return 0;
+    if (l === 'fr' && !actif) return 0;
+    var lot = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        if (n.nodeType === 1) {
+          return (EXCLUS[n.tagName] || n.isContentEditable || n.hasAttribute('data-no-tr') || n.getAttribute('translate') === 'no') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP;
+        }
+        return NodeFilter.FILTER_ACCEPT;
       }
-      if (el.textContent.trim() !== cible && el.textContent.trim() !== origine.trim() || (el.textContent.trim() === origine && cible !== origine)) {
-        if (el.textContent !== cible) { el.textContent = cible; nb++; }
-      }
-    });
+    }), n, nb = 0;
+    while ((n = w.nextNode())) lot.push(n);
+    lot.forEach(function (tn) { nb += traduireNoeud(tn, l); });
+    try { traduireAttributs(); nb += attrNb; } catch (_) { /* les attributs ne bloquent jamais le texte */ }
+    if (l !== 'fr' && nb) actif = true;
     return nb;
   }
 
-  /* Messages (toast) : traduits au moment de l'affichage, à partir de messages-n2.js. */
+  /* DEV-80 : messages communs du socle (SF.i18nMsg*), lus en plus de window.RESEAU_MESSAGES propre à chaque logiciel. */
+  var MSG_SOCLE = null;
+  function messagesSocle() {
+    var S = window.SOCLE_FEDERATEUR || {}, out = { fr: {}, mg: {}, en: {}, prefixes: [] };
+    Object.keys(S).filter(function (k) { return /^i18nMsg/.test(k); }).sort().forEach(function (k) {
+      var d = S[k] || {};
+      ['fr', 'mg', 'en'].forEach(function (l) { Object.assign(out[l], d[l] || {}); });
+      (d.prefixes || []).forEach(function (p) { out.prefixes.push(p); });
+    });
+    return out;
+  }
   function traduireMessage(m) {
-    var l = langue(), M = window.RESEAU_MESSAGES;
-    if (!M || l === 'fr' || typeof m !== 'string') return m;
+    var l = langue(), M = window.RESEAU_MESSAGES || {};
+    if (l === 'fr' || typeof m !== 'string') return m;
     if (M[l] && M[l][m] !== undefined) return M[l][m];
-    var pref = (M.prefixes || []).slice().sort(function (a, b) { return b.fr.length - a.fr.length; });
+    MSG_SOCLE = MSG_SOCLE || messagesSocle();
+    if (MSG_SOCLE[l] && MSG_SOCLE[l][m] !== undefined) return MSG_SOCLE[l][m];
+    var pref = (M.prefixes || []).concat(MSG_SOCLE.prefixes || []).slice().sort(function (x, y) { return y.fr.length - x.fr.length; });
     for (var i = 0; i < pref.length; i++) {
       if (m.indexOf(pref[i].fr) === 0 && pref[i][l]) return pref[i][l] + m.slice(pref[i].fr.length);
     }
@@ -91,35 +146,38 @@
   }
   var attente = null;
   function planifier() { clearTimeout(attente); attente = setTimeout(traduire, 60); }
-  R.traduction = { traduire: traduire, langue: langue };
+  /* DEV-80 : recharger() reconstruit la table après l'arrivée d'un paquet de langue téléchargé (langues-auto.js) ;
+     traduireTexte() traduit une phrase isolée (dictionnaire + motifs) pour les notifications du téléphone. */
+  function recharger() { TABLE = null; MSG_SOCLE = null; return traduire(); }
+  function traduireTexte(t) {
+    var l = langue();
+    if (l === 'fr' || typeof t !== 'string') return t;
+    TABLE = TABLE || table();
+    return TABLE ? cibleDe(t.trim(), l) : t;
+  }
+  R.traduction = { traduire: traduire, langue: langue, recharger: recharger, traduireTexte: traduireTexte };
 
   /* === DEV-60 : attributs placeholder / title / aria-label === */
+  var MEMA = {}, attrNb = 0;
   function traduireAttributs() {
-    var l = langue();
+    var l = langue(); attrNb = 0;
     TABLE = TABLE || table();
     if (!TABLE) return;
-    ['placeholder', 'title', 'aria-label'].forEach(function (attr) {
+    ['placeholder', 'title', 'aria-label', 'alt'].forEach(function (attr) {
+      var memo = MEMA[attr] = MEMA[attr] || new WeakMap();
       document.querySelectorAll('[' + attr + ']').forEach(function (el) {
-        var origKey = 'data-orig-' + attr;
-        var orig = el.getAttribute(origKey);
-        var cur = el.getAttribute(attr);
-        if (!orig && cur) { orig = cur.trim(); el.setAttribute(origKey, orig); }
-        if (!orig) return;
-        if (l === 'fr') { el.setAttribute(attr, orig); return; }
-        var cle = TABLE.inverse[orig];
-        if (cle && TABLE.I[l] && TABLE.I[l][cle]) el.setAttribute(attr, TABLE.I[l][cle]);
+        var cur = el.getAttribute(attr), rec = memo.get(el);
+        if (!rec || (cur !== rec.last && cur !== rec.orig)) {   /* nouvelle valeur écrite par l'application */
+          if (!cur || !cur.trim()) return;
+          rec = { orig: cur, last: cur }; memo.set(el, rec);
+        }
+        var o = rec.orig.trim(), cible = cibleDe(o, l);
+        var nouveau = rec.orig.replace(o, function () { return cible; });
+        rec.last = nouveau;
+        if (cur !== nouveau) { el.setAttribute(attr, nouveau); attrNb++; }
       });
     });
   }
-  var origTraduireFn = R.traduction && R.traduction.traduire;
-  if (typeof origTraduireFn === 'function') {
-    R.traduction.traduire = function () {
-      var nb = origTraduireFn.apply(this, arguments);
-      try { traduireAttributs(); } catch (_) {}
-      return nb;
-    };
-  }
-
   R.traduction.traduireMessage = traduireMessage;
   document.addEventListener('DOMContentLoaded', planifier);
   if (document.readyState !== 'loading') planifier();

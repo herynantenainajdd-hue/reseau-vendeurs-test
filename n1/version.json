@@ -1,6 +1,7 @@
 {
-  "version": "3.2.5",
-  "revision": 10,
-  "date": "2026-12-16",
-  "notes": "DEV-31 / DEV-32+ — Socle fédérateur unique (V3.2.5 r25/s032), boîte de réception unifiée (demandes + chat groupe), Audit Pré-Production, Règles d’or DEV-08, menu N°1 épuré (<25 entrées) et résilience hors-ligne renforcée."
+  "version": "3.9.1",
+  "revision": 18,
+  "date": "2026-12-29",
+  "notes": "DEV-101 : masquage automatique de toute mention « Reseau Vendeurs - TEST » / « - TEST » provenant de boutique_settings.nom dans les 4 logiciels (console, vendeurs, boutique, livraison, bons imprimés et messages WhatsApp).",
+  "build": "DEV-101"
 }

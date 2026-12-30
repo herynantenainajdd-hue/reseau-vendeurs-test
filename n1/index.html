@@ -472,7 +472,8 @@ button{min-height:40px}
   charger(LOCAL, function () { charger(CDN, function () { window.__sdkSupabaseAbsent = true; }); });
 })();
 </script>
-</head><body>
+<link rel="stylesheet" href="./theme-dev80.css">
+</head><body data-app="n1">
 <div id="top">
 <header>
   <span class="mark"><svg viewBox="0 0 24 24"><path d="M4 20V14M9.5 20V9M15 20V12M20.5 20V5"/></svg></span>
@@ -2290,7 +2291,7 @@ function pageCSS(fmt){fmt=String(fmt||'A4').toLowerCase();return fmt==='ticket'?
 function printInvHTML(html,fmt){const pa=$('#printArea');pa.innerHTML='<style>'+pageCSS(fmt)+'</style>'+html;['#invdlg','#dlg'].forEach(s=>{const d=$(s);if(d.open)d.close()});
  document.body.classList.add('pinv');const done=()=>{document.body.classList.remove('pinv');window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
  setTimeout(()=>{try{window.print()}catch(e){toast('Impression indisponible ici : utilisez « Télécharger »')}setTimeout(done,1500)},60)}
-function dlInvHTML(iv){const html='<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(iv.no)+' · '+esc(S.inv.name)+'</title><style>body{margin:0;background:#eef0ec;padding:20px}'+invCSS()+pageCSS(S.inv.format)+'@media print{body{background:#fff;padding:0}.inv{box-shadow:none;max-width:none}.noprint{display:none}}</style></head><body><p class="noprint" style="text-align:center;font:14px sans-serif"><button onclick="window.print()" style="padding:10px 18px;font-size:14px;cursor:pointer">Imprimer / Enregistrer en PDF</button></p>'+invHTML(iv)+'</body></html>';DL(new Blob([html],{type:'text/html;charset=utf-8'}),'facture-'+iv.no+'.html');toast('Facture '+iv.no+' téléchargée')}
+function dlInvHTML(iv){const html='<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>'+esc(iv.no)+' · '+esc(S.inv.name)+'</title><style>body{margin:0;background:#eef0ec;padding:20px}'+invCSS()+pageCSS(S.inv.format)+'@media print{body{background:#fff;padding:0}.inv{box-shadow:none;max-width:none}.noprint{display:none}}</style></head><body><p class="noprint" style="text-align:center;font:14px sans-serif"><button onclick="window.print()" style="padding:10px 18px;font-size:14px;cursor:pointer">Imprimer / Enregistrer en PDF</button></p>'+invHTML(iv)+'</body></html>';DL(new Blob([html],{type:'text/html;charset=utf-8'}),'facture-'+iv.no+'.html');toast('Facture '+iv.no+' téléchargée')}
 function fitInv(box){if(!box)return;const inv=box.querySelector('.inv');if(!inv)return;inv.style.zoom='';const nat=inv.classList.contains('ticket')?302:inv.classList.contains('a5')?560:794;inv.style.width=nat+'px';inv.style.maxWidth='none';const w=box.clientWidth-26;if(w>0&&w<nat)inv.style.zoom=(w/nat).toFixed(3);else inv.style.width=''}
 function openInv(id){const iv=invById(id);if(!iv){toast('Facture introuvable');return}const d=$('#invdlg'),rest=invRest(iv);
  d.innerHTML='<div class="dh"><div><b>'+esc(iv.no)+'</b> · '+esc(iv.clientName)+' '+stPill(iv)+'</div><div style="display:flex;gap:6px;flex-wrap:wrap">'
@@ -3838,6 +3839,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script src="./qrcode.js"></script>
 <script src="./v323-reseau.js"></script>
 <script src="./v325-pont.js"></script>
+<script src="./v80-sante-systeme.js"></script>
 <script src="./v326-demandes.js"></script>
 <script src="./v327-studio-messages.js"></script>
 <script src="./v327-commandes-boutique.js"></script>
@@ -3867,4 +3869,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script src="./i18n-n1.js"></script>
 <script src="./messages-n1.js"></script>
 <script src="./traduction.js"></script>
+<script src="./langues-auto.js"></script>
+<script src="./theme-sync.js"></script>
+<script src="./idees-banque-data.js"></script>
+<script src="./idees-banque.js"></script>
+<script src="./fonctions-600-data.js"></script>
+<script src="./fonctions-600.js"></script>
+<script src="./adaptateur-donnees.js"></script>
+<script src="./missions-autonomes.js"></script>
 </body></html>

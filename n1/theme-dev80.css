@@ -1,0 +1,214 @@
+/* ======================================================================
+   DEV-80 — Couche de finition visuelle COMMUNE aux 4 logiciels
+   Principe : additive. Les règles génériques utilisent :where() (spécificité nulle) pour ne JAMAIS écraser
+   le style propre à un logiciel ; seuls quelques correctifs ciblés (identifiés au navigateur) utilisent des
+   sélecteurs normaux. Les couleurs viennent des variables de chaque logiciel (--ac / --blue) : clair et sombre OK.
+   Fichier partagé : source unique 01-…/theme-dev80.css, copié par 08-Outils/synchroniser-et-verifier.mjs.
+   ====================================================================== */
+
+/* --- Confort de lecture et de navigation (tous logiciels) --- */
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+::selection { background: var(--ac-soft, var(--blue-soft, #dbe7ff)); }
+* { scrollbar-width: thin; scrollbar-color: var(--line, var(--bd, #c5cbd6)) transparent; }
+
+/* --- Accessibilité : un anneau de focus net au clavier, jamais à la souris / au toucher --- */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--ac, var(--blue, #1560e8));
+  outline-offset: 2px;
+}
+
+/* --- Interactions douces --- */
+:where(button, .btn, .mini, .chip, .pill, a) {
+  transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .1s ease, opacity .15s ease;
+}
+:where(button, .btn):active:not(:disabled) { transform: scale(.97); }
+:where(button, .btn):disabled { cursor: not-allowed; }
+@media (hover: hover) {
+  :where(.card, .pc, .kpi, .box):hover { box-shadow: 0 8px 22px rgba(0, 0, 0, .09); }
+}
+
+/* --- Montants alignés (chiffres de largeur égale) --- */
+:where(.kpi b, .totbox, td.num, .money, .amount, .v80-val) { font-variant-numeric: tabular-nums; }
+
+/* --- Respect des personnes sensibles aux animations --- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* ======================================================================
+   Console N°1 (correctifs mesurés dans un vrai navigateur à 390 px)
+   ====================================================================== */
+/* Les montants ne se cassent plus sur trois lignes : police proportionnelle, une seule ligne, taille adaptée */
+.kpis .kpi b, .kpis .kpi b.mono { white-space: nowrap; font-family: inherit; font-weight: 700; letter-spacing: -.01em; }
+/* !important : certains écrans fixent leurs colonnes en style direct */
+@media (max-width: 480px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .kpis .kpi b, .kpis .kpi b.mono { font-size: clamp(.8rem, 4.8vw, 1.3rem) !important; }
+}
+.kpis .kpi span { line-height: 1.25; }
+/* Le titre de l'application passe à la ligne au lieu d'être tronqué (« Marketing Automatiq… ») */
+#top .brand h1 { white-space: normal; line-height: 1.1; }
+/* Les boutons flottants ne masquent plus la fin de page ni l'écran de verrouillage */
+body:has(#ma-cmd-n3-fab) { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); }
+body:has(#lkT) #ma-cmd-n3-fab, body:has(#lkT) #mkt-v55-install { display: none !important; }
+#mkt-v55-install { font-size: .78rem; padding: 6px 11px; opacity: .94; box-shadow: 0 3px 10px rgba(0, 0, 0, .14); }
+#ma-cmd-n3-fab { box-shadow: 0 8px 20px rgba(24, 119, 242, .32); }
+
+/* ======================================================================
+   Livreur N°4 : le texte technique cède la place à l'essentiel
+   ====================================================================== */
+.login-box { box-shadow: 0 12px 34px rgba(10, 58, 156, .09); }
+.login-box .note { font-size: .8rem; opacity: .82; }
+
+/* ======================================================================
+   Boutique N°3 : respiration des cartes et des images
+   ====================================================================== */
+.hero { overflow: hidden; }
+
+/* ======================================================================
+   DEV-85 — Positionnement unifié des boutons flottants partagés
+   (💡 idées · 🧩 fonctions · 🤖 missions). À droite, au-dessus des barres
+   basses / du bouton WhatsApp N3, empilés sans chevauchement.
+   ====================================================================== */
+html #ib-fab, html #f600-fab, html #mis-fab {
+  left: auto !important;
+  right: 14px !important;
+}
+html #ib-fab   { bottom: calc(86px + env(safe-area-inset-bottom, 0px)) !important; }
+html #f600-fab { bottom: calc(148px + env(safe-area-inset-bottom, 0px)) !important; }
+html #mis-fab  { bottom: calc(210px + env(safe-area-inset-bottom, 0px)) !important; }
+@media (max-width: 640px) {
+  html #ib-fab, html #f600-fab, html #mis-fab { width: 48px; height: 48px; font-size: 20px; }
+  html #ib-fab   { bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important; }
+  html #f600-fab { bottom: calc(138px + env(safe-area-inset-bottom, 0px)) !important; }
+  html #mis-fab  { bottom: calc(196px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+
+/* ======================================================================
+   DEV-85 — Mode Nuit des panneaux partagés (idées / fonctions / missions)
+   Ciblé sur data-theme ET data-th (N1 utilise data-th).
+   ====================================================================== */
+html[data-theme="dark"], html[data-th="dark"] { color-scheme: dark; }
+
+html[data-theme="dark"] .ib-overlay,
+html[data-th="dark"] .ib-overlay,
+html[data-theme="dark"] .f600-ov,
+html[data-th="dark"] .f600-ov,
+html[data-theme="dark"] .mis-ov,
+html[data-th="dark"] .mis-ov { background: rgba(0, 0, 0, .66); }
+
+html[data-theme="dark"] .ib-modal, html[data-th="dark"] .ib-modal,
+html[data-theme="dark"] .f600-modal, html[data-th="dark"] .f600-modal,
+html[data-theme="dark"] .mis-modal, html[data-th="dark"] .mis-modal {
+  background: #0c1411; color: #e7efe9; border: 1px solid #22312a;
+}
+html[data-theme="dark"] .ib-head, html[data-th="dark"] .ib-head,
+html[data-theme="dark"] .f600-head, html[data-th="dark"] .f600-head,
+html[data-theme="dark"] .mis-head, html[data-th="dark"] .mis-head { color: #fff; }
+
+/* Idées */
+html[data-theme="dark"] .ib-tab, html[data-th="dark"] .ib-tab,
+html[data-theme="dark"] .f600-tab, html[data-th="dark"] .f600-tab {
+  background: #16221d; border-color: #2a3a33; color: #d7e4dd;
+}
+html[data-theme="dark"] .ib-tab.on, html[data-th="dark"] .ib-tab.on,
+html[data-theme="dark"] .f600-tab.on, html[data-th="dark"] .f600-tab.on {
+  background: #0d6b4f; border-color: #0d6b4f; color: #fff;
+}
+html[data-theme="dark"] .ib-filters input, html[data-th="dark"] .ib-filters input,
+html[data-theme="dark"] .ib-filters select, html[data-th="dark"] .ib-filters select,
+html[data-theme="dark"] .f600-filters input, html[data-th="dark"] .f600-filters input,
+html[data-theme="dark"] .f600-filters select, html[data-th="dark"] .f600-filters select,
+html[data-theme="dark"] .f600-json, html[data-th="dark"] .f600-json,
+html[data-theme="dark"] .mis-plan input, html[data-th="dark"] .mis-plan input,
+html[data-theme="dark"] .mis-plan select, html[data-th="dark"] .mis-plan select,
+html[data-theme="dark"] .ib-stat, html[data-th="dark"] .ib-stat {
+  background: #0f1a16; border-color: #2a3a33; color: #e7efe9;
+}
+html[data-theme="dark"] .ib-meta, html[data-th="dark"] .ib-meta,
+html[data-theme="dark"] .f600-meta, html[data-th="dark"] .f600-meta,
+html[data-theme="dark"] .ib-effort, html[data-th="dark"] .ib-effort,
+html[data-theme="dark"] .f600-code, html[data-th="dark"] .f600-code,
+html[data-theme="dark"] .mis-meta, html[data-th="dark"] .mis-meta { color: #93a79d; }
+html[data-theme="dark"] .ib-card, html[data-th="dark"] .ib-card,
+html[data-theme="dark"] .f600-card, html[data-th="dark"] .f600-card,
+html[data-theme="dark"] .mis-card, html[data-th="dark"] .mis-card,
+html[data-theme="dark"] .f600-stat, html[data-th="dark"] .f600-stat,
+html[data-theme="dark"] .mis-kpi, html[data-th="dark"] .mis-kpi {
+  background: #14201b; border-color: #24332c;
+}
+html[data-theme="dark"] .ib-card h4, html[data-th="dark"] .ib-card h4,
+html[data-theme="dark"] .f600-card h4, html[data-th="dark"] .f600-card h4,
+html[data-theme="dark"] .mis-card h4, html[data-th="dark"] .mis-card h4,
+html[data-theme="dark"] .mis-hist h4, html[data-th="dark"] .mis-hist h4 { color: #eef5f0; }
+html[data-theme="dark"] .ib-card p, html[data-th="dark"] .ib-card p,
+html[data-theme="dark"] .mis-card p, html[data-th="dark"] .mis-card p,
+html[data-theme="dark"] .mis-hist li, html[data-th="dark"] .mis-hist li { color: #b3c4bb; }
+html[data-theme="dark"] .ib-cat, html[data-th="dark"] .ib-cat,
+html[data-theme="dark"] .f600-cat, html[data-th="dark"] .f600-cat { background: #1d2b25; color: #b7c9c0; }
+html[data-theme="dark"] .ib-h, html[data-th="dark"] .ib-h { background: #3a1d1a; color: #fca5a5; }
+html[data-theme="dark"] .ib-m, html[data-th="dark"] .ib-m { background: #3a2f16; color: #fcd34d; }
+html[data-theme="dark"] .ib-l, html[data-th="dark"] .ib-l { background: #14352a; color: #86efac; }
+html[data-theme="dark"] .ib-empty, html[data-th="dark"] .ib-empty,
+html[data-theme="dark"] .f600-empty, html[data-th="dark"] .f600-empty { color: #8aa096; }
+html[data-theme="dark"] .f600-op, html[data-th="dark"] .f600-op { background: #1e2a4a; color: #c7d2fe; }
+html[data-theme="dark"] .f600-testall, html[data-th="dark"] .f600-testall {
+  background: transparent; color: #93c5fd; border-color: #3b5bdb;
+}
+.f600-head { flex-wrap: wrap; gap: 8px; }
+#f600-overview { white-space: nowrap; flex: 0 0 auto; }
+html[data-theme="dark"] .f600-stat b, html[data-th="dark"] .f600-stat b { color: #7dd3fc; }
+html[data-theme="dark"] .f600-stat span, html[data-th="dark"] .f600-stat span,
+html[data-theme="dark"] .mis-kpi span, html[data-th="dark"] .mis-kpi span { color: #93a79d; }
+
+/* Missions */
+html[data-theme="dark"] .mis-bar, html[data-th="dark"] .mis-bar { background: #1d2b25; }
+html[data-theme="dark"] .mis-btn.ghost, html[data-th="dark"] .mis-btn.ghost { background: #14352d; color: #5eead4; }
+html[data-theme="dark"] .mis-btn.danger, html[data-th="dark"] .mis-btn.danger { background: #3a1d1a; color: #fca5a5; }
+html[data-theme="dark"] .mis-hist li, html[data-th="dark"] .mis-hist li { border-bottom-color: #22312a; }
+html[data-theme="dark"] .mis-ok, html[data-th="dark"] .mis-ok { color: #86efac; }
+html[data-theme="dark"] .mis-err, html[data-th="dark"] .mis-err { color: #fca5a5; }
+html[data-theme="dark"] .mis-sl, html[data-th="dark"] .mis-sl { background: #3a4a44; }
+
+/* ======================================================================
+   DEV-85 — Responsive : tableaux et grilles sur petits écrans
+   ====================================================================== */
+@media (max-width: 760px) {
+  .ib-modal, .f600-modal, .mis-modal { margin: 6px !important; max-height: 96vh !important; border-radius: 14px; }
+  .ib-grid, .f600-grid, .mis-grid { grid-template-columns: 1fr !important; }
+  .f600-stats, .mis-obj { grid-template-columns: repeat(2, 1fr) !important; }
+  .f600-filters, .mis-plan { grid-template-columns: 1fr !important; }
+  .ib-filters { grid-template-columns: 1fr !important; }
+  /* les tableaux larges déjà wrappés défilent ; on ne force pas display:block
+     sur les tables (factures/impression) pour ne pas casser la mise en page. */
+  .tbl, .table-wrap, .scroll-x { -webkit-overflow-scrolling: touch; }
+}
+@media (min-width: 761px) and (max-width: 1024px) {
+  .ib-grid, .f600-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+}
+
+/* ======================================================================
+   DEV-87 — Rapport intelligent (adaptateur-donnees.js)
+   ====================================================================== */
+html[data-theme="dark"] .dr-modal, html[data-th="dark"] .dr-modal {
+  background: #0c1411; color: #e7efe9; border-color: #22312a;
+}
+html[data-theme="dark"] .dr-src, html[data-th="dark"] .dr-src { color: #93a79d; }
+html[data-theme="dark"] .dr-kpi, html[data-th="dark"] .dr-kpi,
+html[data-theme="dark"] .dr-an, html[data-th="dark"] .dr-an,
+html[data-theme="dark"] .dr-alerte, html[data-th="dark"] .dr-alerte {
+  background: #14201b; border-color: #24332c; color: #e7efe9;
+}
+html[data-theme="dark"] .dr-kpi b, html[data-th="dark"] .dr-kpi b { color: #5eead4; }
+html[data-theme="dark"] .dr-kpi span, html[data-th="dark"] .dr-kpi span { color: #93a79d; }
+html[data-theme="dark"] .dr-alerte.critique, html[data-th="dark"] .dr-alerte.critique { background: #3a1d1a; border-color: #5a2a26; color: #fca5a5; }
+html[data-theme="dark"] .dr-alerte.attention, html[data-th="dark"] .dr-alerte.attention { background: #3a2f16; border-color: #5a4a1f; color: #fcd34d; }
+html[data-theme="dark"] .dr-alerte.info, html[data-th="dark"] .dr-alerte.info { background: #16294a; border-color: #24406e; color: #a9c8ff; }
+html[data-theme="dark"] .dr-btn.ghost, html[data-th="dark"] .dr-btn.ghost { background: transparent; color: #5eead4; border-color: #0d6b4f; }
+@media (max-width: 640px) {
+  #dr-fab { left: 12px; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); padding: 0 14px; }
+  #dr-fab span { display: none; }
+  #dr-fab { width: 48px; padding: 0; justify-content: center; font-size: 19px; }
+}

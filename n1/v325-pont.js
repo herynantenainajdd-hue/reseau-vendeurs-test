@@ -1,3 +1,4 @@
+function __nettoyerNomReseauTest(s){return String(s||'').replace(/r[eé]seau\s+vendeurs?\s*[–—-]?\s*test\s*[·•–—-]?\s*/gi,'').replace(/\s*[–—-]\s*test\b/gi,'').replace(/^[\s·•–—-]+|[\s·•–—-]+$/g,'').trim();}
 /* Marketing Automatique — V3.2.5 / espace « Liaison N°1 ⇄ N°2 / N°3 / N°4 » (DEV-31 / DEV-51)
    Un seul centre de commande divisé en 3 onglets distincts :
    - Onglet 1 : N°1 ⇄ N°2 (Vendeurs terrain) — intact.
@@ -401,7 +402,7 @@
       '</div>';
 
     var diagN3 = [
-      [!!tables.boutique_settings, 'Paramètres boutique (boutique_settings)', st.nom ? 'Identité active : ' + st.nom : 'Table détectée ; vérifiez les coordonnées dans Réglages.'],
+      [!!tables.boutique_settings, 'Paramètres boutique (boutique_settings)', (function(n){return n ? 'Identité active : ' + n : 'Table détectée ; vérifiez les coordonnées dans Réglages.';})(__nettoyerNomReseauTest(st.nom))],
       [publiees.length > 0, publiees.length + ' variante(s) avec prix public P1', publiees.length ? 'Catalogue visible dans la Boutique N°3.' : 'Publiez au moins un prix P1 pour alimenter la boutique.'],
       [!!tables.boutique_orders, 'Commandes en ligne (boutique_orders)', (n3.orders_total || 0) + ' commande(s) enregistrée(s) · CA ' + C(N(n3.ca_total || 0))],
       [N(n3.zones_active || 0) > 0, (n3.zones_active || 0) + ' zone(s) de livraison active(s)', N(n3.zones_active || 0) > 0 ? 'Les frais de livraison s’appliquent côté client.' : 'Activez au moins une zone de livraison (migration 038/039).'],
@@ -716,24 +717,87 @@
     return '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="mini" data-p323="pont-alert-reload">Actualiser les alertes</button><button class="mini" data-p323="pont-alert-auto">⚡ Générer les alertes auto (052)</button><button class="mini" data-p323="pont-rls-audit">' + (RLSA.busy ? 'Audit en cours…' : '🛡️ Audit RLS global (052)') + '</button></div>' + rows + rlsHtml;
   }
 
+
+  function blocLanguesDispatch() {
+    var LA = window.LANGUES_AUTO;
+    var acks = (LA && LA.lireAcks) ? LA.lireAcks() : {};
+    var curLang = document.documentElement.getAttribute('data-langue') || 'fr';
+    var notifOn = (LA && LA.notifActif) ? LA.notifActif() : true;
+    var noms = {
+      n1: 'Logiciel N°1 (Console)',
+      n2: 'Logiciel N°2 (Vendeurs)',
+      n3: 'Logiciel N°3 (Boutique)',
+      n4: 'Logiciel N°4 (Livraison)'
+    };
+    var stBadge = function (st) {
+      if (st === 'pret') return '<span class="pont-badge pont-ok">Téléchargé ✓</span>';
+      if (st === 'telechargement') return '<span class="pont-badge pont-warn">Téléchargement…</span>';
+      if (st === 'en_attente' || st === 'hors_ligne') return '<span class="pont-badge pont-warn">En file (arrière-plan)</span>';
+      if (st === 'erreur') return '<span class="pont-badge pont-ko">Erreur</span>';
+      return '<span class="pont-badge">—</span>';
+    };
+    var rows = ['n1', 'n2', 'n3', 'n4'].map(function (k) {
+      var a = acks[k] || {};
+      var det = a.detail ? E(a.detail) : 'Prêt à recevoir la commande';
+      if (a.bytes) det += ' · ' + Math.max(1, Math.round(a.bytes / 1024)) + ' Ko';
+      return '<tr><td><b>' + noms[k] + '</b></td><td>' + stBadge(a.status) + '</td><td>' + E((a.lang || '—').toUpperCase()) + '</td><td>' + (a.notif === true ? 'Actives' : (a.notif === false ? 'Coupées' : '—')) + '</td><td>' + det + '</td><td>' + dateFr(a.ts) + '</td></tr>';
+    }).join('');
+    var corps =
+      '<p class="sub">Seul le <b>Logiciel N°1</b> détient le pilotage des langues et notifications. En un clic, la commande se divise sur les 4 logiciels : chaque logiciel télécharge directement son propre paquet dans son cache dédié (sans utiliser <code>localStorage</code>).</p>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0">' +
+        '<label style="display:flex;gap:6px;align-items:center"><b>Langue</b> <select id="pontLangSel" style="padding:6px 10px;border-radius:8px;border:1px solid var(--line,#cbd5e1)">' +
+          '<option value="fr"' + (curLang === 'fr' ? ' selected' : '') + '>Français (FR)</option>' +
+          '<option value="mg"' + (curLang === 'mg' ? ' selected' : '') + '>Malagasy (MG)</option>' +
+          '<option value="en"' + (curLang === 'en' ? ' selected' : '') + '>English (EN)</option>' +
+        '</select></label>' +
+        '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="pontNotifChk"' + (notifOn ? ' checked' : '') + '> Notifications actives</label>' +
+        '<button type="button" class="btn" data-p323="pont-dispatch-lang">🚀 Distribuer &amp; télécharger sur les 4 logiciels</button>' +
+      '</div>' +
+      '<div class="pont-table-wrap"><table class="pont-table"><thead><tr><th>Logiciel</th><th>Statut</th><th>Langue</th><th>Notifications</th><th>Détail</th><th>Mise à jour</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    return card('🌐 Langues &amp; Notifications — Pilote unique N°1 → N°1 / N°2 / N°3 / N°4', corps);
+  }
+
   function vue() {
     var Rn = M.reseau;
     if (!Rn) return card('Liaison indisponible', '<p class="sub">Le module de la console réseau n’a pas pu se charger. Rechargez la page.</p>');
-    if (!Rn.connecte()) return vueHorsLigne();
+    if (!Rn.connecte()) return vueHorsLigne() + blocLanguesDispatch();
     var R = Rn.etat();
     R.cfgNom = Rn.nom ? Rn.nom() : '';
     if (!R.loaded && !R.busy) setTimeout(function () { Rn.charger(false); }, 0);
-    if (ongletActif === 'n3') return corpsN3(R);
-    if (ongletActif === 'n4') return corpsN4(R);
-    return corpsN2(R);
+    if (ongletActif === 'n3') return corpsN3(R) + blocLanguesDispatch();
+    if (ongletActif === 'n4') return corpsN4(R) + blocLanguesDispatch();
+    return corpsN2(R) + blocLanguesDispatch();
   }
 
   M.reg('p323-pont', vue, 'Liaison N°1 ⇄ N°2 / N°3 / N°4');
 
   window.addEventListener('click', function (ev) {
-    var b = ev.target && ev.target.closest ? ev.target.closest('[data-p323="pont-reload"],[data-p323="pont-ext-reload"],[data-p323="pont-canal"],[data-p323="pont-log-test"],[data-p323="pont-save-n3"],[data-p323="pont-z-add"],[data-p323="pont-z-toggle"],[data-p323="pont-z-del"],[data-p323="pont-cpn-add"],[data-p323="pont-cpn-toggle"],[data-p323="pont-cpn-del"],[data-p323="pont-cpn-reload"],[data-p323="pont-health-run"],[data-p323="pont-fraud-scan"],[data-p323="pont-alert-reload"],[data-p323="pont-alert-resolve"],[data-p323="pont-alert-auto"],[data-p323="pont-rls-audit"],[data-p323="pont-export-snap"],[data-p323="pont-ship-thr-save"],[data-p323="pont-ready-054"],[data-p323="pont-tier-save"],[data-p323="pont-onglet"],[data-p323="pont-copier"],[data-p323="pont-maj-pwa"],[data-p323="pont-publier-031"]') : null;
+    var b = ev.target && ev.target.closest ? ev.target.closest('[data-p323="pont-reload"],[data-p323="pont-ext-reload"],[data-p323="pont-canal"],[data-p323="pont-log-test"],[data-p323="pont-save-n3"],[data-p323="pont-z-add"],[data-p323="pont-z-toggle"],[data-p323="pont-z-del"],[data-p323="pont-cpn-add"],[data-p323="pont-cpn-toggle"],[data-p323="pont-cpn-del"],[data-p323="pont-cpn-reload"],[data-p323="pont-health-run"],[data-p323="pont-fraud-scan"],[data-p323="pont-alert-reload"],[data-p323="pont-alert-resolve"],[data-p323="pont-alert-auto"],[data-p323="pont-rls-audit"],[data-p323="pont-export-snap"],[data-p323="pont-ship-thr-save"],[data-p323="pont-ready-054"],[data-p323="pont-tier-save"],[data-p323="pont-onglet"],[data-p323="pont-copier"],[data-p323="pont-maj-pwa"],[data-p323="pont-publier-031"],[data-p323="pont-dispatch-lang"]') : null;
     if (!b) return;
     var act = b.getAttribute('data-p323');
+
+    if (act === 'pont-dispatch-lang') {
+      ev.preventDefault();
+      var selEl = document.getElementById('pontLangSel');
+      var chkEl = document.getElementById('pontNotifChk');
+      var lang = selEl ? selEl.value : 'fr';
+      var notifOn = chkEl ? !!chkEl.checked : true;
+      if (window.LANGUES_AUTO && typeof window.LANGUES_AUTO.commanderTout === 'function') {
+        b.disabled = true;
+        b.textContent = '⏳ Distribution en cours (N°1, N°2, N°3, N°4)…';
+        window.LANGUES_AUTO.commanderTout({ lang: lang, notif: notifOn }).then(function () {
+          b.disabled = false;
+          if (M.toast) M.toast('Commande répartie et téléchargement lancé sur les 4 logiciels ✓');
+          reRender();
+        }).catch(function () {
+          b.disabled = false;
+          reRender();
+        });
+      } else if (M.toast) {
+        M.toast('Module langues indisponible.');
+      }
+      return;
+    }
 
     if (act === 'pont-canal') {
       ev.preventDefault();
