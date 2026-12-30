@@ -17,6 +17,149 @@
   var SCRIPT = document.currentScript && document.currentScript.src, BASE;
   try { BASE = new URL('langues/', SCRIPT || location.href).href; } catch (e) { BASE = 'langues/'; }
   var CACHE = 'langues-packs-v1', LANGS = ['fr', 'mg', 'en'];
+  function appCourante() {
+    var b = document.body && document.body.getAttribute('data-app');
+    if (b === 'n1' || b === 'n2' || b === 'n3' || b === 'n4') return b;
+    var p = (location.pathname || '').toLowerCase();
+    if (p.indexOf('/n1/') >= 0 || p.indexOf('logiciel-1') >= 0 || window.MA323) return 'n1';
+    if (p.indexOf('/boutique/') >= 0 || p.indexOf('logiciel-3') >= 0) return 'n3';
+    if (p.indexOf('/livreur/') >= 0 || p.indexOf('logiciel-4') >= 0) return 'n4';
+    return 'n2';
+  }
+  function estN1() { return appCourante() === 'n1'; }
+  var BC_NAME = 'socle_dev94_lang';
+  var _bc = null;
+  var _acksMem = {};
+  try { if (typeof BroadcastChannel === 'function') _bc = new BroadcastChannel(BC_NAME); } catch (e) { _bc = null; }
+  function cacheNomApp(app) { return CACHE + '-' + (app || appCourante()); }
+  function metaKeyUrl(app) { return new URL('__v94_lang_meta_' + app + '.json', BASE).href; }
+  function sauverMetaCache(app, payload) {
+    _acksMem[app] = payload;
+    if (!('caches' in window)) return Promise.resolve(payload);
+    return caches.open(cacheNomApp(app)).then(function (ca) {
+      return ca.put(metaKeyUrl(app), new Response(JSON.stringify(payload), {
+        headers: { 'Content-Type': 'application/json' }
+      }));
+    }).then(function () { return payload; }).catch(function () { return payload; });
+  }
+  function lireMetaCache(app) {
+    if (!('caches' in window)) return Promise.resolve(_acksMem[app] || null);
+    return caches.open(cacheNomApp(app)).then(function (ca) {
+      return ca.match(metaKeyUrl(app));
+    }).then(function (res) {
+      if (!res) return _acksMem[app] || null;
+      return res.json().then(function (d) { _acksMem[app] = d; return d; });
+    }).catch(function () { return _acksMem[app] || null; });
+  }
+  function publierAck(app, data) {
+    var payload = Object.assign({ app: app, ts: Date.now() }, data || {});
+    _acksMem[app] = payload;
+    sauverMetaCache(app, payload);
+    try { if (_bc) _bc.postMessage({ type: 'ack', payload: payload }); } catch (e) {}
+    prevenir();
+    return payload;
+  }
+  function lireAcks() {
+    var out = {};
+    ['n1', 'n2', 'n3', 'n4'].forEach(function (a) {
+      if (_acksMem[a]) out[a] = _acksMem[a];
+    });
+    return out;
+  }
+  function chargerAcksCache() {
+    return Promise.all(['n1', 'n2', 'n3', 'n4'].map(function (a) {
+      return lireMetaCache(a);
+    })).then(function () { prevenir(); return lireAcks(); });
+  }
+  function appliquerLangueLocale(lang) {
+    if (!lang || LANGS.indexOf(lang) < 0) return;
+    try { document.documentElement.setAttribute('data-langue', lang); } catch (e) {}
+    try { document.documentElement.setAttribute('lang', lang); } catch (e) {}
+    var app = appCourante();
+    try {
+      if (app === 'n2' && window.RESEAU && window.RESEAU.ui && typeof window.RESEAU.ui.appliquerLangue === 'function') {
+        window.RESEAU.ui.appliquerLangue(lang);
+      }
+    } catch (e) {}
+    try {
+      window.dispatchEvent(new CustomEvent('v80-lang-cmd', { detail: { lang: lang, app: app } }));
+    } catch (e) {}
+  }
+  function telechargerDirectPourApp(app, baseUrl, cmd) {
+    var lang = (cmd.lang && LANGS.indexOf(cmd.lang) >= 0) ? cmd.lang : 'fr';
+    var notifOn = !!cmd.notif;
+    publierAck(app, { id: cmd.id, lang: lang, notif: notifOn, status: 'telechargement', mode: 'direct-cache' });
+    if (!navigator.onLine) {
+      return Promise.resolve(publierAck(app, { id: cmd.id, lang: lang, notif: notifOn, status: 'hors_ligne', detail: 'Hors ligne (aucun stockage local utilisé)' }));
+    }
+    return fetch(baseUrl + 'manifeste.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (m) {
+      var pack = (m && m.packs && m.packs[lang]) ? m.packs[lang] : null;
+      var packFile = (pack && pack.file) ? pack.file : ('pack-' + lang + '.json');
+      var packUrl = baseUrl + packFile;
+      return fetch(packUrl + '?t=' + Date.now(), { cache: 'no-store' }).then(function (pr) {
+        if (!pr.ok) throw new Error('Pack HTTP ' + pr.status);
+        return pr.text().then(function (txt) {
+          var putPromise = ('caches' in window)
+            ? caches.open(cacheNomApp(app)).then(function (ca) {
+                return ca.put(packUrl, new Response(txt, { headers: { 'Content-Type': 'application/json' } }));
+              })
+            : Promise.resolve();
+          return putPromise.then(function () {
+            if (app === appCourante()) {
+              appliquerLangueLocale(lang);
+              try { if (window.TRADUCTION && typeof window.TRADUCTION.recharger === 'function') window.TRADUCTION.recharger(); } catch (e) {}
+              try { if (window.RESEAU && window.RESEAU.traduction && typeof window.RESEAU.traduction.recharger === 'function') window.RESEAU.traduction.recharger(); } catch (e) {}
+            }
+            return publierAck(app, {
+              id: cmd.id,
+              lang: lang,
+              notif: notifOn,
+              status: 'pret',
+              version: (pack && pack.version) || '1',
+              bytes: txt.length,
+              detail: 'Téléchargé directement dans ' + app.toUpperCase() + ' (cache ' + cacheNomApp(app) + ')'
+            });
+          });
+        });
+      });
+    }).catch(function (err) {
+      return publierAck(app, {
+        id: cmd.id,
+        lang: lang,
+        notif: notifOn,
+        status: 'en_attente',
+        detail: 'Chemin ' + app.toUpperCase() + ' non joignable ici — se téléchargera dans ' + app.toUpperCase() + ' (' + ((err && err.message) || 'offline') + ')'
+      });
+    });
+  }
+  function executerCommandeApp(cmd) {
+    if (!cmd || !cmd.id) return Promise.resolve(null);
+    return telechargerDirectPourApp(appCourante(), BASE, cmd);
+  }
+  function commanderTout(opts) {
+    var lang = (opts && opts.lang && LANGS.indexOf(opts.lang) >= 0) ? opts.lang : (document.documentElement.getAttribute('data-langue') || 'fr');
+    var notifOn = opts && typeof opts.notif === 'boolean' ? opts.notif : notifActif();
+    var cmd = { id: 'cmd-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), lang: lang, notif: notifOn, ts: Date.now(), targets: ['n1', 'n2', 'n3', 'n4'] };
+    try { if (_bc) _bc.postMessage({ type: 'cmd', payload: cmd }); } catch (e) {}
+    var urls = {
+      n1: BASE,
+      n2: new URL('../langues/', location.href).href,
+      n3: new URL('../boutique/langues/', location.href).href,
+      n4: new URL('../livreur/langues/', location.href).href
+    };
+    return Promise.all([
+      telechargerDirectPourApp('n1', urls.n1, cmd),
+      telechargerDirectPourApp('n2', urls.n2, cmd),
+      telechargerDirectPourApp('n3', urls.n3, cmd),
+      telechargerDirectPourApp('n4', urls.n4, cmd)
+    ]).then(function () {
+      if (notifOn) notifier('✓ Langues & notifications', 'Paquets téléchargés directement dans N°1, N°2, N°3 et N°4 (' + lang.toUpperCase() + ').', { tag: 'v80-dispatch', vue: 'p323-pont' });
+      return { cmd: cmd, acks: lireAcks() };
+    });
+  }
   var NOMS = { fr: 'Français', mg: 'Malagasy', en: 'English' };
   var K = { auto: 'v80_langues_auto', inst: 'v80_langues_installees', notif: 'v80_notif', verif: 'v80_langues_verif', push: 'v80_push' };
   /* Clé publique VAPID (Web Push). La clé privée reste côté serveur (Edge Function). */
@@ -345,6 +488,7 @@
   }
   var fond = null;
   function ouvrir() {
+    if (!estN1()) return;
     if (fond) return;
     fond = document.createElement('div'); fond.id = 'v80l-fond'; fond.setAttribute('role', 'dialog'); fond.setAttribute('aria-modal', 'true');
     fond.innerHTML = '<div class="v80l-fen"><div data-v80l-corps></div><button type="button" class="v80l-btn" data-v80l="fermer">Fermer</button></div>';
@@ -394,6 +538,11 @@
 
   /* ---------- bouton 🌐 près du sélecteur de langue (logiciels N°2, N°3, N°4) ---------- */
   function monterBouton() {
+    if (!estN1()) {
+      var oldB = document.getElementById('v80l-btn');
+      if (oldB) oldB.remove();
+      return true;
+    }
     if (document.getElementById('v80l-btn')) return true;
     var cible = document.getElementById('langSel'), n2 = document.getElementById('b-theme'), ref = cible || n2; if (!ref || !ref.parentNode) return false;
     var b = document.createElement('button'); b.id = 'v80l-btn'; b.type = 'button'; b.className = 'v80l-bouton'; b.setAttribute('data-v80l', 'ouvrir');
@@ -413,6 +562,8 @@
     panneauHTML: panneauHTML, abonner: function (f) { abonnes.push(f); }, ouvrir: ouvrir, fermer: fermer,
     notifier: notifier, permission: permission, demanderPermission: demanderPermission, notifActif: notifActif,
     installees: function () { return lireJson(K.inst, {}); },
+    commanderTout: commanderTout, lireAcks: lireAcks, chargerAcksCache: chargerAcksCache, estN1: estN1, appCourante: appCourante,
+    executerCommandeApp: executerCommandeApp,
     push: { abonner: pushAbonner, desabonner: pushDesabonner, etat: pushEtat, rafraichir: pushRafraichir }
   };
   window.V80_NOTIF = { notifier: notifier, permission: permission, actif: notifActif, demander: demanderPermission };
@@ -421,8 +572,22 @@
     chargerInstalles().then(function () { setTimeout(function () { verifier(false); }, 3000); });
     window.addEventListener('online', function () { setTimeout(function () { verifier(false); pushRafraichir(); }, 2000); });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) verifier(false); });
-    pushRafraichir();
-    [300, 1200, 3000, 6000].forEach(function (ms) { setTimeout(monterBouton, ms); });
+    chargerAcksCache().then(function () {
+      var myAck = _acksMem[appCourante()];
+      if (!estN1() && myAck && myAck.lang) appliquerLangueLocale(myAck.lang);
+    });
+    if (_bc) {
+      _bc.addEventListener('message', function (ev) {
+        if (!ev || !ev.data) return;
+        if (ev.data.type === 'cmd' && !estN1()) executerCommandeApp(ev.data.payload);
+        if (ev.data.type === 'ack' && ev.data.payload && ev.data.payload.app) {
+          _acksMem[ev.data.payload.app] = ev.data.payload;
+          prevenir();
+        }
+      });
+    }
+    if (estN1()) pushRafraichir();
+    if (estN1()) [300, 1200, 3000, 6000].forEach(function (ms) { setTimeout(monterBouton, ms); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
 })();

@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
 <script type="application/ld+json" id="seo-jsonld">{}</script>
 <style>
-/* === DESIGN SYSTÈME INSPIRÉ DE FACEBOOK (Clair & Sombre) === */
+/* === DESIGN SYSTÈME PRO INSPIRÉ DE JLCPCB (Clair & Sombre) === */
 :root{
  --bg:#f0f2f5;
  --card:#ffffff;
@@ -28,9 +28,9 @@
  --mut:#65676b;
  --bd:#ced0d4;
  --bd-soft:#e4e6eb;
- --blue:#1877f2;
- --blue-soft:#e7f3ff;
- --navy:#1877f2;
+ --blue:#0052cc;
+ --blue-soft:#e6f0ff;
+ --navy:#0b2545;
  --green:#31a24c;
  --red:#f02849;
  --org:#f7b928;
@@ -56,9 +56,9 @@
   --mut:#b0b3b8;
   --bd:#3e4042;
   --bd-soft:#393a3b;
-  --blue:#2d88ff;
-  --blue-soft:rgba(45,136,255,.16);
-  --navy:#2d88ff;
+  --blue:#3b82f6;
+  --blue-soft:rgba(59,130,246,.16);
+  --navy:#3b82f6;
   --green:#31a24c;
   --red:#f3425f;
   --org:#f7b928;
@@ -383,6 +383,10 @@ footer b{color:var(--tx)}
 /* === RESPONSIVE MOBILE ANDROID (comme les captures Facebook) === */
 @media(max-width:760px){
  .fb-top{flex-wrap:wrap;gap:6px;padding:7px 0}
+ .fb-actions{flex-wrap:wrap;justify-content:flex-end;gap:5px;width:100%;max-width:100%}
+ .fb-ico{width:36px;height:36px;font-size:16px}
+ .lang-sel,.cur-sel{padding:4px 8px;height:34px;font-size:11.5px}
+ #auth .btn{padding:6px 11px;font-size:12px;white-space:nowrap}
  .brand b{font-size:19px}
  .brand i{display:none}
  .brand img{height:34px;width:34px}
@@ -412,11 +416,37 @@ footer b{color:var(--tx)}
 @media(max-width:360px){
  .g4,.g2{grid-template-columns:1fr}
 }
-@media print{header,.sync-ribbon,.ov,.fb-sheet-ov,#drawer .btn,.wa-float{display:none!important}}
+@media print{header,.sync-ribbon,.ov,.fb-sheet-ov,#drawer .btn,.wa-float,.no-print,.back,footer{display:none!important}body{background:#fff!important;color:#111!important}.jlc-grid{display:block!important}.jlc-panel{display:none!important}.jlc-summary{box-shadow:none!important;border:1px solid #cbd5e1!important;background:#fff!important;color:#111!important;page-break-inside:avoid}}
+
+/* === DEV-88 : PLATEFORME PRO INSPIRÉE DE JLCPCB === */
+.fb-nav{grid-template-columns:repeat(6,1fr)}
+@media(max-width:760px){.fb-nav{grid-template-columns:repeat(3,1fr)}}
+.jlc-trust{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:12px 0}
+.jlc-trust-it{background:var(--card);border:1px solid var(--bd-soft);border-radius:12px;padding:11px 13px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow)}
+.jlc-trust-it .ic{width:38px;height:38px;border-radius:10px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-size:18px;flex-shrink:0}
+.jlc-trust-it b{display:block;font-size:13px;line-height:1.2}
+.jlc-trust-it small{color:var(--mut);font-size:11.5px}
+.tier-pills{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0}
+.tier-pill{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--blue-soft);color:var(--blue);border:1px solid rgba(0,82,204,.2)}
+.jlc-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(290px,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.jlc-grid{grid-template-columns:1fr}}
+.jlc-panel{background:var(--card);border:1px solid var(--bd-soft);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+.jlc-summary{background:var(--card);border:2px solid var(--blue);border-radius:14px;padding:16px;position:sticky;top:120px;box-shadow:var(--shadow)}
+.jlc-field{margin-bottom:14px}
+.jlc-field label{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin-bottom:6px;text-transform:uppercase;letter-spacing:.3px}
+.jlc-field select,.jlc-field input{width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--bd);background:var(--surf2);color:var(--tx);font-size:14px;font-weight:600}
+.jlc-chips{display:flex;flex-wrap:wrap;gap:7px}
+.jlc-chip{padding:8px 13px;border-radius:8px;background:var(--pill);color:var(--tx);font-size:13px;font-weight:700;border:1.5px solid transparent;transition:all .15s}
+.jlc-chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.jlc-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:13.5px;border-bottom:1px dashed var(--bd-soft)}
+.jlc-row.total{font-size:19px;font-weight:800;color:var(--blue);border-bottom:0;border-top:2px solid var(--bd-soft);padding-top:10px;margin-top:6px}
+.jlc-progress{height:8px;background:var(--pill);border-radius:99px;overflow:hidden;margin:6px 0 4px}
+.jlc-progress>i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--green));transition:width .25s}
+.jlc-meta-badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:99px;background:var(--blue-soft);color:var(--blue)}
 </style>
 <link rel="stylesheet" href="./theme-dev80.css">
 </head>
-<body>
+<body data-app="n3">
 <div class="offline-bar" id="offlineBar">⚠ Hors connexion Internet — certaines actions sont en pause.</div>
 <div class="toast-box" id="toastBox" role="status" aria-live="polite"></div>
 <a id="waFloat" class="wa-float" href="#" target="_blank" rel="noopener noreferrer" aria-label="Contacter sur WhatsApp" hidden>💬</a>
@@ -430,11 +460,6 @@ footer b{color:var(--tx)}
   <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="color:var(--mut);flex-shrink:0"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg><input id="q" type="search" placeholder="Rechercher un produit…" autocomplete="off"></label>
   <div class="fb-actions">
    <select class="cur-sel" id="curSel" aria-label="Devise d'affichage" onchange="setCur(this.value)"><option value="MGA">Ar</option><option value="EUR">€</option><option value="USD">$</option></select>
-   <select class="lang-sel" id="langSel" aria-label="Langue">
-    <option value="fr">FR</option>
-    <option value="mg">MG</option>
-    <option value="en">EN</option>
-   </select>
    <button class="fb-ico" id="themeBtn" onclick="toggleTheme()" title="Mode Jour / Nuit">🌙</button>
    <button class="fb-ico" id="refreshBtn" onclick="actualiserBoutique(true)" title="Actualiser le stock et les prix">↻</button>
    <button class="fb-ico" onclick="toggleCart(1)" aria-label="Panier" title="Mon panier">🛒<span class="fb-badge zero" id="cnt">0</span></button>
@@ -444,13 +469,14 @@ footer b{color:var(--tx)}
  <nav class="fb-nav" aria-label="Navigation boutique">
   <button class="fb-tab" data-nav="" onclick="location.hash=''"><span class="ti">🏠</span><span>Accueil</span></button>
   <button class="fb-tab" data-nav="catalogue" onclick="location.hash='catalogue'"><span class="ti">🛍️</span><span>Catalogue</span></button>
+  <button class="fb-tab" data-nav="devis" onclick="location.hash='devis'"><span class="ti">⚡</span><span>Devis</span></button>
   <button class="fb-tab" data-nav="plus-vendus" onclick="location.hash='plus-vendus'"><span class="ti">🔥</span><span>Populaire</span></button>
   <button class="fb-tab" data-nav="communaute" onclick="location.hash='communaute'" id="btnCom"><span class="ti">💬</span><span>Avis</span></button>
   <button class="fb-tab" data-nav="commandes" onclick="location.hash='commandes'" id="btnOrders"><span class="ti">📦<span class="fb-badge zero" id="ordCnt">0</span></span><span>Commandes</span></button>
  </nav>
 </div></header>
 <div class="sync-ribbon"><div class="wrap">
- <span><span class="team" id="syncBadge" title="Synchronisation avec Logiciel N°1 & N°2"><i class="dot" id="syncDot"></i><span id="syncTxt">Synchro active</span></span> <span id="ribbonInfo" style="margin-left:6px">Stock &amp; Prix P1 partagés</span></span>
+ <span><span class="team" id="syncBadge" title="Synchronisation avec Logiciel N°1 & N°2"><i class="dot" id="syncDot"></i><span id="syncTxt">Synchro active</span></span> <span id="ribbonInfo" style="margin-left:6px">Stock &amp; Paliers publiés synchronisés</span></span>
  <span id="deviceInfo"></span>
 </div></div>
 <main class="wrap" id="app"></main>
@@ -656,7 +682,12 @@ function appliquerCatalogueReel(items,sourceLabel){
   const id=String(it.id!=null?it.id:("p_"+(idx+1)));
   const nom=String(it.nom||it.name||"Produit").trim();
   if(!nom)return;
-  const prix=Math.max(0,Number(it.prixP1||it.prix_p1||it.p||it.price||0));
+  const rawPrices=(it.prices&&typeof it.prices==="object")?it.prices:{};
+  const prixBase=Math.max(0,Number(it.prixP1||it.prix_p1||it.p||it.price||rawPrices.P1||rawPrices.P2||rawPrices.P3||rawPrices.P4||0));
+  const prices={};
+  [1,2,3,4].forEach(n=>{const k="P"+n;const v=Number(rawPrices[k]||0);if(v>0)prices[k]=v;});
+  if(!Object.keys(prices).length&&prixBase>0)prices.P1=prixBase;
+  const prix=prixBase;
   const stock=Math.max(0,Number(it.stock!=null?it.stock:(it.qte!=null?it.qte:0)));
   const sold=Math.max(0,Number(it.soldQty!=null?it.soldQty:(it.sold!=null?it.sold:0)));
   const unit=String(it.unit||it.u||"pièce");
@@ -670,7 +701,8 @@ function appliquerCatalogueReel(items,sourceLabel){
    r:96,
    c:sold,
    u:unit,
-   cat:cat
+   cat:cat,
+   prices:prices
   });
   nextStock[id]=stock;
   nextSold[id]=sold;
@@ -800,7 +832,8 @@ async function syncSocialAndOrders(){
    tasks.push(sbGet("boutique_member_profiles?user_id=eq."+encodeURIComponent(USER.id)+"&select=*").catch(()=>null));
   }
   const [stRows,socRows,comRows,ordRows,profRows]=await Promise.all(tasks);
-  if(Array.isArray(stRows)&&stRows[0])BOUTIQUE_SETTINGS=stRows[0];
+  function __nettoyerNomReseauTest(s){return String(s||'').replace(/r[eé]seau\s+vendeurs?\s*[–—-]?\s*test\s*[·•–—-]?\s*/gi,'').replace(/\s*[–—-]\s*test\b/gi,'').replace(/^[\s·•–—-]+|[\s·•–—-]+$/g,'').trim();}
+   if(Array.isArray(stRows)&&stRows[0]){BOUTIQUE_SETTINGS=stRows[0];const _cn=__nettoyerNomReseauTest(BOUTIQUE_SETTINGS.nom);BOUTIQUE_SETTINGS.nom=_cn||'Ma Boutique';}
   if(Array.isArray(socRows))SOC=buildSocialTree(socRows);
   if(Array.isArray(comRows))COM=buildCommunityTree(comRows);
   if(Array.isArray(ordRows)){
@@ -841,7 +874,18 @@ async function syncFromSupabase(){
  if(!backendReady())return false;
  await syncSocialAndOrders();
  try{
-  // 1) RPC publique 032 (recommandée : stock réel + prix P1 + ventes réelles)
+  // 1a) RPC DEV-88 (paliers P1–P4 publiés + stock + ventes réelles)
+  const rpcPaliers=await sbRpcPublic("n3_get_public_catalogue_paliers",{}).catch(()=>null);
+  if(rpcPaliers&&rpcPaliers.ok&&Array.isArray(rpcPaliers.items)&&rpcPaliers.items.length){
+   const _tArr=(Array.isArray(rpcPaliers.tiers)&&rpcPaliers.tiers.length)?rpcPaliers.tiers.map(Number).filter(n=>n>=1&&n<=4):[1];
+   window._publishedTiers=_tArr.length?_tArr:[1];
+   window._activePriceTier=window._publishedTiers[0];
+   const _tLbl=window._publishedTiers.map(n=>"P"+n).join(" + ");
+   const zonesRows0=await sbRpcPublic("public_delivery_zones",{}).catch(()=>null);
+   if(Array.isArray(zonesRows0)&&zonesRows0.length){ window._zonesDB=zonesRows0.map(z=>({nom:String(z.nom||""),frais:Number(z.frais)||0,gratuit_a:z.gratuit_a==null?null:Number(z.gratuit_a),frais_par_article:Number(z.frais_par_article)||0,delai:String(z.delai||""),retrait:!!z.retrait_gratuit})); }
+   return appliquerCatalogueReel(rpcPaliers.items,"Supabase temps réel · N°1 ("+_tLbl+")");
+  }
+  // 1b) RPC publique 032 (repli : stock réel + prix + ventes réelles)
   const rpcRows=await sbRpcPublic("boutique_get_public_catalogue",{}).catch(()=>null);
   /* Zones de livraison (migration 038) : seules les zones actives. Sans réponse : zones de repli. */
   try{if(window.SOCLE_FEDERATEUR&&window.SOCLE_FEDERATEUR.cloudFetchFxPublic){const _fx=await window.SOCLE_FEDERATEUR.cloudFetchFxPublic(CFG.supabaseUrl,CFG.supabaseAnonKey,null);if(_fx&&_fx.found&&Number(_fx.mga_per_eur)>0&&Number(_fx.mga_per_usd)>0){CUR_RATES.EUR=Math.round(Number(_fx.mga_per_eur));CUR_RATES.USD=Math.round(Number(_fx.mga_per_usd));window._fxCloudInfo=_fx;}}}catch(e){}
@@ -924,6 +968,8 @@ async function syncFromSupabase(){
     const vp=priceByVar[v.id]||{};
     if(!p1)p1=Number(vp.P1||vp.P2||vp.P3||vp.P4||0);
    });
+   const tierMap={};
+   pv.forEach(v=>{const vp=priceByVar[v.id]||{};[1,2,3,4].forEach(n=>{const k="P"+n;if(!tierMap[k]&&Number(vp[k]||0)>0)tierMap[k]=Number(vp[k]);});});
    const nmKey=String(pr.name||"").trim().toLowerCase();
    if(!totalSold&&nmKey&&localSoldByName[nmKey])totalSold=Number(localSoldByName[nmKey]||0);
    return {
@@ -933,6 +979,7 @@ async function syncFromSupabase(){
     categorie:pr.category||"Catalogue",
     stock:totalStock,
     prixP1:p1,
+    prices:tierMap,
     soldQty:totalSold
    };
   }).filter(x=>x.nom);
@@ -1442,7 +1489,10 @@ const card=(p,mode)=>{
  const media=isPlaceholder
   ? `<div class="pi-wrap is-ph"><div class="top-badges">${stockBadge(p.id)}${sold>0?`<span class="sold-pill">🔥 ${sold}</span>`:""}</div><div class="pi-mono">${initials}<small>${esc(p.cat||"Catalogue")}</small></div></div>`
   : `<div class="pi-wrap"><div class="top-badges">${stockBadge(p.id)}${sold>0?`<span class="sold-pill">🔥 ${sold}</span>`:""}</div><img alt="${esc(p.n)}" src="${imgSrc}" loading="lazy"></div>`;
- return `<div class="pc">${media}<div class="bx"><h3>${esc(p.n)}</h3><div class="cat-lbl">${esc(p.cat||"Catalogue")}</div>${mode==="top"?stars(p):""}<div class="pr">${ar(p.p)}${DISP_CUR!=="MGA"?` <small style="color:var(--blue)">(≈ ${fmtDisp(p.p)})</small>`:""} <small>/ ${esc(p.u||"pièce")}</small></div><button class="add" ${dis} onclick="add('${sid}')">${btnTxt}</button></div>${soc(p)}</div>`;
+ const _pubT=Array.isArray(window._publishedTiers)&&window._publishedTiers.length?window._publishedTiers:[1];
+ const _tKeys=_pubT.map(n=>"P"+n).filter(k=>p.prices&&Number(p.prices[k])>0);
+ const _tierHtml=_tKeys.length>1?`<div class="tier-pills">${_tKeys.map(k=>`<span class="tier-pill">${k} : ${ar(p.prices[k])}</span>`).join("")}</div>`:"";
+ return `<div class="pc">${media}<div class="bx"><h3>${esc(p.n)}</h3><div class="cat-lbl">${esc(p.cat||"Catalogue")}</div>${mode==="top"?stars(p):""}<div class="pr">${ar(p.p)}${DISP_CUR!=="MGA"?` <small style="color:var(--blue)">(≈ ${fmtDisp(p.p)})</small>`:""} <small>/ ${esc(p.u||"pièce")}</small></div>${_tierHtml}<div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:auto"><button class="add" ${dis} onclick="add('${sid}')">${btnTxt}</button><button type="button" class="fb-act-btn" style="height:auto;padding:0 10px;border-radius:8px" title="Devis instantané" onclick="openDevisFor('${sid}')">⚡</button></div></div>${soc(p)}</div>`;
 };
 const list=(s,c)=>{
  const a=find(s).slice(0,c||99);
@@ -1452,6 +1502,125 @@ const list=(s,c)=>{
  }
  return a.map(p=>card(p,s)).join("");
 };
+
+
+window._devisState={prodId:null,tier:null,qty:1,zoneIdx:0,country:"MG"};
+function printDevis(){try{window.print();}catch(e){toast("Impression indisponible sur cet appareil.","err");}}
+function openDevisFor(id){
+ window._devisState.prodId=String(id);
+ window._devisState.tier=null;
+ location.hash="devis";
+}
+function addDevisToCart(){
+ if(!USER){openAuth("in");return;}
+ const p=P.find(x=>String(x.id)===String(window._devisState.prodId))||P[0];
+ if(!p)return;
+ const dispo=Number(STOCK[p.id]||0);
+ const qte=Math.max(1,Math.round(Number(window._devisState.qty||1)));
+ if(dispo<=0){toast("Produit en rupture de stock.","err");return;}
+ if(qte>dispo){toast("Stock disponible insuffisant ("+dispo+" max).","err");return;}
+ cart[p.id]=Math.min(dispo,(Number(cart[p.id]||0)+qte));
+ window._zoneLiv=Number(window._devisState.zoneIdx||0);
+ saveCart();upd();toggleCart(1);
+ toast("Devis ajouté au panier ("+qte+"× "+p.n+") ✓","ok");
+}
+function renderDevisPage(back){
+ if(!P.length)return `<div class="page">${back}<h1>⚡ Devis instantané</h1><p>Aucun produit chargé pour le moment.</p></div>`;
+ const st=window._devisState;
+ const p=P.find(x=>String(x.id)===String(st.prodId))||P[0];
+ st.prodId=String(p.id);
+ const pubT=Array.isArray(window._publishedTiers)&&window._publishedTiers.length?window._publishedTiers:[1];
+ const availTiers=pubT.filter(n=>p.prices&&Number(p.prices["P"+n])>0);
+ const tiersToShow=availTiers.length?availTiers:[1];
+ const activeTier=tiersToShow.includes(Number(st.tier))?Number(st.tier):tiersToShow[0];
+ st.tier=activeTier;
+ const unitPrice=Number((p.prices&&p.prices["P"+activeTier])||p.p||0);
+ const qty=Math.max(1,Math.round(Number(st.qty||1)));
+ st.qty=qty;
+ const dispo=Number(STOCK[p.id]||0);
+ const zones=getCompanyInfo().zonesLivraison.concat([{nom:"Retrait en boutique",frais:0,retrait:true}]);
+ const zIdx=Math.min(Number(st.zoneIdx||0),zones.length-1);
+ st.zoneIdx=zIdx;
+ const zone=zones[zIdx]||{nom:"Standard",frais:0,gratuit_a:null};
+ const sousTotal=unitPrice*qty;
+ const gratuitA=zone.gratuit_a!=null?Number(zone.gratuit_a):null;
+ const isFree=zone.retrait||Number(zone.frais||0)===0||(gratuitA!=null&&sousTotal>=gratuitA);
+ const frais=isFree?0:(Number(zone.frais||0)+(Number(zone.frais_par_article||0)*Math.max(0,qty-1)));
+ const total=sousTotal+frais;
+ const depot50=Math.round(total*0.5);
+ const solde50=total-depot50;
+ const remainFree=(!isFree&&gratuitA!=null&&gratuitA>sousTotal)?(gratuitA-sousTotal):0;
+ const pctFree=gratuitA?Math.min(100,Math.round((sousTotal/gratuitA)*100)):100;
+ const comp=getCompanyInfo();
+ const countries={MG:{label:"Madagascar (local)",delai:"24–48 h",dap:false},FR:{label:"France / Europe",delai:"7–14 j ouvrés",dap:true},US:{label:"International (DAP)",delai:"10–21 j ouvrés",dap:true},OTHER:{label:"Autre destination",delai:"Sur confirmation",dap:true}};
+ const cKey=countries[st.country]?st.country:"MG";st.country=cKey;const cInfo=countries[cKey];
+ const devisRef="DEV-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+String(p.id).slice(-3).toUpperCase();
+ const waTxt=`DEVIS ${devisRef} — ${comp.nom}\nProduit : ${p.n}\nPalier : P${activeTier} (${ar(unitPrice)} / ${p.u||"pièce"})\nQuantité : ${qty}\nDestination : ${cInfo.label} · ${zone.nom} (${cInfo.delai})\nSous-total : ${ar(sousTotal)}\nLivraison : ${frais===0?"Gratuit":ar(frais)}\nTOTAL : ${ar(total)} (Dépôt 50% : ${ar(depot50)})`;
+ return `<div class="page" style="background:transparent;border:0;box-shadow:none;padding:0">${back}
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+   <div><h1 style="margin:0;font-size:24px">⚡ Devis &amp; Configurateur instantané</h1><small style="color:var(--mut)">Calcul temps réel sur stock &amp; paliers publiés par Logiciel N°1</small></div>
+   <span class="jlc-meta-badge">● ${esc(SYNC_LABEL)}</span>
+  </div>
+  <div class="jlc-grid">
+   <div class="jlc-panel">
+    <div class="jlc-field">
+     <label for="dvProd">1. Produit / Service</label>
+     <select id="dvProd" onchange="window._devisState.prodId=this.value;window._devisState.tier=null;render()">
+      ${P.map(x=>`<option value="${esc(String(x.id))}" ${String(x.id)===String(p.id)?"selected":""}>${esc(x.n)} — ${ar(x.p)} (Stock : ${Number(STOCK[x.id]||0)})</option>`).join("")}
+     </select>
+    </div>
+    <div class="jlc-field">
+     <label>2. Palier tarifaire publié (N°1)</label>
+     <div class="jlc-chips">
+      ${tiersToShow.map(n=>`<button type="button" class="jlc-chip ${n===activeTier?"on":""}" onclick="window._devisState.tier=${n};render()">P${n} · ${ar(Number((p.prices&&p.prices["P"+n])||p.p||0))}</button>`).join("")}
+     </div>
+    </div>
+    <div class="jlc-field">
+     <label for="dvQty">3. Quantité (${esc(p.u||"pièce")}) — Stock dispo : <b>${dispo}</b></label>
+     <div class="jlc-chips" style="margin-bottom:8px">
+      ${[1,5,10,25,50,100].map(n=>`<button type="button" class="jlc-chip ${qty===n?"on":""}" onclick="window._devisState.qty=${n};render()">${n}</button>`).join("")}
+     </div>
+     <input id="dvQty" type="number" min="1" max="${Math.max(1,dispo)}" value="${qty}" oninput="window._devisState.qty=Math.max(1,parseInt(this.value,10)||1);render()">
+    </div>
+    <div class="jlc-field">
+     <label for="dvCountry">4. Pays / Destination internationale</label>
+     <select id="dvCountry" onchange="window._devisState.country=this.value;render()">
+      <option value="MG" ${cKey==="MG"?"selected":""}>🇲🇬 Madagascar (local · 24–48 h)</option>
+      <option value="FR" ${cKey==="FR"?"selected":""}>🇪🇺 France / Europe (DAP · 7–14 j)</option>
+      <option value="US" ${cKey==="US"?"selected":""}>🌍 International (DAP · 10–21 j)</option>
+      <option value="OTHER" ${cKey==="OTHER"?"selected":""}>📦 Autre destination (sur devis)</option>
+     </select>
+    </div>
+    <div class="jlc-field">
+     <label for="dvZone">5. Zone de livraison</label>
+     <select id="dvZone" onchange="window._devisState.zoneIdx=parseInt(this.value,10)||0;render()">
+      ${zones.map((z,idx)=>`<option value="${idx}" ${idx===zIdx?"selected":""}>${esc(z.nom)} — ${Number(z.frais||0)>0?ar(z.frais):"Gratuit"}${z.delai?" ("+esc(z.delai)+")":""}</option>`).join("")}
+     </select>
+    </div>
+   </div>
+   <div class="jlc-summary">
+    <h2 style="margin:0 0 10px;color:var(--tx);font-size:18px">Récapitulatif du devis <small style="font-size:12px;color:var(--mut);font-weight:600">(${esc(devisRef)})</small></h2>
+    <div class="jlc-row"><span>Produit</span><b>${esc(p.n)}</b></div>
+    <div class="jlc-row"><span>Destination</span><b>${esc(cInfo.label)}</b></div>
+    <div class="jlc-row"><span>Délai estimé</span><b>${esc(zone.delai||cInfo.delai)}</b></div>
+    <div class="jlc-row"><span>Tarif unitaire (P${activeTier})</span><b>${ar(unitPrice)}</b></div>
+    <div class="jlc-row"><span>Quantité</span><b>${qty} ${esc(p.u||"pièce")}</b></div>
+    <div class="jlc-row"><span>Disponibilité stock</span><b style="color:${qty<=dispo?"var(--green)":"var(--red)"}">${dispo<=0?"Rupture":(qty<=dispo?"En stock ("+dispo+")":"Insuffisant ("+dispo+")")}</b></div>
+    <div class="jlc-row"><span>Sous-total</span><b>${ar(sousTotal)}</b></div>
+    <div class="jlc-row"><span>Livraison (${esc(zone.nom)})</span><b>${frais===0?"Gratuit":ar(frais)}</b></div>
+    ${gratuitA!=null?`<div style="margin:8px 0;font-size:12px;color:var(--mut)"><div class="jlc-progress"><i style="width:${pctFree}%"></i></div>${isFree?"✓ Franco de port atteint !":"Plus que "+ar(remainFree)+" pour la livraison gratuite"}</div>`:""}
+    <div class="jlc-row total"><span>Total estimé</span><span>${ar(total)}</span></div>
+    <div style="font-size:12.5px;color:var(--mut);margin:8px 0 14px">Dépôt 50 % à la commande : <b>${ar(depot50)}</b><br>Solde 50 % à la livraison : <b>${ar(solde50)}</b></div>
+    ${cInfo.dap?'<p style="font-size:11.5px;color:var(--mut);margin:0 0 10px">Incoterm DAP : éventuels droits de douane et taxes locales à la charge du destinataire.</p>':''}
+    <div class="no-print" style="display:grid;gap:8px">
+     <button type="button" class="btn" style="width:100%" ${dispo<=0||qty>dispo?"disabled":""} onclick="addDevisToCart()">🛒 Ajouter ce devis au panier</button>
+     <button type="button" class="btn" style="width:100%;background:var(--surf2);color:var(--tx);border:1px solid var(--bd)" onclick="printDevis()">🖨 Imprimer / PDF du devis</button>
+     <a class="btn g" style="width:100%;text-decoration:none" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${encodeURIComponent(waTxt)}">💬 Partager ce devis WhatsApp</a>
+    </div>
+   </div>
+  </div>
+ </div>`;
+}
 
 function render(){
  if($("ribbonInfo"))$("ribbonInfo").textContent=P.length+" produits · "+SYNC_LABEL;
@@ -1555,6 +1724,8 @@ function render(){
   app.innerHTML=`<div class="page">${back}<h1>📦 Mes commandes (${ORDERS.length})</h1>`+
    (ORDERS.length?ORDERS.slice().reverse().map(o=>`<div class="cmd-card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><b>${esc(o.ref)} · ${esc(o.date)}</b><span class="stk">${esc(o.paiement)} · ${esc(o.statut)}</span></div>${renderTracking(o.statutOp)}<p style="margin:6px 0;font-size:13.5px">Client : <b>${esc(o.client)}</b> (${esc(o.tel)}) — ${esc(o.adresse)}</p><div style="font-size:13px;color:var(--mut)">${o.lignes.map(l=>`${l.qte}× ${esc(l.nom)} (${ar(l.sousTotal)})`).join(" · ")}</div><div style="margin-top:6px;font-weight:700;color:var(--red)">Total : ${ar(o.total)}</div></div>`).join(""):"<p>Aucune commande enregistrée pour le moment.</p>")+
    `</div>`;
+ }else if(h==="devis"){
+  app.innerHTML=renderDevisPage(back);
  }else if(h==="plus-vendus"||h==="catalogue"){
   const s=h==="catalogue"?"cat":"top";
   const cats=["ALL",...Array.from(new Set(P.map(x=>String(x.cat||"Catalogue")).filter(Boolean)))];
@@ -1563,9 +1734,13 @@ function render(){
  }else{
   const hero=`<section class="hero"><img class="ph" alt="Cliente souriante avec des sacs de courses" src="${HERO}">`+
    `<div class="ht"><h1>${T("heroTitle")}</h1><p>${T("heroSub")}</p>`+
-   `<button class="btn" onclick="document.getElementById('zone').scrollIntoView({behavior:'smooth'})">${T("shopNow")}</button></div>`+
-   `<svg class="cart" viewBox="0 0 230 160"><g stroke="#f5a300" stroke-width="9" stroke-linecap="round"><path d="M4 50h50M14 78h48M28 106h38"/></g><g fill="none" stroke="#1560e8" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="M52 24h26l22 76h86l18-56H86"/></g><circle cx="110" cy="128" r="13" fill="#1560e8"/><circle cx="176" cy="128" r="13" fill="#1560e8"/></svg>`+
-   `<svg class="wv" viewBox="0 0 1000 120" preserveAspectRatio="none"><path d="M0 120C250 40 560 0 1000 62V120z" fill="#f5a300"/><path d="M200 120C480 56 700 44 1000 84V120z" fill="#0a3a9c"/></svg><div class="dots"><i></i><i></i><i></i></div></section>`;
+   `<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="document.getElementById('zone').scrollIntoView({behavior:'smooth'})">${T("shopNow")}</button><button class="btn o" onclick="location.hash='devis'">⚡ Devis instantané</button></div></div></section>`+
+   `<div class="jlc-trust">`+
+   `<div class="jlc-trust-it"><div class="ic">📦</div><div><b>Stock réel synchronisé</b><small>Directement depuis Logiciel N°1</small></div></div>`+
+   `<div class="jlc-trust-it"><div class="ic">⚡</div><div><b>Devis instantané P1–P4</b><small>Tarifs publiés &amp; franco de port</small></div></div>`+
+   `<div class="jlc-trust-it"><div class="ic">🚚</div><div><b>Livraison suivie 24/48h</b><small>Connectée à Logiciel N°4</small></div></div>`+
+   `<div class="jlc-trust-it"><div class="ic">🛡</div><div><b>Paiement sécurisé 50/50</b><small>MVola, Orange, Airtel &amp; espèces</small></div></div>`+
+   `</div>`;
   const bottom=`<div class="ban"><div class="l"><img alt="" src="${TRUCK}"><div><h2>${T("fastDel")}</h2><p>${T("fastDelSub")}</p></div></div><div class="r"><svg width="46" height="50" viewBox="0 0 52 58" fill="none" stroke="#f5a300" stroke-width="3"><path d="M26 4L6 13v16c0 14 9 22 20 26 11-4 20-12 20-26V13L26 4z"/><path d="M17 29l6 6 12-12" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>${T("paySec")}</b><span>${T("paySecSub")}</span></div></div></div>`+
    `<div class="com"><div><h3>${T("joinCom")}</h3><p>${T("joinComSub")}</p></div><button class="btn" onclick="location.hash='communaute'">${T("openCom")}</button></div>`;
   app.innerHTML=`${hero}<div class="zone" id="zone"><section class="sec"><div class="sh"><h2><span>🔥</span>${T("bestSellers")}</h2><a href="#plus-vendus">${T("seeAll")}</a></div><div class="g4">${list("top",4)}</section><section class="sec"><div class="sh"><h2>${T("catalog")}</h2><a href="#catalogue">${T("seeAll")}</a></div><div class="g2">${list("cat",4)}</div></section></div>${bottom}`;
@@ -2109,12 +2284,9 @@ async function actualiserBoutique(showMsg){
  });
 })();
 
-$("langSel").value=LANG;
-$("langSel").addEventListener("change",e=>{
- LANG=e.target.value;
- try{localStorage.setItem("mb_lang",LANG);localStorage.setItem("socle_dev31_lang",LANG);}catch(err){}
- render();
- upd();
+window.addEventListener("v80-lang-cmd",e=>{
+ const nl=e&&e.detail&&e.detail.lang;
+ if(nl&&nl!==LANG){LANG=nl;render();upd();}
 });
 const savedTheme=localStorage.getItem("mb_theme");
 if(savedTheme){
@@ -2151,6 +2323,8 @@ window.addEventListener("offline",_majOnline);
    et au retour au premier plan. Le web-push reste le déclencheur principal une fois l’app fermée. */
 setInterval(()=>{if(!document.hidden&&navigator.onLine)actualiserBoutique(false);},5*60*1000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&navigator.onLine)actualiserBoutique(false);});
+let _lastN3StorageSync=0;
+window.addEventListener("storage",(e)=>{if(!e||!navigator.onLine)return;if(e.key==="socle_dev31_boutique_catalogue"||e.key==="socle_dev31_sync_events"||e.key==="socle_dev31_boutique_stock"){const n=Date.now();if(n-_lastN3StorageSync>5000){_lastN3StorageSync=n;actualiserBoutique(false);}}});
 _majOnline();
 if("serviceWorker"in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}
 syncFromSupabase().then(ok=>{if(ok){majJsonLdGoogle();render();upd();}});
@@ -2166,6 +2340,13 @@ syncFromSupabase().then(ok=>{if(ok){majJsonLdGoogle();render();upd();}});
 <script src="./i18n-n34.js"></script>
 <script src="./traduction.js"></script>
 <script src="./langues-auto.js"></script>
+<script src="./theme-sync.js"></script>
+<script src="./idees-banque-data.js"></script>
+<script src="./idees-banque.js"></script>
+<script src="./fonctions-600-data.js"></script>
+<script src="./fonctions-600.js"></script>
+<script src="./adaptateur-donnees.js"></script>
+<script src="./missions-autonomes.js"></script>
 <script>
 (function(){
   try{

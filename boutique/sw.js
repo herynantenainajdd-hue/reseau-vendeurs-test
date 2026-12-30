@@ -1,6 +1,6 @@
 importScripts('./sw-langues.js');
-const CACHE = 'dev31-n3-boutique-v4.17.0-dev81';
-const ASSETS = ['./', './index.html', './socle-federateur.js', './langues-auto.js', './theme-dev80.css', './manifest.webmanifest'];
+const CACHE = 'dev31-n3-boutique-v4.17.0-dev101';
+const ASSETS = ['./', './index.html', './socle-federateur.js', './langues-auto.js', './theme-sync.js', './idees-banque.js', './idees-banque-data.js', './fonctions-600.js', './fonctions-600-data.js', './adaptateur-donnees.js', './missions-autonomes.js', './theme-dev80.css', './manifest.webmanifest'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
