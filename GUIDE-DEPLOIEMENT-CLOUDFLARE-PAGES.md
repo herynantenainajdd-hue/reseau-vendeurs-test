@@ -24,10 +24,10 @@ Projet Cloudflare Pages recommandé : **`marketing-automatique`**
 
 ### Méthode B — Cloudflare Pages par dossier décompressé
 1. Décompressez le ZIP complet.
-2. Déposez **le contenu** du dossier **`reseau-vendeurs-GITHUB/`** dans Cloudflare Pages → **Upload assets**.
+2. Déposez **le contenu** du dossier **`05-SITE-GITHUB-A-DEPOSER/`** dans Cloudflare Pages → **Upload assets**.
 
 ### Méthode C — GitHub Pages
-1. Remplacez les fichiers à la racine de votre dépôt GitHub (`reseau-vendeurs-test`) par le contenu de **`reseau-vendeurs-GITHUB/`**.
+1. Remplacez les fichiers à la racine de votre dépôt GitHub (`reseau-vendeurs-test`) par le contenu de **`05-SITE-GITHUB-A-DEPOSER/`**.
 2. Poussez (`git commit` + `git push`) sur la branche GitHub Pages.
 
 ### Méthode D — Domaine personnalisé (`marketing-automatique.mg`)
@@ -36,9 +36,9 @@ Projet Cloudflare Pages recommandé : **`marketing-automatique`**
 3. Ajoutez les DNS indiqués par Cloudflare (HTTPS automatique).
 
 ### Méthode E — Test local
-Servez toujours **`reseau-vendeurs-GITHUB/`** comme racine :
+Servez toujours **`05-SITE-GITHUB-A-DEPOSER/`** comme racine :
 ```bash
-cd reseau-vendeurs-GITHUB
+cd 05-SITE-GITHUB-A-DEPOSER
 python3 -m http.server 8080
 ```
 Puis ouvrez `http://127.0.0.1:8080/`, `/n1/`, `/boutique/`, `/livreur/`.
@@ -61,4 +61,4 @@ Dans **Supabase Dashboard → Authentication → URL Configuration** :
 | **`035`** | Synchro bidirectionnelle entreprise **N°1 ⇄ N°2 ⇄ N°3 ⇄ N°4** (anti-boucle `pg_trigger_depth()`) | **Actif** |
 | **`036`** | Durcissement sécurité pro (audit 6/6 OK, journal immuable, anti-XSS, intégrité comptable) | **Actif** |
 
-*(Aucun script SQL ni aucune clé secrète `service_role` / `sb_secret_` ne sont présents dans `reseau-vendeurs-GITHUB/`.)*
+*(Aucun script SQL ni aucune clé secrète `service_role` / `sb_secret_` ne sont présents dans `05-SITE-GITHUB-A-DEPOSER/`.)*
