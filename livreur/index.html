@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Livreur N°6 — Logiciel N°4 · DEV-31 V3.2.5</title>
+<title>Espace Livraison</title>
 <link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#0a3a9c">
+<meta name="theme-color" content="#123c35">
 <style>
-:root{--bg:#f2f5fb;--card:#fff;--tx:#0f2347;--mut:#5b6b86;--bd:#dbe4f3;--blue:#1560e8;--navy:#0a3a9c;--green:#1f9d3d;--red:#d92d20;--org:#d97706}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1426;--card:#142039;--tx:#eaf0fb;--mut:#9fb0cf;--bd:#24365a}}
-:root[data-theme="dark"]{--bg:#0b1426;--card:#142039;--tx:#eaf0fb;--mut:#9fb0cf;--bd:#24365a}
+:root{--bg:#f3f7f5;--card:#ffffff;--tx:#17352e;--mut:#5c756d;--bd:#d8e5df;--blue:#176b55;--navy:#123c35;--green:#176b55;--red:#c6372c;--org:#c27803;--doux:#e6f2ed;--doux-tx:#123c35}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1815;--card:#15231e;--tx:#e4efe9;--mut:#9db3aa;--bd:#26382f;--blue:#2a9d7f;--navy:#0b2a24;--green:#2a9d7f;--doux:#1d3029;--doux-tx:#cfe8de}}
+:root[data-theme="dark"]{--bg:#0e1815;--card:#15231e;--tx:#e4efe9;--mut:#9db3aa;--bd:#26382f;--blue:#2a9d7f;--navy:#0b2a24;--green:#2a9d7f;--doux:#1d3029;--doux-tx:#cfe8de}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:background .2s,color .2s}
 button,input,select,textarea{font:inherit}
@@ -18,7 +18,7 @@ button{cursor:pointer;border:0}
 header{background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:40}
 .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px}
-.badge-n4{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#0a3a9c,#1560e8);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;flex-shrink:0}
+.badge-n4{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#123c35,#176b55);color:#fff;display:grid;place-items:center;font-weight:800;font-size:16px;flex-shrink:0;box-shadow:0 4px 12px rgba(18,60,53,.22)}
 .brand b{display:block;font-size:18px;line-height:1.1}
 .brand small{color:var(--mut);font-size:12px}
 .tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -26,7 +26,7 @@ header{background:var(--card);border-bottom:1px solid var(--bd);position:sticky;
 .btn:hover{opacity:.93}.btn:disabled{opacity:.55;cursor:not-allowed}.btn.g{background:var(--green)}.btn.r{background:var(--red)}.btn.w{background:var(--org)}.btn.o{background:var(--card);color:var(--tx);border:1.5px solid var(--bd)}.btn.sm{padding:6px 10px;font-size:12.5px}
 .sel{padding:7px 9px;border-radius:9px;border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);font-size:13px;font-weight:600}
 .ptr{text-align:center;font-size:12px;color:var(--blue);font-weight:600;height:0;overflow:hidden;transition:height .18s;display:flex;align-items:center;justify-content:center}
-.sync-bar{background:linear-gradient(90deg,#1560e814,#1f9d3d14);border-bottom:1px solid var(--bd);font-size:12px;color:var(--mut);padding:6px 0}
+.sync-bar{background:linear-gradient(90deg,rgba(23,107,85,.12),rgba(42,157,127,.06));border-bottom:1px solid var(--bd);font-size:12px;color:var(--mut);padding:6px 0}
 .sync-bar .wrap{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0}
 .kpi{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px}
@@ -39,7 +39,7 @@ header{background:var(--card);border-bottom:1px solid var(--bd);position:sticky;
 .row-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
 .pill.wait{background:#d9770622;color:var(--org)}
-.pill.prep{background:#1560e81c;color:var(--blue)}
+.pill.prep{background:var(--doux);color:var(--doux-tx)}
 .pill.ready{background:#7c3aed20;color:#7c3aed}
 .pill.ok{background:#1f9d3d20;color:var(--green)}
 .pill.doubt{background:#d92d201c;color:var(--red)}
@@ -56,34 +56,124 @@ header{background:var(--card);border-bottom:1px solid var(--bd);position:sticky;
 .toolbar-n4 .inp{flex:1;min-width:200px}
 .offline-bar{background:#b45309;color:#fff;text-align:center;font-size:12.5px;font-weight:600;padding:6px 10px;display:none}
 .offline-bar.on{display:block}
+.kpi.accent{border-left:4px solid var(--blue)}
+.kpi.money{border-left:4px solid var(--green)}
+.kpi.warn{border-left:4px solid var(--org)}
+.route-ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:95;padding:14px}
+.route-ov.on{display:flex}
+.route-md{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px;padding:18px;width:100%;max-width:640px;max-height:88vh;overflow:auto;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.route-md h2{margin:0 0 10px;font-size:19px}
+.route-zone{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:10px 0}
+.route-zone-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.route-item{font-size:13px;padding:4px 0;border-top:1px dashed var(--bd);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.map-link{display:inline-flex;align-items:center;gap:3px;color:var(--blue);font-weight:600;text-decoration:none;font-size:12.5px}
+.map-link:hover{text-decoration:underline}
 footer{padding:20px 0;text-align:center;color:var(--mut);font-size:12.5px}
+
+/* DEV-97 : Alignement structurel & visuel N°4 sur N°1 / N°2 (Android / Tablette / Ordinateur) */
+.hd{flex-wrap:nowrap;align-items:center;gap:10px}
+.brand{flex:1 1 auto;min-width:0}
+.brand>div:last-child{min-width:0}
+.brand b{font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools{flex:0 0 auto;flex-wrap:nowrap;gap:6px}
+.btn{background:#176b55;color:#fff}
+.btn.o{background:var(--doux);color:var(--doux-tx);border:1px solid var(--bd)}
+.card,.kpi,.login-box{border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.08)}
+.login-box{margin:28px auto;padding:24px 20px}
+.login-box input:focus,.inp:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+@media(max-width:640px){
+  .wrap{padding:0 12px}
+  .badge-n4{width:38px;height:38px;font-size:15px}
+  .brand b{font-size:15px}
+  .brand small{font-size:11px}
+  .btn.sm{padding:7px 9px;font-size:12px;white-space:nowrap}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kpi b{font-size:19px}
+  .login-box{margin:18px auto;padding:20px 16px}
+}
+@media(min-width:900px){
+  .wrap{max-width:1240px;padding:0 24px}
+  .hd{padding:12px 0}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .login-box{margin:48px auto;padding:28px}
+}
+
+/* DEV-100 : Paramètres ergonomiques (Gaucher / Droitier, texte, compact, toast, lightbox, barre rapide) */
+:root[data-text="large"]{font-size:112%}
+body.n4-compact .card{padding:11px 13px;margin-bottom:8px}
+body.n4-compact .grid2{gap:6px;margin:6px 0}
+body.n4-compact .box{padding:7px 9px;font-size:12.5px}
+body.n4-compact .kpi{padding:10px 12px}
+body.n4-compact .kpi b{font-size:20px}
+:root[data-hand="left"] .hd{flex-direction:row-reverse}
+:root[data-hand="left"] .brand{flex-direction:row-reverse;text-align:right}
+:root[data-hand="left"] .tools{flex-direction:row-reverse}
+:root[data-hand="left"] .actions{flex-direction:row-reverse;justify-content:flex-end}
+:root[data-hand="left"] .toolbar-n4{flex-direction:row-reverse}
+:root[data-hand="left"] .tabs{flex-direction:row-reverse}
+:root[data-hand="left"] .row-top{flex-direction:row-reverse}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:92px;padding:9px 10px;border-radius:10px;background:var(--bg);color:var(--tx);border:1.5px solid var(--bd);font-weight:600;font-size:13px;transition:all .15s}
+.seg button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.set-row{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-bottom:1px solid var(--bd)}
+.set-row:last-child{border-bottom:0}
+.set-row-inline{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--bd)}
+.set-row-inline:last-child{border-bottom:0}
+.set-lbl b{display:block;font-size:13.5px}
+.set-lbl small{color:var(--mut);font-size:12px;display:block;margin-top:2px}
+.switch{position:relative;display:inline-block;width:44px;height:24px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.switch span{position:absolute;inset:0;background:var(--bd);border-radius:99px;transition:.2s;cursor:pointer}
+.switch span:before{content:"";position:absolute;height:18px;width:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.switch input:checked+span{background:var(--blue)}
+.switch input:checked+span:before{transform:translateX(20px)}
+.pill.late{background:#d92d2022;color:var(--red)}
+.copy-btn{background:transparent;color:var(--mut);padding:2px 5px;border-radius:6px;font-size:12px;vertical-align:middle}
+.copy-btn:hover{background:var(--doux);color:var(--doux-tx)}
+.toast-n4{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(16px);background:var(--navy);color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:120}
+.toast-n4.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.proof-img{cursor:zoom-in}
+.photo-ov{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:130;padding:16px}
+.photo-ov.on{display:flex}
+.photo-ov img{max-width:96vw;max-height:88vh;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.quick-fab{display:none;position:fixed;bottom:14px;z-index:55;gap:8px;align-items:center}
+:root[data-hand="right"] .quick-fab{right:14px;left:auto;flex-direction:row}
+:root[data-hand="left"] .quick-fab{left:14px;right:auto;flex-direction:row-reverse}
+.quick-fab button{width:46px;height:46px;border-radius:50%;background:var(--navy);color:#fff;box-shadow:0 6px 18px rgba(18,60,53,.35);font-size:18px;display:grid;place-items:center}
+.quick-fab button.alt{background:var(--card);color:var(--tx);border:1.5px solid var(--bd)}
+@media(max-width:899px){
+  .quick-fab.show{display:flex}
+  body.has-qfab footer{padding-bottom:74px}
+  body.has-qfab .toast-n4{bottom:72px}
+}
+
 </style>
+<link rel="stylesheet" href="./theme-dev80.css">
 </head>
-<body>
+<body data-app="n4">
 <div class="offline-bar" id="offlineBar">⚠ Hors connexion Internet — reconnectez-vous pour valider les livraisons.</div>
 <div class="ptr" id="ptr">↻ Relâchez pour actualiser les livraisons…</div>
 <header><div class="wrap hd">
  <div class="brand">
-  <div class="badge-n4">N°4</div>
-  <div><b id="tTitle">Livreur N°6 · Logiciel N°4</b><small id="tSub">100 % Supabase · Contrôle Mobile Money 50/50 · Audit DEV-31 (V3.2.5)</small></div>
+  <div class="badge-n4" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M5 19v-6M10 19V9M15 19v-8M20 19V5"/></svg></div>
+  <div><b id="tTitle">Espace Livraison</b><small id="tSub" style="display:none"></small></div>
  </div>
  <div class="tools">
-  <select class="sel" id="langSel" aria-label="Langue">
-   <option value="fr">FR</option>
-   <option value="mg">MG</option>
-   <option value="en">EN</option>
-  </select>
-  <button class="btn sm o" id="themeBtn" onclick="toggleTheme()">🌙</button>
+  <button class="btn sm o" id="settingsBtn" onclick="openSettingsN4()" title="Paramètres" aria-label="Paramètres">⚙️</button>
+  <button class="btn sm o" id="themeBtn" onclick="toggleTheme()" title="Thème" aria-label="Thème">🌙</button>
   <button class="btn sm o" onclick="actualiser(true)">↻ <span data-i18n="refresh">Actualiser</span></button>
   <span id="userBox"></span>
  </div>
 </div></header>
-<div class="sync-bar"><div class="wrap">
- <span>🔗 <b data-i18n="syncTitle">Supabase Temps Réel · N°1 ⇄ N°3 ⇄ N°4</b> · <span id="syncStatus">En attente de connexion</span></span>
+<div class="sync-bar" style="display:none"><div class="wrap">
+ <span>🔗 <b data-i18n="syncTitle">Synchronisation temps réel</b> · <span id="syncStatus">En attente de connexion</span></span>
  <span id="devBadge"></span>
 </div></div>
 <main class="wrap" id="app"></main>
-<footer id="n4Footer">Logiciel N°4 — Livreur N°6 · 100 % synchronisé Supabase (zéro donnée métier en local) · Sécurité &amp; Audit DEV-31 V3.2.5</footer>
+<footer id="n4Footer">Espace Livraison · Synchronisé en temps réel</footer>
+<div class="quick-fab" id="quickFab" aria-label="Actions rapides"><button onclick="openRouteSummary()" title="Résumé tournée" aria-label="Résumé tournée">📋</button><button class="alt" onclick="actualiser(true)" title="Actualiser" aria-label="Actualiser">↻</button><button class="alt" onclick="openSettingsN4()" title="Paramètres" aria-label="Paramètres">⚙️</button></div>
+<div class="toast-n4" id="toastN4" role="status" aria-live="polite"></div>
 
 <script src="./socle-federateur.js"></script>
 <script>
@@ -97,25 +187,49 @@ const ar=n=>Number(n||0).toLocaleString("fr-FR")+" Ar";
 
 const I18N_N4={
  fr:{
-  refresh:"Actualiser",syncTitle:"Supabase Temps Réel · N°1 ⇄ N°3 ⇄ N°4",
-  tWait:"À vérifier (50 %)",tPrep:"Préparation N°1",tReady:"Prêt à livrer",tDone:"Clôturées (OK)",tAudit:"Journal d’audit",
-  loginTitle:"Connexion Équipe / Livreur N°6",
+  refresh:"Actualiser",syncTitle:"Synchronisation temps réel",
+  tWait:"À vérifier (50 %)",tPrep:"Préparation",tReady:"Prêt à livrer",tDone:"Clôturées (OK)",tAudit:"Journal d’audit",
+  loginTitle:"Connexion Équipe Livraison",
   loginHint:"Connectez-vous avec votre compte Supabase (membre de workspace_members). Aucune donnée métier n’est stockée dans le navigateur.",
-  loginBtn:"Se connecter via Supabase",logout:"Déconnexion"
+  loginBtn:"Se connecter via Supabase",logout:"Déconnexion",
+  emptyWait:"Aucune commande en attente de contrôle Mobile Money sur Supabase.",
+  searchPh:"Rechercher : réf CMD, client, tél, Trans ID Mobile Money…",
+  exportCsv:"⬇ Export CSV",
+  loginNote:"Règle DEV-31 : 100 % des commandes et validations passent par Supabase (boutique_orders, livreur_audit_log, RPC n4_transition_order). Une référence Trans ID seule ne valide jamais un paiement.",
+  stWait:"⏳ Attente contrôle 50 %",stDoute:"⚠ Bloqué / Doute",stDepot:"✓ Dépôt 50 % validé",stPrep:"🏭 Préparation",stReady:"🚚 Prêt à livrer (48h)",stAnnulee:"✕ Annulée",stOk:"✓ Livraison OK",
+  errNetwork:"Impossible de joindre Supabase. Réessayez dès le retour du réseau.",
+  phMotif:"Motif si doute / doublon…",bonLivraison:"🖨 Bon de livraison",validerDepot:"✓ Dépôt 50 % vérifié",mettreDoute:"⚠ Mettre en doute",marquerPret:"📦 Marquer Prêt à livrer",
+  soldeCollecte:"Solde encaissé + 2 factures signées & datées",preuvePhoto:"📷 Preuve photo",cloturer:"✓ Clôturer Livraison OK"
  },
  mg:{
-  refresh:"Havaozy",syncTitle:"Supabase Mivantana · N°1 ⇄ N°3 ⇄ N°4",
-  tWait:"Hamarina (50 %)",tPrep:"Fanomanana N°1",tReady:"Vonona haterina",tDone:"Vita (OK)",tAudit:"Tantara sy fanaraha-maso",
-  loginTitle:"Fidirana Ekipa / Mpanatitra N°6",
+  refresh:"Havaozy",syncTitle:"Fampifanarahana mivantana",
+  tWait:"Hamarina (50 %)",tPrep:"Fanomanana",tReady:"Vonona haterina",tDone:"Vita (OK)",tAudit:"Tantara sy fanaraha-maso",
+  loginTitle:"Fidirana Ekipa Mpanatitra",
   loginHint:"Midira amin'ny kaonty Supabase (mpikambana workspace_members). Tsy misy angona voatahiry ao amin'ny navigateur.",
-  loginBtn:"Hiditra amin'ny Supabase",logout:"Hivoaka"
+  loginBtn:"Hiditra amin'ny Supabase",logout:"Hivoaka",
+  emptyWait:"Tsy misy baiko miandry fanaraha-maso Mobile Money ao Supabase.",
+  searchPh:"Karohy : réf CMD, mpanjifa, tel, Trans ID Mobile Money…",
+  exportCsv:"⬇ Entana CSV",
+  loginNote:"Fitsipika DEV-31 : 100%-n ny baiko sy fanamarinana dia mandalo Supabase (boutique_orders, livreur_audit_log, RPC n4_transition_order). Tsy manamarina fandoavam-bola ny Trans ID irery.",
+  stWait:"⏳ Miandry fanaraha-maso 50 %",stDoute:"✅ Voasakana / Misalasala",stDepot:"✓ Dépôt 50 % voamarina",stPrep:"🏭 Fanomanana",stReady:"🚚 Vonona hotolotra (48h)",stAnnulee:"✕ Nofoanana",stOk:"✓ Titra tsara",
+  errNetwork:"Tsy mety ny mampifandray an'i Supabase. Andramo indray rehefa miverina ny tambajotra.",
+  phMotif:"Antony raha misalasala / duplicate…",bonLivraison:"🖨 Taratasy fitondrana",validerDepot:"✓ Dépôt 50 % voamarina",mettreDoute:"⚠ Masalasala",marquerPret:"📦 Mariho vonona hatolotra",
+  soldeCollecte:"Vola voaray + faktiora 2 nosoniavina & notarihina",preuvePhoto:"📷 Porofo sary",cloturer:"✓ Hamita ny fitondrana"
  },
  en:{
-  refresh:"Refresh",syncTitle:"Supabase Live · N°1 ⇄ N°3 ⇄ N°4",
-  tWait:"To verify (50%)",tPrep:"Prep N°1",tReady:"Ready to deliver",tDone:"Completed (OK)",tAudit:"Audit log",
-  loginTitle:"Team / Driver #6 Sign-in",
+  refresh:"Refresh",syncTitle:"Real-time sync",
+  tWait:"To verify (50%)",tPrep:"Preparation",tReady:"Ready to deliver",tDone:"Completed (OK)",tAudit:"Audit log",
+  loginTitle:"Delivery Team Sign-in",
   loginHint:"Sign in with your Supabase account (workspace_members member). No business data is stored in the browser.",
-  loginBtn:"Sign in with Supabase",logout:"Sign out"
+  loginBtn:"Sign in with Supabase",logout:"Sign out",
+  emptyWait:"No order waiting for Mobile Money verification on Supabase.",
+  searchPh:"Search: order ref, customer, phone, Mobile Money Trans ID…",
+  exportCsv:"⬇ Export CSV",
+  loginNote:"DEV-31 rule: 100% of orders and validations go through Supabase (boutique_orders, livreur_audit_log, RPC n4_transition_order). A Trans ID alone never validates a payment.",
+  stWait:"⏳ Awaiting 50% check",stDoute:"⚠ Blocked / Doubt",stDepot:"✓ 50% deposit verified",stPrep:"🏭 Preparation",stReady:"🚚 Ready to deliver (48h)",stAnnulee:"✕ Cancelled",stOk:"✓ Delivered OK",
+  errNetwork:"Cannot reach Supabase. Retry once the network is back.",
+  phMotif:"Reason if doubt / duplicate…",bonLivraison:"🖨 Delivery note",validerDepot:"✓ 50% deposit verified",mettreDoute:"⚠ Mark as doubtful",marquerPret:"📦 Mark ready to deliver",
+  soldeCollecte:"Balance collected + 2 invoices signed & dated",preuvePhoto:"📷 Photo proof",cloturer:"✓ Complete delivery"
  }
 };
 let LANG=localStorage.getItem("n4_lang")||localStorage.getItem("socle_dev31_lang")||"fr";
@@ -144,6 +258,7 @@ function ordreDeLivraison(liste){
 }
 let AUDIT=[];
 let COMPANY=null;
+function __nettoyerNomReseauTest(s){return String(s||'').replace(/r[eé]seau\s+vendeurs?\s*[–—-]?\s*test\s*[·•–—-]?\s*/gi,'').replace(/\s*[–—-]\s*test\b/gi,'').replace(/^[\s·•–—-]+|[\s·•–—-]+$/g,'').trim();}
 async function fetchCompanySettings(){
  try{
   const r=await fetch(CFG.supabaseUrl+"/rest/v1/boutique_settings?id=eq.1&select=*",{headers:{apikey:CFG.supabaseAnonKey,Authorization:"Bearer "+CFG.supabaseAnonKey}});
@@ -151,20 +266,88 @@ async function fetchCompanySettings(){
   const rows=await r.json();
   if(Array.isArray(rows)&&rows[0]){
    COMPANY=rows[0];
-   const nom=COMPANY.nom||"Entreprise";
+   COMPANY.nom=__nettoyerNomReseauTest(COMPANY.nom)||"Espace Livraison";
+   const nom=COMPANY.nom;
    const subParts=[COMPANY.adresse,COMPANY.tel].filter(Boolean).join(" · ");
-   if($("tTitle"))$("tTitle").textContent=nom+" · Livreur N°4";
-   if($("tSub"))$("tSub").textContent=(subParts?subParts+" · ":"")+"Contrôle Mobile Money 50/50 · 100 % Supabase";
-   if($("n4Footer")){
-    $("n4Footer").innerHTML=`<b>${esc(nom)}</b> · Logiciel N°4 (Livreur N°6)${COMPANY.nif?" · NIF : "+esc(COMPANY.nif):""}${COMPANY.stat?" · STAT : "+esc(COMPANY.stat):""}${COMPANY.rcs?" · RCS : "+esc(COMPANY.rcs):""}<br>100 % synchronisé Supabase (N°1 ⇄ N°2 ⇄ N°3 ⇄ N°4)`;
-   }
-   document.title=nom+" — Livreur N°4";
+   if($("tTitle"))$("tTitle").textContent="Espace Livraison";
+   if($("tSub"))$("tSub").style.display="none";
+   document.title="Espace Livraison";
   }
  }catch(e){}
 }
 let LAST_ERR="";
 let BUSY=false;
 let SEARCH_Q="";
+let ZONE_FILTER="ALL";
+function getRouteSummaryData(){
+ const actifs=ORDERS.filter(o=>o.statutOp!=="LIVRAISON_OK"&&o.statutOp!=="ANNULEE");
+ const map={};
+ actifs.forEach(o=>{
+  const z=(o.zone||"").trim()||"Non précisée";
+  if(!map[z])map[z]={zone:z,commandes:[],solde:0,frais:0};
+  map[z].commandes.push(o);
+  map[z].solde+=Number(o.solde50||0);
+  map[z].frais+=Number(o.fraisLivraison||0);
+ });
+ return {
+  actifs,
+  totalSolde:actifs.reduce((s,o)=>s+Number(o.solde50||0),0),
+  totalFrais:actifs.reduce((s,o)=>s+Number(o.fraisLivraison||0),0),
+  zones:Object.values(map)
+ };
+}
+function routeSummaryPlainText(){
+ const d=getRouteSummaryData();
+ const nom=(COMPANY&&COMPANY.nom)||"Boutique";
+ let out=`FEUILLE DE ROUTE — ${nom} (${new Date().toLocaleDateString("fr-FR")})\n`;
+ out+=`Commandes actives : ${d.actifs.length} | Solde à encaisser : ${ar(d.totalSolde)}\n\n`;
+ d.zones.forEach((z,i)=>{
+  out+=`${i+1}. ZONE : ${z.zone} (${z.commandes.length} cmd · Solde : ${ar(z.solde)})\n`;
+  z.commandes.forEach(o=>{
+   out+=`   - ${o.ref} | ${o.client} (${o.tel}) | ${o.adresse} | Solde: ${ar(o.solde50)} [${o.statutOp}]\n`;
+  });
+  out+="\n";
+ });
+ return out.trim();
+}
+function openRouteSummary(){
+ let ov=document.getElementById("routeOv");
+ if(!ov){
+  ov=document.createElement("div");
+  ov.id="routeOv";
+  ov.className="route-ov";
+  ov.onclick=e=>{if(e.target===ov)ov.classList.remove("on");};
+  document.body.appendChild(ov);
+ }
+ const d=getRouteSummaryData();
+ const zonesHtml=d.zones.length?d.zones.map(z=>`
+  <div class="route-zone">
+   <div class="route-zone-hd">
+    <b>📍 ${esc(z.zone)}</b>
+    <span class="pill prep">${z.commandes.length} cmd · Solde ${ar(z.solde)}</span>
+   </div>
+   ${z.commandes.map(o=>`<div class="route-item"><span><b>${esc(o.ref)}</b> · ${esc(o.client)} · ${esc(o.adresse)}</span><b>${ar(o.solde50)}</b></div>`).join("")}
+  </div>`).join(""):`<div class="note">Aucune livraison active pour le moment.</div>`;
+ ov.innerHTML=`<div class="route-md" role="dialog" aria-modal="true" aria-label="Résumé de tournée">
+  <div class="row-top"><h2>📋 Résumé de tournée par zone (FIFO)</h2><button class="btn sm o" onclick="document.getElementById('routeOv').classList.remove('on')">✕ Fermer</button></div>
+  <div class="kpis" style="margin:8px 0">
+   <div class="kpi accent"><small>Commandes actives</small><b>${d.actifs.length}</b></div>
+   <div class="kpi money"><small>Solde à encaisser</small><b>${ar(d.totalSolde)}</b></div>
+   <div class="kpi"><small>Frais de livraison</small><b>${ar(d.totalFrais)}</b></div>
+  </div>
+  ${zonesHtml}
+  <div class="actions" style="margin-top:12px">
+   <button class="btn sm" onclick="copyRouteSummary()">📋 Copier la feuille de route</button>
+   <a class="btn sm g" style="text-decoration:none" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${encodeURIComponent(routeSummaryPlainText())}">💬 Partager WhatsApp</a>
+  </div>
+ </div>`;
+ ov.classList.add("on");
+}
+async function copyRouteSummary(){
+ const txt=routeSummaryPlainText();
+ try{await navigator.clipboard.writeText(txt);alert("Feuille de route copiée !");}
+ catch(e){prompt("Copiez la feuille de route :",txt);}
+}
 function imprimerBonLivraison(ref){
  const o=ORDERS.find(x=>x.ref===ref);
  if(!o)return;
@@ -176,7 +359,7 @@ function imprimerBonLivraison(ref){
   `<h1>BON DE LIVRAISON — ${esc(o.ref)}</h1><div style="font-size:12.5px;color:#555">${esc(comp.nom)}${comp.tel?" · Tél : "+esc(comp.tel):""}${comp.nif?" · NIF : "+esc(comp.nif):""}<br>Date : ${esc(o.date)} · Statut : ${esc(o.statutOp)}</div>`+
   `<div class="box"><b>Client :</b> ${esc(o.client)}<br><b>Téléphone :</b> ${esc(o.tel)}<br><b>Adresse / Repère :</b> ${esc(o.adresse)}${o.zone?" ("+esc(o.zone)+")":""}${o.noteLivreur?"<br><b>Note :</b> "+esc(o.noteLivreur):""}</div>`+
   `<table>${itemsHtml}<tr><td>Frais de livraison</td><td style="text-align:right">${ar(o.fraisLivraison)}</td></tr><tr><td><b>TOTAL</b></td><td style="text-align:right"><b>${ar(o.total)}</b></td></tr><tr><td>Dépôt 50 %</td><td style="text-align:right">${ar(o.depot50)}</td></tr><tr><td><b>À encaisser à la livraison (50 %)</b></td><td style="text-align:right"><b>${ar(o.solde50)}</b></td></tr></table>`+
-  `<div class="sig"><div>Signature client (date)</div><div>Signature livreur N°6</div></div>`+
+  `<div class="sig"><div>Signature client (date)</div><div>Signature livreur</div></div>`+
   `<p class="nopr" style="text-align:center;margin-top:20px"><button onclick="window.print()" style="padding:10px 20px;font-size:14px;cursor:pointer">🖨 Imprimer</button></p>`+
   `</body></html>`);
  w.document.close();
@@ -224,6 +407,185 @@ function compresserImageN4(file,maxW,quality){
   rd.readAsDataURL(file);
  });
 }
+
+const PREFS_DEFAULT_N4={hand:"right",theme:"auto",text:"normal",compact:false,mapApp:"google",pollSec:30,confirmActions:true,vibrate:true,sort:"fifo"};
+let PREFS_N4={...PREFS_DEFAULT_N4};
+let SORT_BY="fifo";
+function loadPrefsN4(){
+ try{
+  const raw=JSON.parse(localStorage.getItem("n4_ui_prefs")||"null");
+  if(raw&&typeof raw==="object")PREFS_N4={...PREFS_DEFAULT_N4,...raw};
+ }catch(e){}
+ if(PREFS_N4.hand!=="left"&&PREFS_N4.hand!=="right")PREFS_N4.hand="right";
+ SORT_BY=PREFS_N4.sort||"fifo";
+ applyPrefsN4(false);
+}
+function savePrefsN4(){
+ try{localStorage.setItem("n4_ui_prefs",JSON.stringify(PREFS_N4));}catch(e){}
+}
+function applyPrefsN4(restartPoll){
+ const r=document.documentElement;
+ r.setAttribute("data-hand",PREFS_N4.hand);
+ r.setAttribute("data-text",PREFS_N4.text==="large"?"large":"normal");
+ document.body.classList.toggle("n4-compact",!!PREFS_N4.compact);
+ if(PREFS_N4.theme==="dark"||PREFS_N4.theme==="light"){
+  r.setAttribute("data-theme",PREFS_N4.theme);
+  try{localStorage.setItem("n4_theme",PREFS_N4.theme);}catch(e){}
+  if($("themeBtn"))$("themeBtn").textContent=PREFS_N4.theme==="dark"?"☀️":"🌙";
+ }else{
+  r.removeAttribute("data-theme");
+  try{localStorage.removeItem("n4_theme");}catch(e){}
+  const prefersDark=window.matchMedia&&window.matchMedia("(prefers-color-scheme:dark)").matches;
+  if($("themeBtn"))$("themeBtn").textContent=prefersDark?"☀️":"🌙";
+ }
+ if(restartPoll&&SESSION)startPolling();
+}
+function updatePrefN4(key,val){
+ PREFS_N4[key]=val;
+ if(key==="sort")SORT_BY=val;
+ savePrefsN4();
+ applyPrefsN4(key==="pollSec");
+ if($("settingsOv")&&$("settingsOv").classList.contains("on"))renderSettingsBodyN4();
+ render();
+ hapticN4();
+}
+function resetPrefsN4(){
+ PREFS_N4={...PREFS_DEFAULT_N4};
+ SORT_BY="fifo";
+ savePrefsN4();
+ applyPrefsN4(true);
+ renderSettingsBodyN4();
+ render();
+ toastN4("Préférences réinitialisées");
+}
+function hapticN4(){
+ if(PREFS_N4.vibrate&&navigator.vibrate){try{navigator.vibrate(20);}catch(e){}}
+}
+let _toastTimer=null;
+function toastN4(msg){
+ const el=$("toastN4");
+ if(!el)return;
+ el.textContent=msg;
+ el.classList.add("on");
+ clearTimeout(_toastTimer);
+ _toastTimer=setTimeout(()=>el.classList.remove("on"),2200);
+}
+async function copyTextN4(txt,label){
+ try{await navigator.clipboard.writeText(txt);toastN4((label||"Copié")+" !");hapticN4();}
+ catch(e){prompt("Copier :",txt);}
+}
+function mapUrlForOrder(o){
+ const q=encodeURIComponent((o.adresse||"")+" "+(o.zone||"")+" Madagascar");
+ if(PREFS_N4.mapApp==="waze")return "https://waze.com/ul?q="+q+"&navigate=yes";
+ if(PREFS_N4.mapApp==="osm")return "https://www.openstreetmap.org/search?query="+q;
+ return "https://www.google.com/maps/search/?api=1&query="+q;
+}
+function mapLabelN4(){
+ if(PREFS_N4.mapApp==="waze")return "Waze";
+ if(PREFS_N4.mapApp==="osm")return "OSM";
+ return "Maps";
+}
+function isOrderLateN4(o){
+ if(!o.createdTs)return false;
+ if(o.statutOp==="LIVRAISON_OK"||o.statutOp==="ANNULEE")return false;
+ return (Date.now()-o.createdTs)>24*3600*1000;
+}
+function sortOrdersN4(list){
+ const s=SORT_BY||"fifo";
+ if(s==="solde")return list.slice().sort((a,b)=>Number(b.solde50||0)-Number(a.solde50||0));
+ if(s==="recent")return list.slice().sort((a,b)=>(b.createdTs||0)-(a.createdTs||0));
+ if(s==="client")return list.slice().sort((a,b)=>String(a.client||"").localeCompare(String(b.client||""),"fr"));
+ return ordreDeLivraison(list);
+}
+function openPhotoN4(src){
+ let ov=$("photoOv");
+ if(!ov){
+  ov=document.createElement("div");
+  ov.id="photoOv";
+  ov.className="photo-ov";
+  ov.onclick=()=>ov.classList.remove("on");
+  ov.innerHTML='<img id="photoOvImg" alt="Preuve livraison">';
+  document.body.appendChild(ov);
+ }
+ $("photoOvImg").src=src;
+ ov.classList.add("on");
+}
+function renderSettingsBodyN4(){
+ const md=$("settingsBody");
+ if(!md)return;
+ md.innerHTML=`
+  <div class="set-row">
+   <div class="set-lbl"><b>✋ Main dominante (ergonomie)</b><small>Place les boutons d’action et le menu rapide sous le pouce choisi.</small></div>
+   <div class="seg">
+    <button class="${PREFS_N4.hand==="right"?"on":""}" onclick="updatePrefN4('hand','right')">👉 Droitier</button>
+    <button class="${PREFS_N4.hand==="left"?"on":""}" onclick="updatePrefN4('hand','left')">👈 Gaucher</button>
+   </div>
+  </div>
+  <div class="set-row">
+   <div class="set-lbl"><b>🌓 Thème d’affichage</b><small>Adaptez la luminosité pour l’extérieur ou la nuit.</small></div>
+   <div class="seg">
+    <button class="${PREFS_N4.theme==="auto"?"on":""}" onclick="updatePrefN4('theme','auto')">Système</button>
+    <button class="${PREFS_N4.theme==="light"?"on":""}" onclick="updatePrefN4('theme','light')">☀️ Clair</button>
+    <button class="${PREFS_N4.theme==="dark"?"on":""}" onclick="updatePrefN4('theme','dark')">🌙 Sombre</button>
+   </div>
+  </div>
+  <div class="set-row">
+   <div class="set-lbl"><b>🔤 Taille du texte</b><small>Agrandit la lecture sur téléphone en extérieur.</small></div>
+   <div class="seg">
+    <button class="${PREFS_N4.text==="normal"?"on":""}" onclick="updatePrefN4('text','normal')">Standard</button>
+    <button class="${PREFS_N4.text==="large"?"on":""}" onclick="updatePrefN4('text','large')">Grand</button>
+   </div>
+  </div>
+  <div class="set-row-inline">
+   <div class="set-lbl"><b>📏 Mode compact</b><small>Affiche plus de livraisons sur le même écran.</small></div>
+   <label class="switch"><input type="checkbox" ${PREFS_N4.compact?"checked":""} onchange="updatePrefN4('compact',this.checked)"><span></span></label>
+  </div>
+  <div class="set-row">
+   <div class="set-lbl"><b>🗺 Application de navigation</b><small>Utilisée lorsque vous ouvrez une adresse de livraison.</small></div>
+   <div class="seg">
+    <button class="${PREFS_N4.mapApp==="google"?"on":""}" onclick="updatePrefN4('mapApp','google')">Google Maps</button>
+    <button class="${PREFS_N4.mapApp==="waze"?"on":""}" onclick="updatePrefN4('mapApp','waze')">Waze</button>
+    <button class="${PREFS_N4.mapApp==="osm"?"on":""}" onclick="updatePrefN4('mapApp','osm')">OpenStreetMap</button>
+   </div>
+  </div>
+  <div class="set-row">
+   <div class="set-lbl"><b>↻ Actualisation automatique</b><small>Fréquence de mise à jour des commandes connectées.</small></div>
+   <div class="seg">
+    <button class="${Number(PREFS_N4.pollSec)===0?"on":""}" onclick="updatePrefN4('pollSec',0)">Manuel</button>
+    <button class="${Number(PREFS_N4.pollSec)===15?"on":""}" onclick="updatePrefN4('pollSec',15)">15 s</button>
+    <button class="${Number(PREFS_N4.pollSec)===30?"on":""}" onclick="updatePrefN4('pollSec',30)">30 s</button>
+    <button class="${Number(PREFS_N4.pollSec)===60?"on":""}" onclick="updatePrefN4('pollSec',60)">60 s</button>
+   </div>
+  </div>
+  <div class="set-row-inline">
+   <div class="set-lbl"><b>🛡️ Confirmation avant validation</b><small>Évite les clics accidentels en déplacement.</small></div>
+   <label class="switch"><input type="checkbox" ${PREFS_N4.confirmActions?"checked":""} onchange="updatePrefN4('confirmActions',this.checked)"><span></span></label>
+  </div>
+  <div class="set-row-inline">
+   <div class="set-lbl"><b>📳 Vibration tactile</b><small>Retour discret après une action ou une copie.</small></div>
+   <label class="switch"><input type="checkbox" ${PREFS_N4.vibrate?"checked":""} onchange="updatePrefN4('vibrate',this.checked)"><span></span></label>
+  </div>
+  <div class="note">Les langues et notifications sont pilotées depuis la console principale. Ces réglages concernent uniquement votre confort sur cet appareil.</div>
+  <div class="actions" style="margin-top:12px">
+   <button class="btn sm o" onclick="resetPrefsN4()">↺ Réinitialiser</button>
+   <button class="btn sm" onclick="document.getElementById('settingsOv').classList.remove('on')">✓ Terminé</button>
+  </div>
+ `;
+}
+function openSettingsN4(){
+ let ov=$("settingsOv");
+ if(!ov){
+  ov=document.createElement("div");
+  ov.id="settingsOv";
+  ov.className="route-ov";
+  ov.onclick=e=>{if(e.target===ov)ov.classList.remove("on");};
+  ov.innerHTML='<div class="route-md" role="dialog" aria-modal="true" aria-label="Paramètres"><div class="row-top"><h2>⚙️ Paramètres &amp; ergonomie</h2><button class="btn sm o" onclick="document.getElementById(\'settingsOv\').classList.remove(\'on\')">✕ Fermer</button></div><div id="settingsBody"></div></div>';
+  document.body.appendChild(ov);
+ }
+ renderSettingsBodyN4();
+ ov.classList.add("on");
+}
+
 let POLL_TIMER=null;
 
 function saveSession(s){
@@ -280,6 +642,8 @@ function normalizeOrder(o){
  return {
   id:o.id,
   ref:o.ref,
+  created_at:o.created_at||"",
+  createdTs:o.created_at?new Date(o.created_at).getTime():0,
   date:o.created_at?new Date(o.created_at).toLocaleString("fr-FR"):"",
   client:o.client_nom||"",
   tel:o.tel||"",
@@ -334,7 +698,8 @@ async function fetchFromSupabase(showMsg){
 
 function startPolling(){
  stopPolling();
- POLL_TIMER=setInterval(()=>{if(SESSION&&!document.hidden)fetchFromSupabase(false);},30000);
+ const sec=Number(PREFS_N4.pollSec||0);
+ if(sec>0)POLL_TIMER=setInterval(()=>{if(SESSION&&!document.hidden)fetchFromSupabase(false);},sec*1000);
 }
 function stopPolling(){
  if(POLL_TIMER){clearInterval(POLL_TIMER);POLL_TIMER=null;}
@@ -420,14 +785,16 @@ async function transitionOrder(ref,newStatus,note,preuveUrl){
 }
 
 async function validerDepot(ref){
- await transitionOrder(ref,"PREPARATION_N1","Dépôt 50% vérifié humainement -> transmis à Logiciel N°1","");
+ if(PREFS_N4.confirmActions&&!confirm("Confirmer que le dépôt de 50 % pour "+ref+" a bien été vérifié ?"))return;
+ const ok=await transitionOrder(ref,"PREPARATION_N1","Dépôt 50% vérifié -> transmis en préparation","");
+ if(ok){hapticN4();toastN4("Dépôt vérifié · "+ref);}
 }
 async function mettreEnDoute(ref){
  const motif=($("motif_"+ref)&&$("motif_"+ref).value||"").trim()||"Vérification manuelle requise (référence/montant)";
  await transitionOrder(ref,"EN_DOUTE",motif,"");
 }
 async function marquerPretALivrer(ref){
- await transitionOrder(ref,"PRET_A_LIVRER","Préparation terminée · pris en charge par Livreur N°6","");
+ await transitionOrder(ref,"PRET_A_LIVRER","Préparation terminée · pris en charge par le livreur","");
 }
 
 const PREUVES_MEM={};
@@ -444,18 +811,19 @@ async function cloturerLivraison(ref){
  if(!sig){alert("Confirmez que les 2 exemplaires de facture ont été signés et datés et que le solde de 50 % a été collecté.");return;}
  const o=ORDERS.find(x=>x.ref===ref);
  const preuve=PREUVES_MEM[ref]||(o&&o.preuveLivraison)||"";
+ if(PREFS_N4.confirmActions&&!confirm("Clôturer définitivement la livraison "+ref+" ?"))return;
  const ok=await transitionOrder(ref,"LIVRAISON_OK","Solde 50% encaissé + 2 factures signées & datées",preuve);
- if(ok)delete PREUVES_MEM[ref];
+ if(ok){delete PREUVES_MEM[ref];hapticN4();toastN4("Livraison clôturée · "+ref);}
 }
 
 function badgeStatut(st){
- if(st==="ATTENTE_VERIF_DEPOT")return `<span class="pill wait">⏳ Attente contrôle 50 %</span>`;
- if(st==="EN_DOUTE")return `<span class="pill doubt">⚠ Bloqué / Doute</span>`;
- if(st==="DEPOT_VALIDE")return `<span class="pill prep">✓ Dépôt 50 % validé</span>`;
- if(st==="PREPARATION_N1")return `<span class="pill prep">🏭 Préparation N°1</span>`;
- if(st==="PRET_A_LIVRER")return `<span class="pill ready">🚚 Prêt à livrer (48h)</span>`;
- if(st==="ANNULEE")return `<span class="pill doubt">✕ Annulée</span>`;
- return `<span class="pill ok">✓ Livraison OK</span>`;
+ if(st==="ATTENTE_VERIF_DEPOT")return `<span class="pill wait">${T("stWait")}</span>`;
+ if(st==="EN_DOUTE")return `<span class="pill doubt">${T("stDoute")}</span>`;
+ if(st==="DEPOT_VALIDE")return `<span class="pill prep">${T("stDepot")}</span>`;
+ if(st==="PREPARATION_N1")return `<span class="pill prep">${T("stPrep")}</span>`;
+ if(st==="PRET_A_LIVRER")return `<span class="pill ready">${T("stReady")}</span>`;
+ if(st==="ANNULEE")return `<span class="pill doubt">${T("stAnnulee")}</span>`;
+ return `<span class="pill ok">${T("stOk")}</span>`;
 }
 
 function renderOrderCard(o){
@@ -463,14 +831,14 @@ function renderOrderCard(o){
  const linesHtml=(o.lignes||[]).map(l=>`${Number(l.qte||l.qty||0)}× ${esc(l.nom||l.name||"")} (${ar(l.sousTotal||l.sous_total||0)})`).join(" · ");
  return `<div class="card">
   <div class="row-top">
-   <div><b>${esc(o.ref)}</b> · <small style="color:var(--mut)">${esc(o.date)}</small></div>
+   <div><b>${esc(o.ref)}</b> · <small style="color:var(--mut)">${esc(o.date)}</small>${isOrderLateN4(o)?' <span class="pill late">⚠ +24h</span>':''}</div>
    ${badgeStatut(o.statutOp)}
   </div>
   <div class="grid2">
    <div class="box">
     <b>Client &amp; Livraison</b><br>
-    ${esc(o.client)} · <a href="tel:${safeTel(o.tel)}" style="color:var(--blue);font-weight:600;text-decoration:none">📞 ${esc(o.tel)}</a> · <a href="https://wa.me/${safeTel(o.tel).replace(/^0/,"261").replace(/^\+/,"")}?text=${encodeURIComponent(waMsgForOrder(o))}" target="_blank" rel="noopener noreferrer" style="color:var(--green);font-weight:600;text-decoration:none">💬 WhatsApp</a><br>
-    📍 ${esc(o.adresse)}${o.zone?" · "+esc(o.zone):""}<br>
+    ${esc(o.client)} · <a href="tel:${safeTel(o.tel)}" style="color:var(--blue);font-weight:600;text-decoration:none">📞 ${esc(o.tel)}</a> <button class="copy-btn" onclick="copyTextN4('${esc(safeTel(o.tel))}','Numéro copié')" title="Copier le numéro">📋</button> · <a href="https://wa.me/${safeTel(o.tel).replace(/^0/,"261").replace(/^\+/,"")}?text=${encodeURIComponent(waMsgForOrder(o))}" target="_blank" rel="noopener noreferrer" style="color:var(--green);font-weight:600;text-decoration:none">💬 WhatsApp</a><br>
+    📍 ${esc(o.adresse)}${o.zone?" · <b>"+esc(o.zone)+"</b>":""} <button class="copy-btn" onclick="copyTextN4('${esc((o.adresse||"")+(o.zone?" "+o.zone:""))}','Adresse copiée')" title="Copier l’adresse">📋</button> · <a class="map-link" href="${mapUrlForOrder(o)}" target="_blank" rel="noopener noreferrer">🗺 ${mapLabelN4()}</a><br>
     ${o.noteLivreur?`📝 ${esc(o.noteLivreur)}`:""}
    </div>
    <div class="box">
@@ -481,21 +849,21 @@ function renderOrderCard(o){
    </div>
   </div>
   <div style="font-size:13px;color:var(--mut)">Articles : ${linesHtml||"—"}</div>
-  ${preuveSrc?`<div><small style="color:var(--mut)">Preuve de livraison :</small><img class="proof-img" src="${preuveSrc}" alt="Preuve livraison"></div>`:""}
+  ${preuveSrc?`<div><small style="color:var(--mut)">Preuve de livraison :</small><img class="proof-img" src="${preuveSrc}" alt="Preuve livraison" onclick="openPhotoN4(this.src)" title="Agrandir la photo"></div>`:""}
   <div class="actions">
-   <button class="btn sm o" onclick="imprimerBonLivraison('${esc(o.ref)}')">🖨 Bon de livraison</button>
+   <button class="btn sm o" onclick="imprimerBonLivraison('${esc(o.ref)}')">${T("bonLivraison")}</button>
    ${(o.statutOp==="ATTENTE_VERIF_DEPOT"||o.statutOp==="EN_DOUTE")?`
-    <button class="btn g sm" ${BUSY?"disabled":""} onclick="validerDepot('${esc(o.ref)}')">✓ Dépôt 50 % vérifié (→ N°1)</button>
-    <input class="inp" id="motif_${esc(o.ref)}" placeholder="Motif si doute / doublon...">
-    <button class="btn r sm" ${BUSY?"disabled":""} onclick="mettreEnDoute('${esc(o.ref)}')">⚠ Mettre en doute</button>
+    <button class="btn g sm" ${BUSY?"disabled":""} onclick="validerDepot('${esc(o.ref)}')">${T("validerDepot")}</button>
+    <input class="inp" id="motif_${esc(o.ref)}" placeholder="${esc(T("phMotif"))}">
+    <button class="btn r sm" ${BUSY?"disabled":""} onclick="mettreEnDoute('${esc(o.ref)}')">${T("mettreDoute")}</button>
    `:""}
    ${(o.statutOp==="PREPARATION_N1"||o.statutOp==="DEPOT_VALIDE")?`
-    <button class="btn sm" ${BUSY?"disabled":""} onclick="marquerPretALivrer('${esc(o.ref)}')">📦 Marquer Prêt à livrer</button>
+    <button class="btn sm" ${BUSY?"disabled":""} onclick="marquerPretALivrer('${esc(o.ref)}')">${T("marquerPret")}</button>
    `:""}
    ${o.statutOp==="PRET_A_LIVRER"?`
-    <label style="font-size:12.5px;display:flex;align-items:center;gap:6px"><input type="checkbox" id="sig_${esc(o.ref)}"> Solde ${ar(o.solde50)} encaissé + 2 factures signées &amp; datées</label>
-    <label class="btn sm o" style="cursor:pointer">📷 Preuve photo<input type="file" accept="image/*" style="display:none" onchange="joindrePreuve('${esc(o.ref)}',this)"></label>
-    <button class="btn g sm" ${BUSY?"disabled":""} onclick="cloturerLivraison('${esc(o.ref)}')">✓ Clôturer Livraison OK</button>
+    <label style="font-size:12.5px;display:flex;align-items:center;gap:6px"><input type="checkbox" id="sig_${esc(o.ref)}"> ${esc(T("soldeCollecte"))}</label>
+    <label class="btn sm o" style="cursor:pointer">${T("preuvePhoto")}<input type="file" accept="image/*" style="display:none" onchange="joindrePreuve('${esc(o.ref)}',this)"></label>
+    <button class="btn g sm" ${BUSY?"disabled":""} onclick="cloturerLivraison('${esc(o.ref)}')">${T("cloturer")}</button>
    `:""}
   </div>
  </div>`;
@@ -513,6 +881,8 @@ function render(){
  }
  if(!SESSION||!SESSION.access_token){
   $("userBox").innerHTML="";
+  if($("quickFab"))$("quickFab").classList.remove("show");
+  document.body.classList.remove("has-qfab");
   app.innerHTML=`<div class="login-box">
    <h2 style="margin-top:0">${T("loginTitle")}</h2>
    <p style="font-size:13px;color:var(--mut)">${T("loginHint")}</p>
@@ -520,22 +890,30 @@ function render(){
    <input id="lPass" type="password" autocomplete="current-password" placeholder="Mot de passe Supabase">
    <button id="lBtn" class="btn" style="width:100%;justify-content:center" onclick="loginN4()">${T("loginBtn")}</button>
    <div id="lErr" style="color:var(--red);font-size:13px;margin-top:8px"></div>
-   <div class="note">Règle DEV-31 : 100 % des commandes et validations passent par Supabase (<code>boutique_orders</code>, <code>livreur_audit_log</code>, RPC <code>n4_transition_order</code>). Une référence Trans ID seule ne valide jamais un paiement.</div>
+   <div class="note">${esc(T("loginNote"))}</div>
   </div>`;
   return;
  }
+ if($("quickFab"))$("quickFab").classList.add("show");
+ document.body.classList.add("has-qfab");
  const userEmail=(SESSION.user&&SESSION.user.email)||"Équipe";
  $("userBox").innerHTML=`<span style="font-size:13px;font-weight:600">🚚 ${esc(userEmail)}</span> <button class="btn sm o" onclick="logoutN4()">${T("logout")}</button>`;
  const q=SEARCH_Q.trim().toLowerCase();
- const pool=q?ORDERS.filter(o=>[o.ref,o.client,o.tel,o.adresse,o.transId,o.operateurMm].some(v=>String(v||"").toLowerCase().includes(q))):ORDERS;
+ const allZones=Array.from(new Set(ORDERS.map(o=>(o.zone||"").trim()||"Non précisée"))).sort();
+ let pool=q?ORDERS.filter(o=>[o.ref,o.client,o.tel,o.adresse,o.zone,o.transId,o.operateurMm].some(v=>String(v||"").toLowerCase().includes(q))):ORDERS;
+ if(ZONE_FILTER!=="ALL")pool=pool.filter(o=>((o.zone||"").trim()||"Non précisée")===ZONE_FILTER);
+ pool=sortOrdersN4(pool);
+ const _actifs=pool.filter(o=>o.statutOp!=="LIVRAISON_OK"&&o.statutOp!=="ANNULEE");
+ const _soldeTotal=_actifs.reduce((s,o)=>s+Number(o.solde50||0),0);
+ const _fraisTotal=pool.reduce((s,o)=>s+Number(o.fraisLivraison||0),0);
  const cWait=pool.filter(o=>o.statutOp==="ATTENTE_VERIF_DEPOT"||o.statutOp==="EN_DOUTE");
  const cPrep=pool.filter(o=>o.statutOp==="PREPARATION_N1"||o.statutOp==="DEPOT_VALIDE");
  const cReady=pool.filter(o=>o.statutOp==="PRET_A_LIVRER");
  const cDone=pool.filter(o=>o.statutOp==="LIVRAISON_OK");
 
  let body="";
- if(TAB==="wait")body=cWait.length?cWait.map(renderOrderCard).join(""):'<div class="card">Aucune commande en attente de contrôle Mobile Money sur Supabase.</div>';
- else if(TAB==="prep")body=cPrep.length?cPrep.map(renderOrderCard).join(""):'<div class="card">Aucune commande en préparation dans Logiciel N°1.</div>';
+ if(TAB==="wait")body=cWait.length?cWait.map(renderOrderCard).join(""):'<div class="card">'+esc(T("emptyWait"))+'</div>';
+ else if(TAB==="prep")body=cPrep.length?cPrep.map(renderOrderCard).join(""):'<div class="card">Aucune commande en préparation pour le moment.</div>';
  else if(TAB==="ready")body=cReady.length?cReady.map(renderOrderCard).join(""):'<div class="card">Aucune livraison prête pour le moment.</div>';
  else if(TAB==="done")body=cDone.length?cDone.map(renderOrderCard).join(""):'<div class="card">Aucune livraison clôturée pour le moment.</div>';
  else body=AUDIT.length?AUDIT.map(a=>`<div class="card" style="padding:10px 14px"><b>${esc(a.order_ref)}</b> · <span class="pill prep">${esc(a.action)}</span> <small style="color:var(--mut)">${esc(a.created_at?new Date(a.created_at).toLocaleString("fr-FR"):"")} · ${esc(a.actor_email||"")}</small><div style="font-size:13px;margin-top:4px">${esc(a.details&&a.details.note||"")}${a.details&&a.details.has_preuve?" · 📷 Preuve jointe":""}</div></div>`).join(""):'<div class="card">Journal d’audit vide.</div>';
@@ -543,12 +921,28 @@ function render(){
  app.innerHTML=`
   ${LAST_ERR?`<div class="err-bar">⚠ ${esc(LAST_ERR)}</div>`:""}
   <div class="kpis">
-   <div class="kpi"><small>${T("tWait")}</small><b>${cWait.length}</b></div>
-   <div class="kpi"><small>${T("tPrep")}</small><b>${cPrep.length}</b></div>
-   <div class="kpi"><small>${T("tReady")}</small><b>${cReady.length}</b></div>
-   <div class="kpi"><small>${T("tDone")}</small><b>${cDone.length}</b></div>
+   <div class="kpi warn"><small>${T("tWait")}</small><b>${cWait.length}</b></div>
+   <div class="kpi accent"><small>${T("tPrep")}</small><b>${cPrep.length}</b></div>
+   <div class="kpi accent"><small>${T("tReady")}</small><b>${cReady.length}</b></div>
+   <div class="kpi money"><small>${T("tDone")}</small><b>${cDone.length}</b></div>
+   <div class="kpi money"><small>Solde à encaisser</small><b>${ar(_soldeTotal)}</b></div>
+   <div class="kpi"><small>Frais de livraison</small><b>${ar(_fraisTotal)}</b></div>
   </div>
-  <div class="toolbar-n4"><input class="inp" id="n4Search" value="${esc(SEARCH_Q)}" placeholder="Rechercher : réf CMD, client, tél, Trans ID Mobile Money…" oninput="SEARCH_Q=this.value;render()"><button class="btn sm o" onclick="exportCsvN4()">⬇ Export CSV</button></div>
+  <div class="toolbar-n4">
+   <input class="inp" id="n4Search" value="${esc(SEARCH_Q)}" placeholder="${esc(T("searchPh"))}" oninput="SEARCH_Q=this.value;render()">
+   <select class="sel" aria-label="Filtrer par zone" onchange="ZONE_FILTER=this.value;render()">
+    <option value="ALL" ${ZONE_FILTER==="ALL"?"selected":""}>Toutes les zones (${ORDERS.length})</option>
+    ${allZones.map(z=>`<option value="${esc(z)}" ${ZONE_FILTER===z?"selected":""}>${esc(z)}</option>`).join("")}
+   </select>
+   <select class="sel" aria-label="Trier les commandes" onchange="updatePrefN4('sort',this.value)">
+    <option value="fifo" ${SORT_BY==="fifo"?"selected":""}>Tri : FIFO par zone</option>
+    <option value="solde" ${SORT_BY==="solde"?"selected":""}>Tri : Solde décroissant</option>
+    <option value="recent" ${SORT_BY==="recent"?"selected":""}>Tri : Plus récentes</option>
+    <option value="client" ${SORT_BY==="client"?"selected":""}>Tri : Nom client</option>
+   </select>
+   <button class="btn sm" onclick="openRouteSummary()">📋 Résumé tournée</button>
+   <button class="btn sm o" onclick="exportCsvN4()">${T("exportCsv")}</button>
+  </div>
   <div class="tabs">
    <button class="${TAB==="wait"?"on":""}" onclick="TAB='wait';render()">${T("tWait")} (${cWait.length})</button>
    <button class="${TAB==="prep"?"on":""}" onclick="TAB='prep';render()">${T("tPrep")} (${cPrep.length})</button>
@@ -568,13 +962,17 @@ function actualiser(msg){
 }
 function toggleTheme(){
  const cur=document.documentElement.getAttribute("data-theme");
- const next=cur==="dark"?"light":"dark";
- document.documentElement.setAttribute("data-theme",next);
- try{localStorage.setItem("n4_theme",next)}catch(e){}
- $("themeBtn").textContent=next==="dark"?"☀️":"🌙";
+ const prefersDark=window.matchMedia&&window.matchMedia("(prefers-color-scheme:dark)").matches;
+ const eff=cur||(prefersDark?"dark":"light");
+ const next=eff==="dark"?"light":"dark";
+ PREFS_N4.theme=next;
+ savePrefsN4();
+ applyPrefsN4(false);
 }
-$("langSel").value=LANG;
-$("langSel").addEventListener("change",e=>{LANG=e.target.value;try{localStorage.setItem("n4_lang",LANG);}catch(err){}render();});
+window.addEventListener("v80-lang-cmd",e=>{
+ const nl=e&&e.detail&&e.detail.lang;
+ if(nl&&nl!==LANG){LANG=nl;render();}
+});
 const stTheme=localStorage.getItem("n4_theme");
 if(stTheme){document.documentElement.setAttribute("data-theme",stTheme);$("themeBtn").textContent=stTheme==="dark"?"☀️":"🌙";}
 if(window.SOCLE_FEDERATEUR&&window.SOCLE_FEDERATEUR.surEvenementSync){
@@ -590,7 +988,19 @@ if("serviceWorker"in navigator){navigator.serviceWorker.register("./sw.js").catc
 function _majOnlineN4(){const b=$("offlineBar");if(b)b.classList.toggle("on",!navigator.onLine);}
 window.addEventListener("online",()=>{_majOnlineN4();actualiser(true);});
 window.addEventListener("offline",_majOnlineN4);
+/* Retour au premier plan : rafraîchir les commandes visibles (le push reste le déclencheur fermé). */
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&SESSION&&navigator.onLine)fetchFromSupabase(false);});
+let _lastN4StorageSync=0;
+window.addEventListener("storage",(e)=>{if(!e||!SESSION||!navigator.onLine)return;if(e.key==="socle_dev31_sync_events"||e.key==="socle_dev31_boutique_catalogue"){const n=Date.now();if(n-_lastN4StorageSync>5000){_lastN4StorageSync=n;fetchFromSupabase(false);}}});
 _majOnlineN4();
+loadPrefsN4();
+window.addEventListener("keydown",e=>{
+ if(e.key==="Escape"){
+  ["settingsOv","routeOv","photoOv"].forEach(id=>{const el=$(id);if(el)el.classList.remove("on");});
+ }else if(e.key==="/"&&document.activeElement&&!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)){
+  const s=$("n4Search");if(s){e.preventDefault();s.focus();}
+ }
+});
 loadSession();
 fetchCompanySettings();
 if(SESSION){startPolling();fetchFromSupabase(false);}else{render();}
@@ -605,5 +1015,13 @@ if(SESSION){startPolling();fetchFromSupabase(false);}else{render();}
 <script src="./messages-n34.js"></script>
 <script src="./i18n-n34.js"></script>
 <script src="./traduction.js"></script>
+<script src="./langues-auto.js"></script>
+<script src="./theme-sync.js"></script>
+<script src="./idees-banque-data.js"></script>
+<script src="./idees-banque.js"></script>
+<script src="./fonctions-600-data.js"></script>
+<script src="./fonctions-600.js"></script>
+<script src="./adaptateur-donnees.js"></script>
+<script src="./missions-autonomes.js"></script>
 </body>
 </html>
